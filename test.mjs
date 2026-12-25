@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import vm from 'node:vm'
 let audio,frame,clips=0,clicks=0
 const nodes={}
-function node(){return {words:[],children:[],playbackRate:{},value:75,click(){this.onclick()},focus(){},querySelectorAll(){return this.children||[]},style:{setProperty(){}},setAttribute(){},replaceChildren(){this.words=[];this.children=[]},append(s){this.words.push(s.textContent);this.children.push(s)},getContext(){return {clearRect(){},beginPath(){},lineTo(){},stroke(){}}},gain:{setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}},frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}},connect(){return this},start(){if(!this.buffer)clicks++;if(this.buffer?.voice)clips++},stop(){}}}
+function node(){return {words:[],children:[],playbackRate:{},value:75,click(){return this.onclick()},focus(){},querySelectorAll(){return this.children||[]},style:{setProperty(){}},setAttribute(){},replaceChildren(){this.words=[];this.children=[]},append(s){this.words.push(s.textContent);this.children.push(s)},getContext(){return {clearRect(){},beginPath(){},lineTo(){},stroke(){}}},gain:{setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}},frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}},connect(){return this},start(){if(!this.buffer)clicks++;if(this.buffer?.voice)clips++},stop(){}}}
 class AudioContext{
  constructor(){audio=this;this.currentTime=0;this.sampleRate=44100}
  createBuffer(){return {getChannelData:()=>new Float32Array(5000)}}
@@ -20,7 +20,7 @@ assert.equal(nodes['#track'].hidden,true)
 nodes['#launch'].onclick()
 assert.equal(choices()[1].disabled,true)
 choices()[0].onclick()
-choices()[0].onclick()
+choices()[1].onclick()
 assert.equal(choices().length,4)
 assert.ok(choices().slice(1).every(b=>b.disabled))
 choices()[0].onclick()
@@ -97,8 +97,8 @@ console.log('Title, levels, lessons, stages, exit and re-entry passed')
 
 nodes['#launch'].onclick()
 for(let depth=0;depth<2;depth++){
- assert.ok(choices()[0].words.includes('Avg. best 100%  ·  1/1 stages played'))
- choices()[0].onclick()
+ assert.ok(choices()[depth].words.includes("Avg. best 100%  ·  1/"+(depth?1:2)+" stages played"))
+ choices()[depth].onclick()
 }
 assert.ok(choices()[0].words.includes('Best 100%  ·  Last 50%'))
 assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.etre-listen')),{best:100,last:50})
@@ -162,3 +162,35 @@ for(const pause of [true,false]){
  assert.equal(nodes['#status'].textContent,'1× COMBO')
 }
 console.log('Active and paused restart passed')
+nodes['#back'].click()
+nodes['#back'].click()
+assert.ok(choices()[0].words.includes('L’alphabet'))
+choices()[0].click()
+const verbScore=storage.get('ffr.score.v1.etre-listen')
+for(const [index,rate] of [[1,1],[0,.5],[2,2]]){
+ choices()[0].click()
+ nodes['#speed'+index].click()
+ const grid=nodes['#letters'].children
+ assert.equal(grid.length,26)
+ for(const letter of grid){
+ await letter.onclick()
+ assert.equal(nodes.h1.words.join(''),letter.textContent)
+ }
+ await nodes['#start'].click()
+ for(let i=0;i<52;i++){
+ const t=(i<26?4+2*i:56+i-26)/rate
+ audio.currentTime=t+.1;frame()
+ assert.equal(nodes.h1.words.join(''),String.fromCharCode(65+i%26))
+ hit(t,keys['←↓↑→'.indexOf(nodes['#n0'].textContent)])
+ }
+ audio.currentTime=84/rate+.2;frame()
+ assert.equal(nodes.h1.words.join(''),'100%')
+ assert.match(nodes['#hint'].textContent,/52 \/ 52 letters hit/)
+ nodes['#start'].click()
+}
+assert.equal(storage.get('ffr.score.v1.etre-listen'),verbScore)
+assert.equal(JSON.parse(storage.get('ffr.score.v1.alphabet-listen')).best,100)
+nodes['#back'].click()
+choices()[1].click();choices()[0].click()
+assert.equal(nodes.h1.words.join(''),'Être')
+console.log('Alphabet previews, 52 cues at all speeds, isolated scores and return to Être passed')

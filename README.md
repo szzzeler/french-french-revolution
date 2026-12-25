@@ -22,3 +22,9 @@ The current release forces English and hides the selector. Set multilingual to t
 
 ## Speed
 Select 0.5×, 1× (default) or 2× before playing. The selection is remembered per stage. Scores are shared across speeds. New stages can use speedPicker from speed.ts with a unique stage ID. Run python3 speeds.py after changing voice clips to regenerate the pitch-preserving variants with ffmpeg before building.
+
+## L’alphabet
+
+Beginner opens with an A–Z soundboard and a 52-cue rhythm lesson. The first pass gives two seconds per letter at normal speed, the review gives one. The pronunciation guide uses broad IPA. The score measures tap timing only. The alphabet-listen and etre-listen keys keep the lessons independent.
+
+alphabet.json rows contain the letter, a French speech synthesis prompt and IPA. Only the letter and IPA are displayed. Run python3 alphabet.py then python3 speeds.py to regenerate preview recordings on macOS. Check pronunciation with a French speaker before public release.

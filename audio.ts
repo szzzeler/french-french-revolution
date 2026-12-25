@@ -1,9 +1,10 @@
+import letters from './alphabet.json'
 import {lang,translate} from './languages'
 import data from './lesson.json'
 export const beat=60/data.bpm
-export const end=beat*(12+12*data.pairs.length)
+const verbEnd=beat*(12+12*data.pairs.length)
 // Single timeline for the voice clips and the playable notes.
-export const speech=data.pairs.flatMap((_,i)=>[
+const verbs=data.pairs.flatMap((_,i)=>[
  ...[0,1.5,3,5.5].map((offset,j)=>({
  id:4*i+j,time:(8+i*8+offset)*beat,limit:(j<2?1.45:2.3)*beat
  })),
@@ -11,12 +12,20 @@ export const speech=data.pairs.flatMap((_,i)=>[
  id:4*i+j,time:(8+8*data.pairs.length+i*4+k*2)*beat,limit:1.95*beat
  }))
 ]).sort((a,b)=>a.time-b.time)
+const alphabetCues=[...letters.map((_,id)=>({id,time:(8+4*id)*beat,limit:3.8*beat})),
+ ...letters.map((_,id)=>({id,time:(8+letters.length*4+2*id)*beat,limit:1.9*beat}))]
+export let speech=verbs,end=verbEnd,alphabet=false
+export function chooseLesson(isAlphabet:boolean){
+ alphabet=isAlphabet
+ speech=alphabet?alphabetCues:verbs
+ end=alphabet?(12+letters.length*6)*beat:verbEnd
+}
 export function persianVoice(){
  return typeof speechSynthesis==='undefined'?undefined:speechSynthesis.getVoices().find(v=>/^fa([-_]|$)/i.test(v.lang))
 }
 export let repeatFrench=false
 export class Player{
- voice=lang==='fa'?persianVoice():undefined
+ voice=!alphabet&&lang==='fa'?persianVoice():undefined
  spoken=new Set<number>()
  speak(t:number){
  if(!this.voice)return
@@ -37,9 +46,9 @@ export class Player{
  start=0
  constructor(readonly speed=1){this.master.connect(this.ctx.destination)}
  async load(){
- const urls=data.pairs.flatMap((_,i)=>[0,1,2,3].map(j=>'./audio/'+i+'-'+j+'.wav'))
+ const urls=alphabet?letters.map(([ch])=>'./audio/letter-'+ch+'.wav'):data.pairs.flatMap((_,i)=>[0,1,2,3].map(j=>'./audio/'+i+'-'+j+'.wav'))
  repeatFrench=lang==='fa'&&!this.voice
- data.pairs.forEach((_,i)=>{
+ if(!alphabet)data.pairs.forEach((_,i)=>{
  if(lang==='zh-HK'||lang==='pt-BR')urls[4*i+3]='./audio/'+lang+'-'+i+'.wav'
  if(repeatFrench)urls[4*i+3]=urls[4*i+2]
  })

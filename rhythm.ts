@@ -1,10 +1,11 @@
 import {lang} from './languages'
 import {repeatFrench} from './audio'
-import {speech} from './audio'
+import {alphabet,speech} from './audio'
 const pattern=[0,1,2,3,2,1,0,3,0,2,1,3,1,2,3,0]
 import {pairs,secondWordMs} from './lesson.json'
 // Estimated word boundaries in connected speech, shared with the lyric display.
 function makeNotes(){return speech.flatMap(({time,id})=>{
+ if(alphabet)return [{time,word:0}]
  const row=Math.floor(id/4),part=id%4
  if(part<2)return [{time,word:part}]
  return pairs[row][part-2].trim().split(/\s+/).map((_,index)=>({
@@ -15,7 +16,7 @@ function makeNotes(){return speech.flatMap(({time,id})=>{
 
 }
 const labels={perfect:'PERFECT!',good:'GOOD!',early:'TOO EARLY!',late:'TOO LATE!',miss:'MISS!'}
-const rewards:Record<number,string>={10:'GREAT!',20:'AWESOME!',30:'AMAZING!',50:'INCREDIBLE!',90:'FULL COMBO!'}
+const rewards:Record<number,string>={10:'GREAT!',20:'AWESOME!',30:'AMAZING!',50:'INCREDIBLE!'}
 export let notes=makeNotes()
 export function refreshNotes(){notes=makeNotes()}
 export class Rhythm{
@@ -53,8 +54,9 @@ export class Rhythm{
  this.hits++;this.combo++;this.best=Math.max(this.best,this.combo)
  const perfect=diff<=.085
  this.feedback(t,perfect?'perfect':'good')
- if(rewards[this.combo]){
- this.reward=this.combo+'× '+rewards[this.combo];this.rewardUntil=t+1.15
+ const reward=this.combo===notes.length?'FULL COMBO!':rewards[this.combo]
+ if(reward){
+ this.reward=this.combo+'× '+reward;this.rewardUntil=t+1.15
  }
  return perfect
  }

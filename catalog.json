@@ -2,6 +2,9 @@
  "name":"Choose a level",
  "children":[
   {"name":"Beginner","description":"Start with the basics","children":[
+   {"name":"L’alphabet","description":"French letter names · A to Z","children":[
+    {"name":"Listen & Repeat","description":"Practise each letter, then tap along","game":"alphabet-listen"}
+   ]},
    {"name":"Être","description":"To be · Present tense","children":[
     {"name":"Listen & Remember","description":"Tap each word on cue · 0.5× / 1× / 2×","game":"etre-listen"},
     {"name":"Recognise","description":"Hear the French and match its meaning"},

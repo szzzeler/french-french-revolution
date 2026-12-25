@@ -87,3 +87,9 @@ html:lang(fa) :is(#heading,#options,#status,#stage,#trail),html:lang(zh-HK) :is(
 #reset{font:bold 14px Arial;color:var(--acid);border:1px solid #73795a;padding:10px 12px;white-space:nowrap}
 #reset:hover,#reset:focus-visible{background:var(--acid);color:#090a09}
 @media(max-width:440px){#reset{padding:9px 6px;font-size:12px}footer .row:last-child{flex-wrap:wrap;gap:5px}#volume{width:16vw}}
+#letters{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;width:min(94%,650px);margin:0 auto 18px}
+#letters button{background:#151614;border:1px solid #56584b;padding:8px 0;font:bold 18px Arial}
+#letters button:is(:hover,:focus){color:#090a09;background:var(--acid)}
+#track:has(#letters:not([hidden])) h1{font-size:min(18vw,14vh)!important;margin-top:2vh}
+h2.phonetic{text-transform:none;font-style:normal;letter-spacing:0}
+@media(max-width:560px){#letters{grid-template-columns:repeat(7,1fr)}}
