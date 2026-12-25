@@ -113,3 +113,11 @@ header:has(#trail:not([hidden])) strong{display:none}
  #options button{grid-template-columns:48px 1fr auto}
  #options small{font-size:10px;line-height:1.5;max-width:39px}
 }
+#timeline{display:block;width:100%;margin:0;height:26px;appearance:none;background:transparent;touch-action:pan-y;cursor:pointer}
+#timeline::-webkit-slider-runnable-track{height:6px;background:linear-gradient(to right,var(--acid) var(--played,0%),#45473b var(--played,0%));border-radius:3px}
+#timeline::-webkit-slider-thumb{appearance:none;width:16px;height:16px;margin-top:-5px;border-radius:50%;background:var(--acid);border:2px solid #090a09}
+#timeline::-moz-range-track{height:6px;background:#45473b}
+#timeline::-moz-range-progress{height:6px;background:var(--acid)}
+#timeline::-moz-range-thumb{background:var(--acid);border:2px solid #090a09}
+#timeline:focus-visible{outline:1px solid var(--acid)}
+#seekHint{text-align:center;color:#c1c3b5;font:12px Arial}

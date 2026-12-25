@@ -28,3 +28,5 @@ Select 0.5×, 1× (default) or 2× before playing, mid-track or while paused. Ch
 Beginner opens with an A–Z soundboard and a 52-cue rhythm lesson. The first pass gives two seconds per letter at normal speed, the review gives one. The pronunciation guide uses broad IPA. The score measures tap timing only. The alphabet-listen and etre-listen keys keep the lessons independent.
 
 alphabet.json rows contain the letter, a French speech synthesis prompt and IPA. Only the letter and IPA are displayed. Run python3 alphabet.py then python3 speeds.py to regenerate preview recordings on macOS. Check pronunciation with a French speaker before public release.
+
+Click or drag the timeline to practise a section. With keyboard focus on the slider, arrows move one second and Shift + arrows move five. Home and End jump to either end. Seeking resets the combo and switches to unscored practice until Restart or a fresh run.

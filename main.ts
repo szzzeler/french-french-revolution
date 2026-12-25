@@ -8,9 +8,9 @@ import {pairs,bpm} from './lesson.json'
 const el=(selector:string)=>document.querySelector<HTMLElement>(selector)!
 const start=el('#start'),play=el('#play'),hint=el('#hint'),title=el('h1'),translation=el('h2')
 const reduce=el('#reduce') as HTMLInputElement,vol=el('#volume') as HTMLInputElement
-const bar=el('progress') as HTMLProgressElement
+const bar=el('#timeline') as HTMLInputElement
 reduce.checked=matchMedia('(prefers-reduced-motion: reduce)').matches
-bar.max=end
+bar.max=String(end)
 el('.row span:last-child').textContent=bpm+' BPM'
 const canvas=document.querySelector('canvas')!,ctx=canvas.getContext('2d')!
 function draw(t:number){
@@ -111,7 +111,7 @@ function previewLetter(t:number){
  show(ch,'/'+ipa+'/',(cue>=letters.length?'Quick review':'Listen & repeat')+' · '+(i+1)+' / '+letters.length)
 }
 function press(lane:number){
- if(!running||!player||busy)return
+ if(!running||!player||busy||scrubbing)return
  const t=player.elapsed()
  flash=lane;flashEnd=t+.13;if(game.tap(t,lane))player.perfect()
  paint(t)
@@ -131,7 +131,7 @@ const speeds=speedPicker(rate=>{
  player?.changeSpeed(rate)
  speed=rate
  el('.row span:last-child').textContent=rate+'× · '+bpm*rate+' BPM'
- el('time').textContent=clock(bar.value/rate)+' / '+clock(end/rate)
+ el('time').textContent=clock(Number(bar.value)/rate)+' / '+clock(end/rate)
 })
 let stageId='etre-listen'
 const grid=el('#letters')
@@ -180,23 +180,47 @@ function scoreMessage(score:number){
  if(score>=50)return alphabet?'Keep going! Tap once per letter.':'Keep going! Try tapping once for each word you hear.'
  return 'Start small. Watch the box and tap as each arrow reaches it.'
 }
+let scrubbing=false,practice=false,queued=0
+function position(t:number){
+ bar.value=t.toFixed(2)
+ const time=clock(t/speed)+' / '+clock(end/speed)
+ el('time').textContent=time
+ bar.setAttribute('aria-valuetext',time)
+ bar.style.setProperty('--played',100*t/end+'%')
+}
+function setPractice(value:boolean){
+ practice=value
+ el('#seekHint').textContent=value?'Practice · Restart for a scored run':'Drag to practise · Restart for a scored run'
+}
+function resetCues(t:number){
+ game=new Rhythm();rendered=-1;flash=-1
+ while(game.cursor<notes.length&&notes[game.cursor].time<t-.19)game.cursor++
+}
 function tick(){
- if(!player||!running)return
- const t=Math.min(end,Math.max(0,player.elapsed()+0.000001)),b=t/beat
- player.speak(t);paint(t);bar.value=t;el('time').textContent=clock(t/speed)+' / '+clock(end/speed)
- if(Math.floor(b)!==previous){
- previous=Math.floor(b)
+ if(!player||!running||scrubbing)return
+ const t=Math.min(end,Math.max(0,player.elapsed()+0.000001))
+ player.speak(t);paint(t);position(t)
+ if(Math.floor(t/beat)!==previous){
+ previous=Math.floor(t/beat)
  el('#beats').textContent=[0,1,2,3].map(i=>i===previous%4?'■':'▫').join(' ')
  }
  if(!reduce.checked)draw(t)
  if(t>=end){
  speeds.hide();strip.hidden=true;running=false;controls();finished=true;start.textContent=tr('Back to menu');start.focus()
- verdict.textContent=scoreMessage(game.percentage)
+ verdict.textContent=practice?'Restart to play for a score.':scoreMessage(game.percentage)
  verdict.hidden=false
+ if(practice)show('Done','Practice complete','Your saved scores are unchanged.')
+ else{
  saveScore(stageId,game.percentage)
  show(game.percentage+'%',tr('Rhythm score'),game.hits+' / '+notes.length+' '+(alphabet?'letters hit':tr('words hit'))+' · '+tr('Best combo')+' '+game.best)
+ }
  player.silence();player.ctx.close();player=undefined;return
  }
+ displayCue(t)
+ frame=requestAnimationFrame(tick)
+}
+function displayCue(t:number){
+ const b=t/beat
  if(alphabet)previewLetter(t)
  else if(b<8)show('Être',tr('To be'),tr('Listen & repeat')+'  •  '+Math.ceil(4-b/2))
  else if(b<8+12*pairs.length){
@@ -210,26 +234,58 @@ function tick(){
  }
  show(fr,translate(i,en),tr(fast?'Quick review':'Listen & repeat')+'  ·  '+(i+1)+' / '+pairs.length,word)
  }else show('Être',tr('To be'),tr('One last beat…'))
- frame=requestAnimationFrame(tick)
 }
 let finished=false
+bar.oninput=()=>{
+ if(busy)return
+ const t=Number(bar.value)
+ if(!scrubbing){
+ cancelAnimationFrame(frame);stopPreview();player?.stopTrack()
+ scrubbing=true;finished=false;verdict.hidden=true;grid.hidden=true
+ el('#speeds').hidden=false
+ }
+ setPractice(true);queued=t;position(t);resetCues(t);paint(t);displayCue(t)
+ if(!player){start.textContent='▶  Play from here';controls()}
+}
+function commitSeek(){
+ if(!scrubbing)return
+ scrubbing=false
+ if(player){
+ player.run(queued)
+ queued=0
+ if(running)tick()
+ }
+}
+bar.onchange=commitSeek
+bar.onpointerup=()=>{commitSeek();bar.blur()}
+bar.onpointercancel=commitSeek
+bar.onblur=commitSeek
+bar.onkeydown=e=>{
+ const delta:Record<string,number>={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1}
+ if(!(e.code in delta)&&e.code!=='Home'&&e.code!=='End')return
+ e.preventDefault();e.stopPropagation()
+ bar.value=String(e.code==='Home'?0:e.code==='End'?end:Math.max(0,Math.min(end,Number(bar.value)+delta[e.code]*speed*(e.shiftKey?5:1))))
+ bar.dispatchEvent(new Event('input'));commitSeek()
+}
+
 async function toggle(reset=false){
  if(busy)return
- busy=true
+ busy=true;bar.disabled=true
+ if(reset||finished){queued=0;scrubbing=false;setPractice(false)}
  try{
  if(reset&&player){running=false;cancelAnimationFrame(frame);player.silence();player.ctx.close();player=undefined}
  if(!player){
  stopPreview();grid.hidden=true;speeds.hide();verdict.hidden=true;finished=false;start.textContent=tr('Loading…')
  game=new Rhythm();rendered=-1;flash=-1;player=new Player(speed);vol.oninput=()=>{if(player)player.master.gain.value=+vol.value/100}
  player.master.gain.value=+vol.value/100
- await Promise.all([player.ctx.resume(),player.load()]);refreshNotes();player.run();el('#speeds').hidden=false
+ await Promise.all([player.ctx.resume(),player.load()]);refreshNotes();resetCues(queued);player.run(practice?queued:undefined);queued=0;el('#speeds').hidden=false
  }else if(running){
  player.silence();await player.ctx.suspend();running=false;cancelAnimationFrame(frame)
  start.textContent='▶  '+tr('Resume');controls();return
  }else await player.ctx.resume()
  strip.hidden=false;running=true;controls();tick()
  }catch(e){console.error(e);player?.silence();player?.ctx.close();player=undefined;speeds.open(stageId);grid.hidden=!alphabet;running=false;controls();hint.textContent=tr('Audio unavailable. Check the audio files and try again.');start.textContent=tr('Retry')}
- finally{busy=false}
+ finally{busy=false;bar.disabled=false}
 }
 start.onclick=()=>finished?el('#back').click():toggle()
 play.onclick=()=>toggle()
@@ -238,13 +294,13 @@ import {saveScore} from './scores'
 import {createMenu} from './menu'
 function lessonMode(id:string){return {
  enter(){
- stageId=id;chooseLesson(id==='alphabet-listen');refreshNotes();bar.max=end
+ stageId=id;chooseLesson(id==='alphabet-listen');refreshNotes();bar.max=String(end)
  el('#lessonTitle').textContent=alphabet?'01 / L’ALPHABET':'02 / ÊTRE'
  el('#stage').textContent=alphabet?'01 / Listen & Repeat':'01 / Listen & Remember'
  grid.hidden=!alphabet
  translation.className=alphabet?'phonetic':''
  translation.dir=hint.dir=lang==='fa'?'rtl':'ltr'
- last='';previous=-1;bar.value=0
+ last='';previous=-1;scrubbing=false;queued=0;setPractice(false);position(0)
  speeds.open(stageId)
  el('#beats').textContent='▪ ▪ ▪ ▪'
  if(alphabet)show('A–Z','L’alphabet','Choose a letter to hear it. Start the track to tap and repeat all 26 letters.')

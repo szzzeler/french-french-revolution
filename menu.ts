@@ -66,7 +66,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  get('volLabel').textContent=tr('VOL')
  get('stage').textContent='01  /  '+tr('Listen & Remember')
  get('reset').setAttribute('aria-label',tr('Restart'))
- document.querySelector('progress')!.setAttribute('aria-label',tr('Track progress'))
+
  ;['Left','Down','Up','Right'].forEach((k,i)=>get('p'+i).setAttribute('aria-label',tr(k)))
 
  const current=path[path.length-1]

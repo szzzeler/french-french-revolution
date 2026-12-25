@@ -77,10 +77,15 @@ export class Player{
  if(this.speed===rate)return
  const position=Math.max(0,this.ctx.currentTime-this.start)*this.speed
  if(position>=end)return
- for(const source of this.scheduled)source.stop()
- this.scheduled=[]
+ this.stopTrack()
  this.speed=rate
  this.run(position)
+ }
+ stopTrack(){
+ this.silence()
+ this.spoken.clear()
+ for(const source of this.scheduled)source.stop()
+ this.scheduled=[]
  }
  run(position?:number){
  const ctx=this.ctx
