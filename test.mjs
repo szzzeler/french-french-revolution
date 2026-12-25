@@ -178,11 +178,19 @@ for(const [index,rate] of [[1,1],[0,.5],[2,2]]){
  assert.equal(nodes.h1.words.join(''),letter.textContent)
  }
  await nodes['#start'].click()
+ audio.currentTime=.1+3/rate;frame()
+ assert.equal(nodes.h1.words.join(''),'A')
+ audio.currentTime=.1+4.12/rate;frame()
+ assert.equal(nodes.h1.words.join(''),'A')
+ audio.currentTime=.1+4.21/rate;frame()
+ assert.equal(nodes.h1.words.join(''),'B')
+ await nodes['#reset'].click()
  for(let i=0;i<52;i++){
  const t=(i<26?4+2*i:56+i-26)/rate
  audio.currentTime=t+.1;frame()
  assert.equal(nodes.h1.words.join(''),String.fromCharCode(65+i%26))
  hit(t,(rate===1?keys:wasd)['←↓↑→'.indexOf(nodes['#n0'].textContent)])
+ assert.equal(nodes.h1.words.join(''),i===51?'A–Z':String.fromCharCode(65+(i+1)%26))
  }
  audio.currentTime=84/rate+.2;frame()
  assert.equal(nodes.h1.words.join(''),'100%')

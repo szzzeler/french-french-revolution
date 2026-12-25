@@ -96,11 +96,26 @@ function paint(t:number){
  el('#result').textContent=active?game.message:''
  el('#status').textContent=game.attempted?game.combo+'× '+tr('COMBO'):tr(reduce.checked?'Tap on yellow':'Match the arrow')
 }
+function previewLetter(t:number){
+ const cue=game.cursor
+ if(cue===notes.length){
+ show('A–Z','L’alphabet','One last beat…')
+ return
+ }
+ if(cue===0&&t<notes[0].time-3*beat){
+ show('A–Z','L’alphabet','Listen & repeat  •  '+Math.ceil((notes[0].time-t)/(2*beat)))
+ return
+ }
+ const i=cue%letters.length
+ const [ch,_,ipa]=letters[i]
+ show(ch,'/'+ipa+'/',(cue>=letters.length?'Quick review':'Listen & repeat')+' · '+(i+1)+' / '+letters.length)
+}
 function press(lane:number){
  if(!running||!player||busy)return
  const t=player.elapsed()
  flash=lane;flashEnd=t+.13;if(game.tap(t,lane))player.perfect()
  paint(t)
+ if(alphabet)previewLetter(t)
 }
 arrows.forEach((_,i)=>{
  const pad=el('#p'+i)
@@ -182,16 +197,8 @@ function tick(){
  show(game.percentage+'%',tr('Rhythm score'),game.hits+' / '+notes.length+' '+(alphabet?'letters hit':tr('words hit'))+' · '+tr('Best combo')+' '+game.best)
  player.silence();player.ctx.close();player=undefined;return
  }
- if(alphabet){
- const pos=b-8,fast=pos>=letters.length*4
- const i=fast?Math.floor((pos-letters.length*4)/2):Math.floor(pos/4)
- if(pos<0)show('A–Z','L’alphabet','Listen & repeat  •  '+Math.ceil(-pos/2))
- else if(i>=letters.length)show('A–Z','L’alphabet','One last beat…')
- else{
- const [ch,_,ipa]=letters[i]
- show(ch,'/'+ipa+'/',(fast?'Quick review':'Listen & repeat')+' · '+(i+1)+' / '+letters.length)
- }
- }else if(b<8)show('Être',tr('To be'),tr('Listen & repeat')+'  •  '+Math.ceil(4-b/2))
+ if(alphabet)previewLetter(t)
+ else if(b<8)show('Être',tr('To be'),tr('Listen & repeat')+'  •  '+Math.ceil(4-b/2))
  else if(b<8+12*pairs.length){
  const fast=b>=8+8*pairs.length,step=fast?4:8
  const local=b-8-(fast?8*pairs.length:0),i=Math.floor(local/step),p=local%step
