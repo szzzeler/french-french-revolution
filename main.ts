@@ -1,0 +1,207 @@
+import {lang,tr,translate} from './languages'
+import {persianVoice} from './audio'
+import {refreshNotes} from './rhythm'
+import {Player,beat,end} from './audio'
+import {pairs,bpm} from './lesson.json'
+const el=(selector:string)=>document.querySelector<HTMLElement>(selector)!
+const start=el('#start'),play=el('#play'),hint=el('#hint'),title=el('h1'),translation=el('h2')
+const reduce=el('#reduce') as HTMLInputElement,vol=el('#volume') as HTMLInputElement
+const bar=el('progress') as HTMLProgressElement
+reduce.checked=matchMedia('(prefers-reduced-motion: reduce)').matches
+bar.max=end
+el('.row span:last-child').textContent=bpm+' BPM'
+const canvas=document.querySelector('canvas')!,ctx=canvas.getContext('2d')!
+function draw(t:number){
+ const w=canvas.clientWidth,h=canvas.clientHeight
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ ctx.clearRect(0,0,w,h)
+ const phase=reduce.checked?0:t*.55
+ for(const side of [-1,1]){
+ for(let i=0;i<54;i++){
+ ctx.beginPath()
+ const q=i/53
+ for(let j=0;j<=100;j++){
+ const x=j/100
+ const y=.5+(.08+.3*x)*Math.sin(7*x+q*3+phase)+(.12+.35*x)*(q-.5)+.08*Math.cos(13*x-phase+q)
+ ctx.lineTo(w*(.5+side*(.12+.4*x)),h*(side===1?y:1-y))
+ }
+ ctx.strokeStyle='rgba(210,255,0,'+(.1+.46*q)+')';ctx.stroke()
+ }}
+}
+let player:Player|undefined,running=false,busy=false,frame=0,last='',previous=-1
+const clock=(v:number)=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0')
+function show(fr:string,en:string,note:string,word=-1){
+ const key=[fr,en,note,word].join('/')
+ if(last===key)return
+ last=key;hint.textContent=note
+ for(const [line,str,offset] of [[title,fr,0],[translation,en,2]] as const){
+ line.replaceChildren()
+ str.split(' ').forEach((s,i)=>{
+ const span=document.createElement('span')
+ span.textContent=(i&&!(lang==='zh-HK'&&offset===2)?' ':'')+s
+ span.className=word<0?'':word===i+offset?'active':'dim'
+ line.append(span)
+ })
+ }
+ title.style.setProperty('--size',Math.min(23,135/fr.length)+'vw');title.style.fontSize='min('+Math.min(23,135/fr.length)+'vw,30vh)'
+}
+function controls(){
+ play.textContent=running?'Ⅱ':'▶'
+ play.setAttribute('aria-label',tr(running?'Pause':'Play'))
+ start.hidden=running
+}
+import {Rhythm,notes} from './rhythm'
+let game=new Rhythm()
+const arrows=['←','↓','↑','→']
+const keys=['ArrowLeft','ArrowDown','ArrowUp','ArrowRight','KeyD','KeyF','KeyJ','KeyK']
+const strip=el('#rhythm')
+let rendered=-1
+let flash=-1,flashEnd=0
+function paint(t:number){
+ game.advance(t)
+ for(let i=0;i<4;i++){
+ const n=notes[game.cursor+i],marker=el('#n'+i)
+ marker.hidden=!n||n.time-t>3*beat
+ if(!marker.hidden){
+ marker.textContent=arrows[n.lane]
+ marker.style.left=(14+(reduce.checked?i*22:((n.time-t)/beat)*28))+'%'
+ marker.style.color=i===0&&Math.abs(n.time-t)<=.19?'#daff00':'white'
+ }
+ el('#p'+i).className=flash===i&&t<flashEnd?'lit':''
+ }
+ const active=t<game.until
+ strip.className=active?game.kind+(reduce.checked?' still':''):''
+ const fx=el('#effects')
+ if(rendered!==game.event||reduce.checked){
+ rendered=game.event
+ fx.replaceChildren()
+ if(active&&!reduce.checked){
+ const wave=document.createElement('div')
+ wave.className='wave'
+ fx.append(wave)
+ if(game.kind==='perfect'){
+ for(let j=0;j<14;j++){
+ const spark=document.createElement('div')
+ spark.className='spark'
+ spark.style.setProperty('--angle',j*360/14+'deg')
+ spark.style.setProperty('--reach',(34+(j%3)*10)+'px')
+ fx.append(spark)
+ }
+ }
+ }
+ }
+ el('#award').textContent=t<game.rewardUntil?game.reward:''
+ el('#result').textContent=active?game.message:''
+ el('#status').textContent=game.attempted?game.combo+'× '+tr('COMBO'):tr(reduce.checked?'Tap on yellow':'Match the arrow')
+}
+function press(lane:number){
+ if(!running||!player||busy)return
+ const t=player.elapsed()
+ flash=lane;flashEnd=t+.13;if(game.tap(t,lane))player.perfect()
+ paint(t)
+}
+arrows.forEach((_,i)=>{
+ const pad=el('#p'+i)
+ pad.onpointerdown=e=>{e.preventDefault();press(i)}
+ pad.onclick=e=>{if(e.detail===0)press(i)}
+})
+import {speedPicker,type Speed} from './speed'
+let speed:Speed=1
+const speeds=speedPicker(rate=>{
+ speed=rate
+ el('.row span:last-child').textContent=rate+'× · '+bpm*rate+' BPM'
+ el('time').textContent=clock(0)+' / '+clock(end/rate)
+})
+const verdict=el('#verdict')
+function scoreMessage(score:number){
+ if(score===100)return 'Full combo! You hit every word.'
+ if(score>=90)return 'Excellent rhythm! You’re just a few taps from a full combo.'
+ if(score>=80)return 'Great work! Try for 90% on your next run.'
+ if(score>=70)return 'Nice rhythm! Aim for 80% next time.'
+ if(score>=50)return 'Keep going! Try tapping once for each word you hear.'
+ return 'Start small. Watch the box and tap as each arrow reaches it.'
+}
+function tick(){
+ if(!player||!running)return
+ const t=Math.min(end,Math.max(0,player.elapsed()+0.000001)),b=t/beat
+ player.speak(t);paint(t);bar.value=t;el('time').textContent=clock(t/speed)+' / '+clock(end/speed)
+ if(Math.floor(b)!==previous){
+ previous=Math.floor(b)
+ el('#beats').textContent=[0,1,2,3].map(i=>i===previous%4?'■':'▫').join(' ')
+ }
+ if(!reduce.checked)draw(t)
+ if(t>=end){
+ strip.hidden=true;running=false;controls();finished=true;start.textContent=tr('Back to menu');start.focus()
+ verdict.textContent=scoreMessage(game.percentage)
+ verdict.hidden=false
+ saveScore('etre-listen',game.percentage)
+ show(game.percentage+'%',tr('Rhythm score'),game.hits+' / '+notes.length+' '+tr('words hit')+' · '+tr('Best combo')+' '+game.best)
+ player.silence();player.ctx.close();player=undefined;return
+ }
+ if(b<8)show('Être',tr('To be'),tr('Listen & repeat')+'  •  '+Math.ceil(4-b/2))
+ else if(b<8+12*pairs.length){
+ const fast=b>=8+8*pairs.length,step=fast?4:8
+ const local=b-8-(fast?8*pairs.length:0),i=Math.floor(local/step),p=local%step
+ const [fr,en]=pairs[i]
+ let word=0
+ for(const cue of notes){
+ if(cue.time>t)break
+ word=cue.word
+ }
+ show(fr,translate(i,en),tr(fast?'Quick review':'Listen & repeat')+'  ·  '+(i+1)+' / '+pairs.length,word)
+ }else show('Être',tr('To be'),tr('One last beat…'))
+ frame=requestAnimationFrame(tick)
+}
+let finished=false
+async function toggle(reset=false){
+ if(busy)return
+ busy=true
+ try{
+ if(reset&&player){running=false;cancelAnimationFrame(frame);player.silence();player.ctx.close();player=undefined}
+ if(!player){
+ speeds.hide();verdict.hidden=true;finished=false;start.textContent=tr('Loading…')
+ game=new Rhythm();rendered=-1;flash=-1;player=new Player(speed);vol.oninput=()=>{if(player)player.master.gain.value=+vol.value/100}
+ player.master.gain.value=+vol.value/100
+ await Promise.all([player.ctx.resume(),player.load()]);refreshNotes();player.run()
+ }else if(running){
+ player.silence();await player.ctx.suspend();running=false;cancelAnimationFrame(frame)
+ start.textContent='▶  '+tr('Resume');controls();return
+ }else await player.ctx.resume()
+ strip.hidden=false;running=true;controls();tick()
+ }catch(e){console.error(e);speeds.open("etre-listen");player?.silence();player?.ctx.close();player=undefined;running=false;controls();hint.textContent=tr('Audio unavailable. Check the audio files and try again.');start.textContent=tr('Retry')}
+ finally{busy=false}
+}
+start.onclick=()=>finished?el('#back').click():toggle()
+play.onclick=()=>toggle()
+el('#reset').onclick=()=>toggle(true)
+import {saveScore} from './scores'
+import {createMenu} from './menu'
+const menuKey=createMenu({
+ 'etre-listen':{
+ enter(){
+ translation.dir=hint.dir=lang==='fa'?'rtl':'ltr'
+ last='';previous=-1;bar.value=0
+ speeds.open('etre-listen')
+ el('#beats').textContent='▪ ▪ ▪ ▪'
+ show('Être',tr('To be'),tr('Listen and repeat. Tap the matching arrow once per spoken word.')+(lang==='fa'&&!persianVoice()?' صدای فارسی موجود نیست؛ تلفظ فرانسوی تکرار می‌شود.':''))
+ verdict.hidden=true;finished=false;start.textContent='▶  '+tr('Start track');controls();start.focus()
+ },
+ leave(){
+ if(busy)return false
+ running=false;cancelAnimationFrame(frame);player?.silence();player?.ctx.close();player=undefined
+ strip.hidden=true;controls();return true
+ }
+ }
+},()=>draw(0))
+window.onkeydown=e=>{
+ if(menuKey(e))return
+ const index=keys.indexOf(e.code)
+ if(running&&index>=0&&e.target!==vol){
+ e.preventDefault()
+ if(!e.repeat)press(index%4)
+ return
+ }
+ if(e.code==='Space'&&!e.repeat&&!(e.target instanceof HTMLButtonElement||e.target instanceof HTMLInputElement)){e.preventDefault();toggle()}}
+window.onresize=()=>draw(0)
+reduce.onchange=()=>draw(0)
+draw(0)

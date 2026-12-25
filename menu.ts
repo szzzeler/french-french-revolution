@@ -1,0 +1,112 @@
+import {lang,tr,select} from './languages'
+import {readScore,temporary} from './scores'
+import catalog from './catalog.json'
+type Entry={name:string,description?:string,game?:string,children?:Entry[]}
+type Mode={enter:()=>void,leave:()=>boolean}
+export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
+ const get=(id:string)=>document.querySelector<HTMLElement>('#'+id)!
+ const menu=get('menu'),back=get('back'),list=get('options'),launch=get('launch')
+ const path:Entry[]=[]
+ let mode:Mode|undefined
+ const selected:number[]=[]
+ function playable(entry:Entry):string[]{
+ if(entry.game&&modes[entry.game])return [entry.game]
+ return (entry.children||[]).flatMap(playable)
+ }
+ function progress(entry:Entry){
+ const ids=playable(entry)
+ if(!ids.length)return ''
+ const scores=ids.map(readScore).filter(s=>s!==undefined)
+ if(entry.game){
+ const s=scores[0]
+ return s?tr('Best')+' '+s.best+'%  ·  '+tr('Last')+' '+s.last+'%':tr('Not played')
+ }
+ const average=scores.length?Math.round(scores.reduce((sum,s)=>sum+s.best,0)/scores.length):null
+ return (average===null?'':tr('Avg. best')+' '+average+'%  ·  ')+scores.length+'/'+ids.length+' '+tr('stages played')
+ }
+ const picker=get('language') as HTMLSelectElement
+ const multilingual=false
+ if(multilingual){
+ try{select(localStorage.getItem('ffr.locale')||'en')}catch{}
+ picker.value=lang
+ picker.onchange=()=>{
+ select(picker.value)
+ try{localStorage.setItem('ffr.locale',lang)}catch{}
+ render();picker.focus()
+ }
+ }else select('en')
+ function render(){
+ picker.hidden=!multilingual||!!mode
+ document.querySelector('html')!.lang=lang
+ get('selection').dir=lang==='fa'?'rtl':'ltr'
+ get('motion').textContent=tr('Reduce motion')
+ get('tag').textContent=tr('RHYTHM  /  LANGUAGE')
+ launch.textContent='▶  '+tr('Play')
+ get('volLabel').textContent=tr('VOL')
+ get('stage').textContent='01  /  '+tr('Listen & Remember')
+ get('reset').setAttribute('aria-label',tr('Restart'))
+ document.querySelector('progress')!.setAttribute('aria-label',tr('Track progress'))
+ ;['Left','Down','Up','Right'].forEach((k,i)=>get('p'+i).setAttribute('aria-label',tr(k)))
+
+ const current=path[path.length-1]
+ menu.hidden=!!mode
+ get('track').hidden=get('transport').hidden=!mode
+ back.hidden=!current
+ back.textContent=tr(mode?'← Stages':'← Back')
+ get('cover').hidden=!!current
+ get('selection').hidden=!current
+ if(mode){mode.enter();redraw();return}
+ if(!current){launch.focus();redraw();return}
+ get('trail').textContent=['MENU',...path.slice(1,-1).map(x=>x.name),['LEVELS','LESSONS','STAGES'][path.length-1]||'SELECT'].map(tr).join('  /  ')
+ get('heading').textContent=tr(current.name)
+ get('saveNote').textContent=temporary?tr('Storage unavailable. New scores last for this session only.'):''
+ list.replaceChildren()
+ current.children?.forEach((entry,i)=>{
+ const button=document.createElement('button')
+ const handler=entry.game?modes[entry.game]:undefined
+ button.disabled=!entry.children?.length&&!handler
+ const line=(tag:string,text:string)=>{
+ const part=document.createElement(tag);part.textContent=tr(text);button.append(part)
+ }
+ line('small',String(i+1).padStart(2,'0'))
+ line('span',entry.name)
+ line('em',entry.description||'')
+ const summary=progress(entry)
+ if(summary)line('output',summary)
+ line('b',button.disabled?'Coming soon':'→')
+ button.onclick=()=>{
+ if(button.disabled)return
+ selected[path.length]=i
+ if(handler)mode=handler
+ else path.push(entry)
+ render()
+ }
+ list.append(button)
+ })
+ const options=Array.from(list.querySelectorAll('button'))
+ ;(options[selected[path.length]||0]||back).focus()
+ redraw()
+ }
+ launch.onclick=()=>{path.push(catalog);render()}
+ function goBack(){
+ if(mode){if(!mode.leave())return;mode=undefined}
+ else path.pop()
+ render()
+ }
+ back.onclick=goBack
+ render()
+ return (e:KeyboardEvent)=>{
+ if(e.target===picker)return true
+ if(e.code==='Escape'&&path.length){e.preventDefault();if(!e.repeat)goBack();return true}
+ if(mode)return false
+ if(e.code==='ArrowDown'||e.code==='ArrowUp'){
+ e.preventDefault()
+ const items=Array.from(list.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'))
+ if(path.length&&items.length){
+ const idx=items.findIndex(x=>x===document.activeElement)
+ items[(idx+(e.code==='ArrowDown'?1:-1)+items.length)%items.length].focus()
+ }
+ }
+ return true
+ }
+}

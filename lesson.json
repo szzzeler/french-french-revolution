@@ -1,0 +1,80 @@
+{
+  "bpm": 120,
+  "instrumental": "",
+  "pairs": [
+    [
+      "Je suis",
+      "I am"
+    ],
+    [
+      "Tu es",
+      "You are"
+    ],
+    [
+      "Il est",
+      "He is"
+    ],
+    [
+      "Elle est",
+      "She is"
+    ],
+    [
+      "On est",
+      "We are"
+    ],
+    [
+      "Nous sommes",
+      "We are"
+    ],
+    [
+      "Vous \u00eates",
+      "You are"
+    ],
+    [
+      "Ils sont",
+      "They are"
+    ],
+    [
+      "Elles sont",
+      "They are"
+    ]
+  ],
+  "secondWordMs": [
+    [
+      320,
+      360
+    ],
+    [
+      410,
+      340
+    ],
+    [
+      390,
+      330
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      370,
+      340
+    ],
+    [
+      310,
+      340
+    ],
+    [
+      310,
+      340
+    ],
+    [
+      340,
+      350
+    ],
+    [
+      340,
+      350
+    ]
+  ]
+}

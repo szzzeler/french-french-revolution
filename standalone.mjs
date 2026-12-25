@@ -1,0 +1,12 @@
+import fs from 'node:fs'
+import {build} from 'esbuild'
+const read=f=>fs.readFileSync(f,'utf8')
+const data=JSON.parse(read('lesson.json'))
+const urls=data.pairs.flatMap((_,i)=>[0,1,2,3].map(j=>'./audio/'+i+'-'+j+'.wav'))
+for(const lang of ['zh-HK','pt-BR'])data.pairs.forEach((_,i)=>urls.push('./audio/'+lang+'-'+i+'.wav'))
+for(const url of urls.slice())for(const speed of [.5,2])urls.push(url.replace('./audio/','./audio/'+speed+'/'))
+if(data.instrumental)urls.push(data.instrumental)
+const files=Object.fromEntries(urls.map(u=>[u,fs.readFileSync('public/'+u).toString('base64')]))
+const result=await build({entryPoints:['main.ts'],bundle:true,write:false,format:'iife',define:{fetch:'getAudio'}})
+const script='const files='+JSON.stringify(files)+';async function getAudio(url){return {arrayBuffer:async()=>Uint8Array.from(atob(files[url]),c=>c.charCodeAt(0)).buffer}};'+result.outputFiles[0].text
+fs.writeFileSync('FFR.html',read('index.html').replace(/<link rel="stylesheet"[^>]+>/,()=>'<style>'+read('style.css')+'</style>').replace(/<script.*?<\/script>/,()=>'<script>'+script+'</script>'))

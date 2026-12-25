@@ -1,0 +1,24 @@
+# French French Revolution — Être
+
+Open FFR.html directly in a desktop browser. Press Start track. Space toggles playback when focus is outside controls. ↺ starts over. Reduce motion freezes the background.
+
+For development use npm install and npm run dev. Run npm run build for a static dist folder. Run node standalone.mjs to refresh FFR.html and node test.mjs for a simulated playback test.
+
+Edit lesson.json to change the nine two-word pairs. On est uses informal “we”. Audio files under public/audio use zero-based pair number and suffix 0 (pronoun), 1 (verb), 2 (connected French), 3 (English). Replace these WAV files with recordings or run python3 voices.py on macOS with ffmpeg and the Amélie and Samantha voices for local previews. Use original cleared recordings before publishing. Run python3 pace.py once after regenerating voices. Connected speech uses approximate second-word offsets in lesson.json (French then English, in milliseconds).
+
+At 120 BPM there are 8 intro beats, 8 beats per pair, 4 per review pair and 4 outro beats. For a custom percussion track place a 60-second file in public/audio and set instrumental to ./audio/yourfile.wav. Adjust scheduling in audio.ts and display cues in main.ts together. Change colours and type in style.css.
+
+Optional rhythm mode: use arrows, D/F/J/K or touch pads. 90 arrows follow 54 clips. Tap once per word. Score is the rounded percentage of all arrows hit with Perfect or Good timing. Perfect hits light the target and play a short click. Perfect within 85 ms, Good within 190 ms. Reduced motion keeps the cue positions fixed. Edit rhythm.ts for the directions. To package, run npm run build then zip the contents of dist with index.html at the root.
+
+## Expanding the game
+
+Play opens the level list. Choose Beginner → Être → Listen & Remember → Start track. Use Up/Down and Enter, or click. Escape or Back returns one screen and ends an active run.
+
+Edit catalog.json to add entries under children in the order they should appear. A level contains lessons, and a lesson contains stages. Give each entry a name and description. An entry without children or a registered game appears as Coming soon. To make a stage playable, add a unique game key to its entry and register matching enter and leave functions in the createMenu call in main.ts. Keep stage-specific lesson data separate. The current lesson.json is for etre-listen. Rebuild with npm run build and node standalone.mjs and run node test.mjs before packaging.
+
+## Languages
+
+The current release forces English and hides the selector. Set multilingual to true in menu.ts to restore the options. The ffr.locale setting uses browser storage. Scores share the stage key across languages. Lesson cues are French. Hit feedback and combo rewards are English. languages.ts contains interface strings and translations.json contains two-token responses per row. Run python3 localvoices.py on macOS with Sinji, Luciana and ffmpeg for preview clips. Cantonese spaces mark cue boundaries and are hidden in play. Brazilian Portuguese uses tu for the singular informal form and vocês for the plural. Farsi uses browser Persian speech synthesis if available (timing approximate), otherwise French repeats with Persian text. Review all audio and voice rights before public distribution.
+
+## Speed
+Select 0.5×, 1× (default) or 2× before playing. The selection is remembered per stage. Scores are shared across speeds. New stages can use speedPicker from speed.ts with a unique stage ID. Run python3 speeds.py after changing voice clips to regenerate the pitch-preserving variants with ffmpeg before building.

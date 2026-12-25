@@ -1,0 +1,164 @@
+import fs from 'node:fs'
+import assert from 'node:assert/strict'
+import vm from 'node:vm'
+let audio,frame,clips=0,clicks=0
+const nodes={}
+function node(){return {words:[],children:[],playbackRate:{},value:75,click(){this.onclick()},focus(){},querySelectorAll(){return this.children||[]},style:{setProperty(){}},setAttribute(){},replaceChildren(){this.words=[];this.children=[]},append(s){this.words.push(s.textContent);this.children.push(s)},getContext(){return {clearRect(){},beginPath(){},lineTo(){},stroke(){}}},gain:{setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}},frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}},connect(){return this},start(){if(!this.buffer)clicks++;if(this.buffer?.voice)clips++},stop(){}}}
+class AudioContext{
+ constructor(){audio=this;this.currentTime=0;this.sampleRate=44100}
+ createBuffer(){return {getChannelData:()=>new Float32Array(5000)}}
+ createGain=node;createBufferSource=node;createOscillator=node;createBiquadFilter=node
+ decodeAudioData(a){assert.equal(Buffer.from(a).toString('ascii',0,4),'RIFF');return {voice:true,duration:.5}}
+ resume(){} suspend(){} close(){}
+}
+const keyboard={}
+const storage=new Map([['ffr.locale','fa']])
+const localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}
+vm.runInNewContext(fs.readFileSync('FFR.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:keyboard,matchMedia:()=>({matches:true}),document:{querySelector:k=>nodes[k]??=node(),createElement:node},requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){}})
+const choices=()=>nodes['#options'].children
+assert.equal(nodes['#track'].hidden,true)
+nodes['#launch'].onclick()
+assert.equal(choices()[1].disabled,true)
+choices()[0].onclick()
+choices()[0].onclick()
+assert.equal(choices().length,4)
+assert.ok(choices().slice(1).every(b=>b.disabled))
+choices()[0].onclick()
+assert.equal(nodes['#track'].hidden,false)
+await nodes['#start'].onclick()
+assert.equal(clips,54)
+await nodes['#play'].onclick()
+assert.match(nodes['#start'].textContent,/Resume/)
+await nodes['#start'].onclick()
+const {pairs,secondWordMs}=JSON.parse(fs.readFileSync('lesson.json'))
+for(let i=0;i<600;i++){
+ const t=i/10;audio.currentTime=t+.1;frame()
+ if(t>=4&&t<58)assert.equal(nodes.h1.words.join(''),pairs[Math.floor(t<40?(t-4)/4:(t-40)/2)][0])
+}
+audio.currentTime=60.1;frame();assert.match(nodes['#start'].textContent,/^Back to menu$/)
+assert.equal(nodes.h1.words.join(''),'0%')
+nodes['#start'].click()
+assert.equal(nodes['#track'].hidden,true)
+assert.ok(choices()[0].words.includes('Best 0%  ·  Last 0%'))
+choices()[0].onclick()
+await nodes['#start'].onclick();await nodes['#reset'].onclick();assert.equal(clips,162)
+console.log('Timeline, pause, resume, end, replay and restart passed with simulated audio clock.')
+function hit(t,code){
+ audio.currentTime=t+.1;frame()
+ keyboard.onkeydown({code,preventDefault(){}})
+}
+const baseline=clicks
+hit(4,'ArrowLeft');assert.match(nodes['#result'].textContent,/PERFECT/)
+assert.equal(nodes['#rhythm'].className,'perfect still')
+hit(4.87,'ArrowDown');assert.match(nodes['#result'].textContent,/GOOD/)
+hit(5.5,'ArrowRight');assert.match(nodes['#result'].textContent,/MISS/)
+assert.equal(clicks-baseline,1)
+assert.equal(nodes['#effects'].words.length,0)
+hit(6.4,'ArrowUp');assert.match(nodes['#result'].textContent,/TOO EARLY/)
+hit(6.98,'ArrowUp');assert.match(nodes['#result'].textContent,/TOO LATE/)
+nodes['#reduce'].checked=false
+await nodes['#reset'].onclick()
+const keys=['ArrowLeft','ArrowDown','ArrowUp','ArrowRight']
+const times=[]
+for(const review of [false,true])pairs.forEach((_,i)=>{
+ const t=review?40+2*i:4+4*i
+ if(!review)times.push(t,t+.75)
+ const fr=t+(review?0:1.5),en=t+(review?1:2.75)
+ times.push(fr,fr+secondWordMs[i][0]/1000,en,en+secondWordMs[i][1]/1000)
+})
+assert.equal(times.length,90)
+const rewards={10:'GREAT',20:'AWESOME',30:'AMAZING',50:'INCREDIBLE',90:'FULL COMBO'}
+for(const count of [90,45]){
+ let combo=0
+ for(const t of times.slice(0,count)){
+ audio.currentTime=t+.1;frame()
+ hit(t,keys['←↓↑→'.indexOf(nodes['#n0'].textContent)])
+ combo++
+ assert.equal(nodes["#status"].textContent,combo+"× COMBO")
+ assert.equal(nodes['#effects'].words.length,15)
+ if(rewards[combo])assert.equal(nodes['#award'].textContent,combo+'× '+rewards[combo]+'!')
+ }
+ audio.currentTime=60.2;frame()
+ assert.equal(nodes['#hint'].textContent,count+' / 90 words hit · Best combo '+count)
+ assert.equal(nodes.h1.words.join(''),count===90?'100%':'50%')
+ await nodes['#reset'].onclick()
+}
+console.log('90 word cues, replay and 0%, 50%, 100% passed')
+
+keyboard.onkeydown({code:'Escape',preventDefault(){}})
+assert.equal(nodes['#transport'].hidden,true)
+assert.equal(choices().length,4)
+choices()[0].onclick()
+assert.equal(nodes.progress.value,0)
+await nodes['#start'].onclick()
+for(let i=0;i<4;i++)nodes['#back'].onclick()
+assert.equal(nodes['#cover'].hidden,false)
+console.log('Title, levels, lessons, stages, exit and re-entry passed')
+
+nodes['#launch'].onclick()
+for(let depth=0;depth<2;depth++){
+ assert.ok(choices()[0].words.includes('Avg. best 100%  ·  1/1 stages played'))
+ choices()[0].onclick()
+}
+assert.ok(choices()[0].words.includes('Best 100%  ·  Last 50%'))
+assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.etre-listen')),{best:100,last:50})
+localStorage.setItem=()=>{throw Error('blocked')}
+choices()[0].onclick()
+await nodes['#start'].onclick()
+audio.currentTime=60.2;frame()
+nodes['#back'].onclick()
+assert.ok(choices()[0].words.includes('Best 100%  ·  Last 0%'))
+assert.match(nodes['#saveNote'].textContent,/session/)
+console.log('Best, last, menu averages, incomplete run and session fallback passed')
+localStorage.setItem=(k,v)=>storage.set(k,v)
+assert.equal(nodes['#language'].hidden,true)
+assert.equal(nodes.html.lang,'en')
+choices()[0].onclick()
+await nodes['#start'].onclick()
+audio.currentTime=6.9;frame()
+assert.equal(nodes.h2.words.join(''),'I am')
+console.log('English override and hidden selector passed')
+for(const [count,label] of [[0,'Start small'],[45,'Keep going'],[62,'Keep going'],[63,'Nice rhythm'],[71,'Nice rhythm'],[72,'Great work'],[80,'Great work'],[81,'Excellent rhythm'],[89,'Excellent rhythm'],[90,'Full combo']]){
+ await nodes['#reset'].onclick()
+ assert.equal(nodes['#verdict'].hidden,true)
+ for(const t of times.slice(0,count)){
+ audio.currentTime=t+.1;frame()
+ hit(t,keys['←↓↑→'.indexOf(nodes['#n0'].textContent)])
+ }
+ audio.currentTime=60.2;frame()
+ assert.equal(nodes['#verdict'].hidden,false)
+ assert.ok(nodes['#verdict'].textContent.startsWith(label))
+}
+console.log('Result feedback tiers and reset passed')
+for(const [index,rate,duration] of [[0,.5,'2:00'],[2,2,'0:30'],[1,1,'1:00']]){
+ nodes['#start'].click()
+ choices()[0].onclick()
+ nodes['#speed'+index].click()
+ assert.equal(nodes.time.textContent,'0:00 / '+duration)
+ nodes['#back'].click()
+ choices()[0].onclick()
+ assert.equal(nodes.time.textContent,'0:00 / '+duration)
+ await nodes['#start'].onclick()
+ assert.equal(nodes['#speeds'].hidden,true)
+ for(const t of times){
+ audio.currentTime=t/rate+.1;frame()
+ hit(t/rate,keys['←↓↑→'.indexOf(nodes['#n0'].textContent)])
+ }
+ audio.currentTime=60/rate+.1;frame()
+ assert.equal(nodes.time.textContent,duration+' / '+duration)
+ assert.equal(nodes.h1.words.join(''),'100%')
+}
+console.log('Speed memory, duration and 90/90 passed at 0.5x, 2x and 1x')
+for(const pause of [true,false]){
+ await nodes['#reset'].onclick()
+ hit(4,'ArrowLeft')
+ if(pause)await nodes['#play'].onclick()
+ const saved=storage.get('ffr.score.v1.etre-listen')
+ await nodes['#reset'].onclick()
+ assert.equal(nodes.progress.value,0)
+ assert.equal(nodes['#start'].hidden,true)
+ assert.equal(storage.get('ffr.score.v1.etre-listen'),saved)
+ hit(4,'ArrowLeft')
+ assert.equal(nodes['#status'].textContent,'1× COMBO')
+}
+console.log('Active and paused restart passed')

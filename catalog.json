@@ -1,0 +1,14 @@
+{
+ "name":"Choose a level",
+ "children":[
+  {"name":"Beginner","description":"Start with the basics","children":[
+   {"name":"Être","description":"To be · Present tense","children":[
+    {"name":"Listen & Remember","description":"Tap each word on cue · 0.5× / 1× / 2×","game":"etre-listen"},
+    {"name":"Recognise","description":"Hear the French and match its meaning"},
+    {"name":"Recall","description":"Fill in the missing verb"},
+    {"name":"Survive","description":"Complete sentences against the clock"}
+   ]}
+  ]},
+  {"name":"Intermediate","description":"More complex grammar"}
+ ]
+}

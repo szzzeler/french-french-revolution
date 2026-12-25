@@ -1,0 +1,9 @@
+node_modules/
+dist/
+FFR.html
+FFR-itch.zip
+.DS_Store
+.env*
+*.log
+__pycache__/
+voice.aiff
