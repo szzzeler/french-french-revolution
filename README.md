@@ -21,7 +21,7 @@ Edit catalog.json to add entries under children in the order they should appear.
 The current release forces English and hides the selector. Set multilingual to true in menu.ts to restore the options. The ffr.locale setting uses browser storage. Scores share the stage key across languages. Lesson cues are French. Hit feedback and combo rewards are English. languages.ts contains interface strings and translations.json contains two-token responses per row. Run python3 localvoices.py on macOS with Sinji, Luciana and ffmpeg for preview clips. Cantonese spaces mark cue boundaries and are hidden in play. Brazilian Portuguese uses tu for the singular informal form and vocês for the plural. Farsi uses browser Persian speech synthesis if available (timing approximate), otherwise French repeats with Persian text. Review all audio and voice rights before public distribution.
 
 ## Speed
-Select 0.5×, 1× (default) or 2× before playing. The selection is remembered per stage. Scores are shared across speeds. New stages can use speedPicker from speed.ts with a unique stage ID. Run python3 speeds.py after changing voice clips to regenerate the pitch-preserving variants with ffmpeg before building.
+Select 0.5×, 1× (default) or 2× before playing, mid-track or while paused. Changing speed preserves progress and combo. The selection is remembered per stage. Scores are shared across speeds. New stages can use speedPicker from speed.ts with a unique stage ID. Run python3 speeds.py after changing voice clips to regenerate the pitch-preserving variants with ffmpeg before building.
 
 ## L’alphabet
 

@@ -110,9 +110,10 @@ arrows.forEach((_,i)=>{
 import {speedPicker,type Speed} from './speed'
 let speed:Speed=1
 const speeds=speedPicker(rate=>{
+ player?.changeSpeed(rate)
  speed=rate
  el('.row span:last-child').textContent=rate+'× · '+bpm*rate+' BPM'
- el('time').textContent=clock(0)+' / '+clock(end/rate)
+ el('time').textContent=clock(bar.value/rate)+' / '+clock(end/rate)
 })
 let stageId='etre-listen'
 const grid=el('#letters')
@@ -171,7 +172,7 @@ function tick(){
  }
  if(!reduce.checked)draw(t)
  if(t>=end){
- strip.hidden=true;running=false;controls();finished=true;start.textContent=tr('Back to menu');start.focus()
+ speeds.hide();strip.hidden=true;running=false;controls();finished=true;start.textContent=tr('Back to menu');start.focus()
  verdict.textContent=scoreMessage(game.percentage)
  verdict.hidden=false
  saveScore(stageId,game.percentage)
@@ -211,13 +212,13 @@ async function toggle(reset=false){
  stopPreview();grid.hidden=true;speeds.hide();verdict.hidden=true;finished=false;start.textContent=tr('Loading…')
  game=new Rhythm();rendered=-1;flash=-1;player=new Player(speed);vol.oninput=()=>{if(player)player.master.gain.value=+vol.value/100}
  player.master.gain.value=+vol.value/100
- await Promise.all([player.ctx.resume(),player.load()]);refreshNotes();player.run()
+ await Promise.all([player.ctx.resume(),player.load()]);refreshNotes();player.run();el('#speeds').hidden=false
  }else if(running){
  player.silence();await player.ctx.suspend();running=false;cancelAnimationFrame(frame)
  start.textContent='▶  '+tr('Resume');controls();return
  }else await player.ctx.resume()
  strip.hidden=false;running=true;controls();tick()
- }catch(e){console.error(e);speeds.open(stageId);grid.hidden=!alphabet;player?.silence();player?.ctx.close();player=undefined;running=false;controls();hint.textContent=tr('Audio unavailable. Check the audio files and try again.');start.textContent=tr('Retry')}
+ }catch(e){console.error(e);player?.silence();player?.ctx.close();player=undefined;speeds.open(stageId);grid.hidden=!alphabet;running=false;controls();hint.textContent=tr('Audio unavailable. Check the audio files and try again.');start.textContent=tr('Retry')}
  finally{busy=false}
 }
 start.onclick=()=>finished?el('#back').click():toggle()

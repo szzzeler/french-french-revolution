@@ -44,17 +44,22 @@ export class Player{
  master=this.ctx.createGain()
  clips:AudioBuffer[]=[]
  start=0
- constructor(readonly speed=1){this.master.connect(this.ctx.destination)}
+ banks=new Map<number,AudioBuffer[]>()
+ scheduled:AudioScheduledSourceNode[]=[]
+ constructor(public speed=1){this.master.connect(this.ctx.destination)}
  async load(){
+ await Promise.all([.5,1,2].map(rate=>this.loadBank(rate)))
+ }
+ async loadBank(rate:number){
  const urls=alphabet?letters.map(([ch])=>'./audio/letter-'+ch+'.wav'):data.pairs.flatMap((_,i)=>[0,1,2,3].map(j=>'./audio/'+i+'-'+j+'.wav'))
  repeatFrench=lang==='fa'&&!this.voice
  if(!alphabet)data.pairs.forEach((_,i)=>{
  if(lang==='zh-HK'||lang==='pt-BR')urls[4*i+3]='./audio/'+lang+'-'+i+'.wav'
  if(repeatFrench)urls[4*i+3]=urls[4*i+2]
  })
- if(this.speed!==1)urls.forEach((url,i)=>urls[i]=url.replace("./audio/","./audio/"+this.speed+"/"))
+ if(rate!==1)urls.forEach((url,i)=>urls[i]=url.replace("./audio/","./audio/"+rate+"/"))
  if(data.instrumental)urls.push(data.instrumental)
- this.clips=await Promise.all(urls.map(async url=>this.ctx.decodeAudioData(await (await fetch(url)).arrayBuffer())))
+ this.banks.set(rate,await Promise.all(urls.map(async url=>this.ctx.decodeAudioData(await (await fetch(url)).arrayBuffer()))))
  }
  elapsed(){
  return (this.ctx.currentTime-this.start-(this.ctx.outputLatency||0))*this.speed
@@ -68,14 +73,28 @@ export class Player{
  gain.gain.exponentialRampToValueAtTime(.0001,t+.08)
  click.connect(gain).connect(this.master);click.start(t);click.stop(t+.085)
  }
- run(){
+ changeSpeed(rate:number){
+ if(this.speed===rate)return
+ const position=Math.max(0,this.ctx.currentTime-this.start)*this.speed
+ if(position>=end)return
+ for(const source of this.scheduled)source.stop()
+ this.scheduled=[]
+ this.speed=rate
+ this.run(position)
+ }
+ run(position?:number){
  const ctx=this.ctx
- this.start=ctx.currentTime+.1
+ this.clips=this.banks.get(this.speed)!
+ this.start=ctx.currentTime+(position===undefined?.1:-position/this.speed)
+ const from=position??0
  const sample=(id:number,t:number,limit:number)=>{
  const src=ctx.createBufferSource()
  src.buffer=this.clips[id]
  src.playbackRate.value=limit===Infinity?this.speed:Math.max(1,src.buffer.duration*this.speed/limit)
- src.connect(this.master);src.start(this.start+t/this.speed);src.stop(this.start+end/this.speed)
+ const skip=Math.max(0,from-t)/this.speed*src.playbackRate.value
+ if(skip>=src.buffer.duration)return
+ this.scheduled.push(src)
+ src.connect(this.master);src.start(this.start+Math.max(t,from)/this.speed,skip);src.stop(this.start+end/this.speed)
  }
  for(const cue of speech)if(!this.voice||cue.id%4!==3)sample(cue.id,cue.time,cue.limit)
  if(data.instrumental)return sample(this.clips.length-1,0,Infinity)
@@ -84,12 +103,19 @@ export class Player{
  const samples=noise.getChannelData(0)
  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
  for(let n=0;n<Math.round(end/beat);n++){
- const t=this.start+n*beat/this.speed,k=ctx.createOscillator(),g=ctx.createGain()
+ if((n+.5)*beat<from)continue
+ const t=this.start+n*beat/this.speed
+ if(n*beat>=from){
+ const k=ctx.createOscillator(),g=ctx.createGain()
+ this.scheduled.push(k)
  k.frequency.setValueAtTime(150,t);k.frequency.exponentialRampToValueAtTime(44,t+.075)
  g.gain.setValueAtTime(.29,t);g.gain.exponentialRampToValueAtTime(.0001,t+.27)
  k.connect(g).connect(this.master);k.start(t);k.stop(t+.28)
+ }
  for(const hat of n%2?[false,true]:[true]){
+ if((n+(hat?.5:0))*beat<from)continue
  const time=t+(hat?beat/(2*this.speed):0),s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),a=ctx.createGain()
+ this.scheduled.push(s)
  s.buffer=noise;f.type='highpass';f.frequency.value=hat?7800:1500
  a.gain.setValueAtTime(hat?.085:.12,time);a.gain.exponentialRampToValueAtTime(.0001,time+(hat?.06:.13))
  s.connect(f).connect(a).connect(this.master);s.start(time)

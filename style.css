@@ -93,3 +93,5 @@ html:lang(fa) :is(#heading,#options,#status,#stage,#trail),html:lang(zh-HK) :is(
 #track:has(#letters:not([hidden])) h1{font-size:min(18vw,14vh)!important;margin-top:2vh}
 h2.phonetic{text-transform:none;font-style:normal;letter-spacing:0}
 @media(max-width:560px){#letters{grid-template-columns:repeat(7,1fr)}}
+body:has(#rhythm:not([hidden])) #speeds{margin:6px auto 12px}
+body:has(#rhythm:not([hidden])) #speeds button{padding:7px 0;width:56px;font-size:14px}
