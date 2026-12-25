@@ -121,3 +121,13 @@ header:has(#trail:not([hidden])) strong{display:none}
 #timeline::-moz-range-thumb{background:var(--acid);border:2px solid #090a09}
 #timeline:focus-visible{outline:1px solid var(--acid)}
 #seekHint{text-align:center;color:#c1c3b5;font:12px Arial}
+.motion-control{cursor:pointer;min-height:44px;gap:10px}
+#reduce{appearance:none;width:42px;height:24px;border-radius:18px;background:#33342f;border:1px solid #98998e;margin:0;display:grid;align-items:center;padding:3px}
+#reduce::before{content:"";width:16px;height:16px;border-radius:50%;background:white}
+#reduce:checked{background:var(--acid);border-color:var(--acid)}
+#reduce:checked::before{background:#10110d;justify-self:end}
+#reduce:focus-visible{outline:2px solid white;outline-offset:4px}
+#credits{border-top:1px solid #393a33;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:18px 0;color:#cccfc2;font:14px Arial}
+#credits a{color:inherit;text-underline-offset:4px}
+#credits a:hover{color:var(--acid)}
+@media(max-width:540px){#credits{justify-content:center;flex-direction:column;align-items:center}header:has(a) strong{display:none}}

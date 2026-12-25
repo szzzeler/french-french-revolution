@@ -71,6 +71,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
 
  const current=path[path.length-1]
  menu.hidden=!!mode
+ get("credits").hidden=!!current
  get('track').hidden=get('transport').hidden=!mode
  back.hidden=!current
  back.textContent=mode?'← Stages':['','← Title','← Levels','← Lessons'][path.length]||'← Back'

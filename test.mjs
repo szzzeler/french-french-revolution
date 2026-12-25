@@ -282,3 +282,13 @@ if(fs.existsSync('docs/game.html')){
  }
  console.log('Both website lesson links passed')
 }
+nodes['#reduce'].checked=true
+nodes['#reduce'].onchange()
+assert.equal(storage.get('ffr.reduceMotion'),'true')
+nodes['#reduce'].checked=false
+nodes['#reduce'].onchange()
+assert.equal(storage.get('ffr.reduceMotion'),'false')
+assert.equal(nodes['#credits'].hidden,true)
+while(nodes['#cover'].hidden)nodes['#back'].click()
+assert.equal(nodes['#credits'].hidden,false)
+console.log('Motion preference and title credits passed')

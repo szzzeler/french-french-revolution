@@ -9,7 +9,13 @@ const el=(selector:string)=>document.querySelector<HTMLElement>(selector)!
 const start=el('#start'),play=el('#play'),hint=el('#hint'),title=el('h1'),translation=el('h2')
 const reduce=el('#reduce') as HTMLInputElement,vol=el('#volume') as HTMLInputElement
 const bar=el('#timeline') as HTMLInputElement
-reduce.checked=matchMedia('(prefers-reduced-motion: reduce)').matches
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)')
+let customMotion=false
+reduce.checked=motionPreference.matches
+try{
+ const saved=localStorage.getItem('ffr.reduceMotion')
+ if(saved==='true'||saved==='false'){customMotion=true;reduce.checked=saved==='true'}
+}catch{}
 bar.max=String(end)
 el('.row span:last-child').textContent=bpm+' BPM'
 const canvas=document.querySelector('canvas')!,ctx=canvas.getContext('2d')!
@@ -329,5 +335,12 @@ window.onkeydown=e=>{
  }
  if(e.code==='Space'&&!e.repeat&&!(e.target instanceof HTMLButtonElement||e.target instanceof HTMLInputElement)){e.preventDefault();toggle()}}
 window.onresize=()=>draw(0)
-reduce.onchange=()=>draw(0)
+reduce.onchange=()=>{
+ customMotion=true
+ try{localStorage.setItem('ffr.reduceMotion',String(reduce.checked))}catch{}
+ draw(0)
+}
+motionPreference.addEventListener?.('change',e=>{
+ if(!customMotion){reduce.checked=e.matches;draw(0)}
+})
 draw(0)

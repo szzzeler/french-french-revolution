@@ -42,3 +42,4 @@ h1{font-size:14vw;margin:30px 0 24px}.hero p{max-width:95%}
 .play,.explore{font-size:14px}.play{padding:14px 20px}.explore{margin-left:10px}
 }
 @media(min-width:410px) and (max-width:760px){.hero{padding-bottom:38vw}}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 max(6vw,(100vw - 1300px)/2);border-top:1px solid #56584f;padding:26px 0 36px;font-size:16px}

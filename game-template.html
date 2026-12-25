@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>French French Revolution</title><link rel="stylesheet" href="./style.css"></head>
-<body><header><button id="back" hidden>← Back</button><strong><b>///</b> French French Revolution</strong><nav id="trail" aria-label="Game navigation" hidden></nav><select hidden id="language" aria-label="Language / 語言 / Idioma / زبان"><option value="en">English</option><option value="zh-HK">繁體中文（廣東話）</option><option value="pt-BR">Português (Brasil)</option><option value="fa">فارسی</option></select><label><input type="checkbox" id="reduce"><span id="motion">Reduce motion</span></label></header>
+<body><header><button id="back" hidden>← Back</button><strong><b>///</b> French French Revolution</strong><nav id="trail" aria-label="Game navigation" hidden></nav><select hidden id="language" aria-label="Language / 語言 / Idioma / زبان"><option value="en">English</option><option value="zh-HK">繁體中文（廣東話）</option><option value="pt-BR">Português (Brasil)</option><option value="fa">فارسی</option></select><label class="motion-control"><span id="motion">Reduce motion</span><input type="checkbox" role="switch" id="reduce"></label></header>
 <main><canvas aria-hidden="true"></canvas>
 <section id="menu">
 <div id="cover"><div id="tag" class="tag">RHYTHM  /  LANGUAGE</div>
@@ -17,6 +17,7 @@
 <button id="speed0">0.5×</button><button id="speed1" aria-pressed="true">1×</button><button id="speed2">2×</button>
 </div>
 <button id="start">▶ &nbsp; Start track</button></section></main>
+<footer id="credits"><span>Created by <b>Haylie Wong</b></span><a href="mailto:szzzeler@gmail.com">szzzeler@gmail.com ↗</a></footer>
 <footer id="transport" hidden><div id="rhythm" hidden><div id="feedback"><div id="result"></div><div id="status"></div><div id="award"></div></div><div id="effects" aria-hidden="true"></div><div id="rail"><i></i><span id="n0"></span><span id="n1"></span><span id="n2"></span><span id="n3"></span></div><div id="pads"><button id="p0" aria-label="Left">←</button><button id="p1" aria-label="Down">↓</button><button id="p2" aria-label="Up">↑</button><button id="p3" aria-label="Right">→</button></div></div><div class="row"><span id="lessonTitle">02 / ÊTRE</span><div id="beats">▪ ▪ ▪ ▪</div><span>120 BPM</span></div>
 <input type="range" id="timeline" min="0" max="60" step="0.01" value="0" aria-label="Seek through track" aria-describedby="seekHint">
 <div id="seekHint">Drag to practise · Restart for a scored run</div>
