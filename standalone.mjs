@@ -10,4 +10,4 @@ if(data.instrumental)urls.push(data.instrumental)
 const files=Object.fromEntries(urls.map(u=>[u,fs.readFileSync('public/'+u).toString('base64')]))
 const result=await build({entryPoints:['main.ts'],bundle:true,write:false,format:'iife',define:{fetch:'getAudio'}})
 const script='const files='+JSON.stringify(files)+';async function getAudio(url){return {arrayBuffer:async()=>Uint8Array.from(atob(files[url]),c=>c.charCodeAt(0)).buffer}};'+result.outputFiles[0].text
-fs.writeFileSync('FFR.html',read('index.html').replace(/<link rel="stylesheet"[^>]+>/,()=>'<style>'+read('style.css')+'</style>').replace(/<script.*?<\/script>/,()=>'<script>'+script+'</script>'))
+fs.writeFileSync('FFR.html',read('game-template.html').replace(/<link rel="stylesheet"[^>]+>/,()=>'<style>'+read('style.css')+'</style>').replace(/<script.*?<\/script>/,()=>'<script>'+script+'</script>'))

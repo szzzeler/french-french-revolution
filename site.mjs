@@ -6,3 +6,5 @@ for(const [,id] of page.matchAll(/href="game.html#([^"]+)"/g)){
 }
 const game=fs.readFileSync('FFR.html','utf8')
 fs.writeFileSync('docs/game.html',game.replace('<header>','<header><a href="./index.html#lessons" style="color:#daff00;text-decoration:none">← Website</a>'))
+// GitHub Pages can serve either the repository root or docs/.
+fs.writeFileSync('index.html',page.replace('href="site.css"', 'href="docs/site.css"').replaceAll('href="game.html','href="docs/game.html'))
