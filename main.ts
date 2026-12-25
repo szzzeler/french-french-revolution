@@ -55,7 +55,7 @@ function controls(){
 import {Rhythm,notes} from './rhythm'
 let game=new Rhythm()
 const arrows=['←','↓','↑','→']
-const keys=['ArrowLeft','ArrowDown','ArrowUp','ArrowRight','KeyD','KeyF','KeyJ','KeyK']
+const keys=['ArrowLeft','ArrowDown','ArrowUp','ArrowRight','KeyA','KeyS','KeyW','KeyD']
 const strip=el('#rhythm')
 let rendered=-1
 let flash=-1,flashEnd=0
@@ -104,6 +104,9 @@ function press(lane:number){
 }
 arrows.forEach((_,i)=>{
  const pad=el('#p'+i)
+ const letter=keys[i+4].slice(-1)
+ pad.textContent=arrows[i]+' '+letter
+ pad.setAttribute('aria-keyshortcuts',keys[i]+' '+letter)
  pad.onpointerdown=e=>{e.preventDefault();press(i)}
  pad.onclick=e=>{if(e.detail===0)press(i)}
 })
@@ -256,7 +259,7 @@ const menuKey=createMenu({
 window.onkeydown=e=>{
  if(menuKey(e))return
  const index=keys.indexOf(e.code)
- if(running&&index>=0&&e.target!==vol){
+ if(running&&index>=0&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(index>=4||e.target!==vol)){
  e.preventDefault()
  if(!e.repeat)press(index%4)
  return

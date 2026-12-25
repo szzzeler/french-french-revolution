@@ -8,7 +8,7 @@ Edit lesson.json to change the nine two-word pairs. On est uses informal â€œweâ€
 
 At 120 BPM there are 8 intro beats, 8 beats per pair, 4 per review pair and 4 outro beats. For a custom percussion track place a 60-second file in public/audio and set instrumental to ./audio/yourfile.wav. Adjust scheduling in audio.ts and display cues in main.ts together. Change colours and type in style.css.
 
-Optional rhythm mode: use arrows, D/F/J/K or touch pads. 90 arrows follow 54 clips. Tap once per word. Score is the rounded percentage of all arrows hit with Perfect or Good timing. Perfect hits light the target and play a short click. Perfect within 85 ms, Good within 190 ms. Reduced motion keeps the cue positions fixed. Edit rhythm.ts for the directions. To package, run npm run build then zip the contents of dist with index.html at the root.
+Optional rhythm mode: use arrows, WASD (A left, S down, W up, D right) or touch pads. 90 arrows follow 54 clips. Tap once per word. Score is the rounded percentage of all arrows hit with Perfect or Good timing. Perfect hits light the target and play a short click. Perfect within 85 ms, Good within 190 ms. Reduced motion keeps the cue positions fixed. Edit rhythm.ts for the directions. To package, run npm run build then zip the contents of dist with index.html at the root.
 
 ## Expanding the game
 

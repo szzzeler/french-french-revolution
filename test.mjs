@@ -58,6 +58,7 @@ hit(6.4,'ArrowUp');assert.match(nodes['#result'].textContent,/TOO EARLY/)
 hit(6.98,'ArrowUp');assert.match(nodes['#result'].textContent,/TOO LATE/)
 nodes['#reduce'].checked=false
 await nodes['#reset'].onclick()
+const wasd=['KeyA','KeyS','KeyW','KeyD']
 const keys=['ArrowLeft','ArrowDown','ArrowUp','ArrowRight']
 const times=[]
 for(const review of [false,true])pairs.forEach((_,i)=>{
@@ -142,7 +143,7 @@ for(const [index,rate,duration] of [[0,.5,'2:00'],[2,2,'0:30'],[1,1,'1:00']]){
  assert.equal(nodes['#speeds'].hidden,false)
  for(const t of times){
  audio.currentTime=t/rate+.1;frame()
- hit(t/rate,keys['←↓↑→'.indexOf(nodes['#n0'].textContent)])
+ hit(t/rate,(rate===1?keys:wasd)['←↓↑→'.indexOf(nodes['#n0'].textContent)])
  }
  audio.currentTime=60/rate+.1;frame()
  assert.equal(nodes.time.textContent,duration+' / '+duration)
@@ -181,7 +182,7 @@ for(const [index,rate] of [[1,1],[0,.5],[2,2]]){
  const t=(i<26?4+2*i:56+i-26)/rate
  audio.currentTime=t+.1;frame()
  assert.equal(nodes.h1.words.join(''),String.fromCharCode(65+i%26))
- hit(t,keys['←↓↑→'.indexOf(nodes['#n0'].textContent)])
+ hit(t,(rate===1?keys:wasd)['←↓↑→'.indexOf(nodes['#n0'].textContent)])
  }
  audio.currentTime=84/rate+.2;frame()
  assert.equal(nodes.h1.words.join(''),'100%')
