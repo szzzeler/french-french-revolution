@@ -105,7 +105,7 @@ function press(lane:number){
 arrows.forEach((_,i)=>{
  const pad=el('#p'+i)
  const letter=keys[i+4].slice(-1)
- pad.textContent=arrows[i]+' '+letter
+ pad.textContent=arrows[i]+' / '+letter
  pad.setAttribute('aria-keyshortcuts',keys[i]+' '+letter)
  pad.onpointerdown=e=>{e.preventDefault();press(i)}
  pad.onclick=e=>{if(e.detail===0)press(i)}
