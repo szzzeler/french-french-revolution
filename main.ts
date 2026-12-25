@@ -323,10 +323,27 @@ function lessonMode(id:string){return {
  }
  }
 }
+let titleFrame=0
+let titleTime=0
+let previousTitleFrame:number|undefined
+function animateTitle(now:number){
+ if(reduce.checked||el('#cover').hidden)return
+ if(previousTitleFrame!==undefined)titleTime+=Math.min(64,now-previousTitleFrame)/1000
+ previousTitleFrame=now
+ draw(titleTime)
+ titleFrame=requestAnimationFrame(animateTitle)
+}
+function refreshBackground(){
+ cancelAnimationFrame(titleFrame)
+ previousTitleFrame=undefined
+ const onTitle=!el('#cover').hidden
+ draw(onTitle?titleTime:0)
+ if(onTitle&&!reduce.checked)titleFrame=requestAnimationFrame(animateTitle)
+}
 const menuKey=createMenu({
  'alphabet-listen':lessonMode('alphabet-listen'),
  'etre-listen':lessonMode('etre-listen')
-},()=>draw(0))
+},refreshBackground)
 window.onkeydown=e=>{
  if(menuKey(e))return
  const index=keys.indexOf(e.code)
@@ -336,13 +353,12 @@ window.onkeydown=e=>{
  return
  }
  if(e.code==='Space'&&!e.repeat&&!(e.target instanceof HTMLButtonElement||e.target instanceof HTMLInputElement)){e.preventDefault();toggle()}}
-window.onresize=()=>draw(0)
+window.onresize=refreshBackground
 reduce.onchange=()=>{
  customMotion=true
  try{localStorage.setItem('ffr.reduceMotion',String(reduce.checked))}catch{}
- draw(0)
+ refreshBackground()
 }
 motionPreference.addEventListener?.('change',e=>{
- if(!customMotion){reduce.checked=e.matches;draw(0)}
+ if(!customMotion){reduce.checked=e.matches;refreshBackground()}
 })
-draw(0)

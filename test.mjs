@@ -292,3 +292,24 @@ assert.equal(nodes['#credits'].hidden,true)
 while(nodes['#cover'].hidden)nodes['#back'].click()
 assert.equal(nodes['#credits'].hidden,false)
 console.log('Motion preference and title credits passed')
+let requests=0
+const titleNodes={}
+let titleTick
+let strokes=0
+titleNodes.canvas=node()
+titleNodes.canvas.clientWidth=898
+titleNodes.canvas.clientHeight=739
+const brush=node().getContext()
+brush.lineTo=(x,y)=>{strokes+=y}
+titleNodes.canvas.getContext=()=>brush
+vm.runInNewContext(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:{},matchMedia:()=>({matches:false}),document:{querySelector:k=>titleNodes[k]??=node(),createElement:node},requestAnimationFrame:f=>{titleTick=f;return ++requests},cancelAnimationFrame(){}})
+assert.equal(requests,1)
+strokes=0;titleTick(100);const firstWave=strokes
+strokes=0;titleTick(150);assert.notEqual(strokes,firstWave)
+titleNodes['#reduce'].checked=true;titleNodes['#reduce'].onchange()
+titleTick(200);assert.equal(requests,3)
+titleNodes['#reduce'].checked=false;titleNodes['#reduce'].onchange()
+assert.equal(requests,4)
+titleNodes['#launch'].click();titleTick(260);assert.equal(requests,4)
+titleNodes['#back'].click();assert.equal(requests,5)
+console.log('Title wave moves, respects Reduce motion, stops on Play and resumes on return')

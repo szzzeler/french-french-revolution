@@ -1374,10 +1374,30 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       }
     };
   }
+  var titleFrame = 0;
+  var titleTime = 0;
+  var previousTitleFrame;
+  function animateTitle(now) {
+    if (reduce.checked || el("#cover").hidden)
+      return;
+    if (previousTitleFrame !== void 0)
+      titleTime += Math.min(64, now - previousTitleFrame) / 1e3;
+    previousTitleFrame = now;
+    draw(titleTime);
+    titleFrame = requestAnimationFrame(animateTitle);
+  }
+  function refreshBackground() {
+    cancelAnimationFrame(titleFrame);
+    previousTitleFrame = void 0;
+    const onTitle = !el("#cover").hidden;
+    draw(onTitle ? titleTime : 0);
+    if (onTitle && !reduce.checked)
+      titleFrame = requestAnimationFrame(animateTitle);
+  }
   var menuKey = createMenu({
     "alphabet-listen": lessonMode("alphabet-listen"),
     "etre-listen": lessonMode("etre-listen")
-  }, () => draw(0));
+  }, refreshBackground);
   window.onkeydown = (e) => {
     if (menuKey(e))
       return;
@@ -1393,21 +1413,20 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       toggle();
     }
   };
-  window.onresize = () => draw(0);
+  window.onresize = refreshBackground;
   reduce.onchange = () => {
     customMotion = true;
     try {
       localStorage.setItem("ffr.reduceMotion", String(reduce.checked));
     } catch {
     }
-    draw(0);
+    refreshBackground();
   };
   motionPreference.addEventListener?.("change", (e) => {
     if (!customMotion) {
       reduce.checked = e.matches;
-      draw(0);
+      refreshBackground();
     }
   });
-  draw(0);
 })();
 </script></body></html>
