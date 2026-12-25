@@ -96,3 +96,20 @@ h2.phonetic{text-transform:none;font-style:normal;letter-spacing:0}
 body:has(#rhythm:not([hidden])) #speeds{margin:6px auto 12px}
 body:has(#rhythm:not([hidden])) #speeds button{padding:7px 0;width:56px;font-size:14px}
 #pads button{font-size:clamp(14px,4vw,22px);white-space:nowrap}
+header:has(#trail:not([hidden])) strong{display:none}
+#trail{display:flex;align-items:center;flex-wrap:wrap;flex:1;gap:0 10px}
+#trail>*{padding:7px 0;font:700 clamp(13px,1.3vw,17px) Arial}
+#trail button{color:#d1d2c8;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#707168}
+#trail button:hover,#trail span{color:var(--acid)}
+#trail>*+*::before{content:'›';display:inline-block;margin-right:10px;color:#898b7b}
+#back{border-right:1px solid #494b40;padding-right:16px}
+#heading{font-size:min(9vw,71px);line-height:1;margin:12px 0 24px}
+#options button{grid-template-columns:78px 1fr auto}
+#options small{font-size:12px;text-transform:uppercase}
+@media(max-width:740px){
+ #trail{order:3;flex-basis:100%}
+ #back{border:none}
+ header:has(#trail:not([hidden])){gap:4px;padding:8px 0}
+ #options button{grid-template-columns:48px 1fr auto}
+ #options small{font-size:10px;line-height:1.5;max-width:39px}
+}

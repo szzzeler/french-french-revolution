@@ -35,6 +35,27 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  render();picker.focus()
  }
  }else select('en')
+ function navigate(depth:number){
+ if(mode&&!mode.leave())return
+ mode=undefined
+ path.length=depth
+ render()
+ }
+ function breadcrumbs(){
+ const trail=get('trail')
+ trail.replaceChildren()
+ trail.hidden=!path.length
+ const names=path.map((entry,i)=>i?tr(entry.name):'Menu')
+ if(mode)names.push(tr(path[path.length-1].children![selected[path.length]].name))
+ names.forEach((name,i)=>{
+ const here=i===names.length-1
+ const part=document.createElement(here?'span':'button')
+ part.textContent=name
+ if(here)part.setAttribute('aria-current','page')
+ else part.onclick=()=>navigate(i+1)
+ trail.append(part)
+ })
+ }
  function render(){
  picker.hidden=!multilingual||!!mode
  document.querySelector('html')!.lang=lang
@@ -52,13 +73,14 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  menu.hidden=!!mode
  get('track').hidden=get('transport').hidden=!mode
  back.hidden=!current
- back.textContent=tr(mode?'← Stages':'← Back')
+ back.textContent=mode?'← Stages':['','← Title','← Levels','← Lessons'][path.length]||'← Back'
+ breadcrumbs()
  get('cover').hidden=!!current
  get('selection').hidden=!current
  if(mode){mode.enter();redraw();return}
  if(!current){launch.focus();redraw();return}
- get('trail').textContent=['MENU',...path.slice(1,-1).map(x=>x.name),['LEVELS','LESSONS','STAGES'][path.length-1]||'SELECT'].map(tr).join('  /  ')
- get('heading').textContent=tr(current.name)
+ get('step').textContent='Step '+path.length+' of 3'
+ get('heading').textContent=['','Choose a level','Choose a lesson','Choose a stage'][path.length]||current.name
  get('saveNote').textContent=temporary?tr('Storage unavailable. New scores last for this session only.'):''
  list.replaceChildren()
  current.children?.forEach((entry,i)=>{
@@ -68,7 +90,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  const line=(tag:string,text:string)=>{
  const part=document.createElement(tag);part.textContent=tr(text);button.append(part)
  }
- line('small',String(i+1).padStart(2,'0'))
+ line('small',(['','Level','Lesson','Stage'][path.length]||'')+' '+String(i+1).padStart(2,'0'))
  line('span',entry.name)
  line('em',entry.description||'')
  const summary=progress(entry)
@@ -89,9 +111,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  }
  launch.onclick=()=>{path.push(catalog);render()}
  function goBack(){
- if(mode){if(!mode.leave())return;mode=undefined}
- else path.pop()
- render()
+ navigate(Math.max(0,path.length-(mode?0:1)))
  }
  back.onclick=goBack
  render()
