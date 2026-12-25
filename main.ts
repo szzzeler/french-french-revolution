@@ -212,7 +212,6 @@ function tick(){
  previous=Math.floor(t/beat)
  el('#beats').textContent=[0,1,2,3].map(i=>i===previous%4?'■':'▫').join(' ')
  }
- if(!reduce.checked)draw(t)
  if(t>=end){
  speeds.hide();strip.hidden=true;running=false;controls();finished=true;start.textContent=tr('Back to menu');start.focus()
  verdict.textContent=practice?'Restart to play for a score.':scoreMessage(game.percentage)
@@ -323,22 +322,24 @@ function lessonMode(id:string){return {
  }
  }
 }
-let titleFrame=0
-let titleTime=0
-let previousTitleFrame:number|undefined
-function animateTitle(now:number){
- if(reduce.checked||el('#cover').hidden)return
- if(previousTitleFrame!==undefined)titleTime+=Math.min(64,now-previousTitleFrame)/1000
- previousTitleFrame=now
- draw(titleTime)
- titleFrame=requestAnimationFrame(animateTitle)
+// Keep the background clock independent of track playback and navigation.
+let waveFrame:number|undefined
+let waveTime=0
+let lastWave:number|undefined
+function animateWave(now:number){
+ if(reduce.checked)return
+ if(lastWave!==undefined)waveTime+=Math.min(64,now-lastWave)/1000
+ lastWave=now
+ draw(waveTime)
+ waveFrame=requestAnimationFrame(animateWave)
 }
 function refreshBackground(){
- cancelAnimationFrame(titleFrame)
- previousTitleFrame=undefined
- const onTitle=!el('#cover').hidden
- draw(onTitle?titleTime:0)
- if(onTitle&&!reduce.checked)titleFrame=requestAnimationFrame(animateTitle)
+ if(reduce.checked){
+ if(waveFrame!==undefined)cancelAnimationFrame(waveFrame)
+ waveFrame=undefined
+ lastWave=undefined
+ }else if(waveFrame===undefined)waveFrame=requestAnimationFrame(animateWave)
+ draw(waveTime)
 }
 const menuKey=createMenu({
  'alphabet-listen':lessonMode('alphabet-listen'),

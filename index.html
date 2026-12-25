@@ -1155,8 +1155,6 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       previous = Math.floor(t / beat);
       el("#beats").textContent = [0, 1, 2, 3].map((i) => i === previous % 4 ? "\u25A0" : "\u25AB").join(" ");
     }
-    if (!reduce.checked)
-      draw(t);
     if (t >= end) {
       speeds.hide();
       strip.hidden = true;
@@ -1374,25 +1372,27 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       }
     };
   }
-  var titleFrame = 0;
-  var titleTime = 0;
-  var previousTitleFrame;
-  function animateTitle(now) {
-    if (reduce.checked || el("#cover").hidden)
+  var waveFrame;
+  var waveTime = 0;
+  var lastWave;
+  function animateWave(now) {
+    if (reduce.checked)
       return;
-    if (previousTitleFrame !== void 0)
-      titleTime += Math.min(64, now - previousTitleFrame) / 1e3;
-    previousTitleFrame = now;
-    draw(titleTime);
-    titleFrame = requestAnimationFrame(animateTitle);
+    if (lastWave !== void 0)
+      waveTime += Math.min(64, now - lastWave) / 1e3;
+    lastWave = now;
+    draw(waveTime);
+    waveFrame = requestAnimationFrame(animateWave);
   }
   function refreshBackground() {
-    cancelAnimationFrame(titleFrame);
-    previousTitleFrame = void 0;
-    const onTitle = !el("#cover").hidden;
-    draw(onTitle ? titleTime : 0);
-    if (onTitle && !reduce.checked)
-      titleFrame = requestAnimationFrame(animateTitle);
+    if (reduce.checked) {
+      if (waveFrame !== void 0)
+        cancelAnimationFrame(waveFrame);
+      waveFrame = void 0;
+      lastWave = void 0;
+    } else if (waveFrame === void 0)
+      waveFrame = requestAnimationFrame(animateWave);
+    draw(waveTime);
   }
   var menuKey = createMenu({
     "alphabet-listen": lessonMode("alphabet-listen"),
