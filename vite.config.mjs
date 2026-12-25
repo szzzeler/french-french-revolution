@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 
-// Static hosting serves the homepage. Vite serves and builds the playable game.
+// Static hosting serves the compiled player. Vite serves and builds the playable game.
 export default {
   plugins: [{
     name: 'game-entry',

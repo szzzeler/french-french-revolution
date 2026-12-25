@@ -131,3 +131,8 @@ header:has(#trail:not([hidden])) strong{display:none}
 #credits a{color:inherit;text-underline-offset:4px}
 #credits a:hover{color:var(--acid)}
 @media(max-width:540px){#credits{justify-content:center;flex-direction:column;align-items:center}header:has(a) strong{display:none}}
+main{grid-template-columns:minmax(0,1fr)}
+#menu,#track{min-width:0}
+#logo{font-size:min(14vw,18vh);white-space:nowrap}
+#credits a[href^="https"]{margin-left:auto;margin-right:1.5em}
+@media(max-width:620px){#credits{justify-content:center;align-items:center;flex-direction:column}#credits a[href^="https"]{margin:0}}

@@ -1,10 +1,6 @@
 import fs from 'node:fs'
-const page=fs.readFileSync('docs/index.html','utf8')
-const catalog=JSON.parse(fs.readFileSync('catalog.json','utf8'))
-for(const [,id] of page.matchAll(/href="game.html#([^"]+)"/g)){
- if(!catalog.children.some(level=>level.children?.some(lesson=>lesson.children.some(stage=>stage.game===id))))throw Error('Missing stage '+id)
+fs.copyFileSync('FFR.html','index.html')
+// Keep older bookmarks and lesson links working.
+for(const file of ['docs/index.html','docs/game.html']){
+ fs.writeFileSync(file,'<!doctype html><meta charset="utf-8"><title>French French Revolution</title><a href="../">Play French French Revolution</a><script>location.replace("../"+location.hash)</script>\n')
 }
-const game=fs.readFileSync('FFR.html','utf8')
-fs.writeFileSync('docs/game.html',game.replace('<header>','<header><a href="./index.html#lessons" style="color:#daff00;text-decoration:none">← Website</a>'))
-// GitHub Pages can serve either the repository root or docs/.
-fs.writeFileSync('index.html',page.replace('href="site.css"', 'href="docs/site.css"').replaceAll('href="game.html','href="docs/game.html'))

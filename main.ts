@@ -24,17 +24,19 @@ function draw(t:number){
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  ctx.clearRect(0,0,w,h)
  const phase=reduce.checked?0:t*.55
- for(const side of [-1,1]){
+ // One continuous ribbon. Every strand crosses the full canvas.
  for(let i=0;i<54;i++){
  ctx.beginPath()
  const q=i/53
- for(let j=0;j<=100;j++){
- const x=j/100
- const y=.5+(.08+.3*x)*Math.sin(7*x+q*3+phase)+(.12+.35*x)*(q-.5)+.08*Math.cos(13*x-phase+q)
- ctx.lineTo(w*(.5+side*(.12+.4*x)),h*(side===1?y:1-y))
+ for(let j=0;j<=240;j++){
+ const x=j/240
+ const y=.51+.16*Math.sin(10*x-1.3+phase+q*.8)
+          +.055*Math.sin(17*x+q*1.7-phase*.6)
+          +(.08+.12*Math.cos(8*x+phase))*(q-.5)
+ ctx.lineTo(x*w,h*y)
  }
  ctx.strokeStyle='rgba(210,255,0,'+(.1+.46*q)+')';ctx.stroke()
- }}
+ }
 }
 let player:Player|undefined,running=false,busy=false,frame=0,last='',previous=-1
 const clock=(v:number)=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0')
