@@ -273,3 +273,12 @@ for(const [lesson,total] of [[0,84],[1,60]]){
  nodes['#back'].click();nodes['#back'].click()
 }
 console.log('Both timelines: preview, forward, paused rewind, resume, practice scores and restart passed')
+if(fs.existsSync('docs/game.html')){
+ for(const [hash,expected] of [['#alphabet-listen','A–Z'],['#etre-listen','Être']]){
+ const ui={}
+ vm.runInNewContext(fs.readFileSync('docs/game.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:{location:{hash}},matchMedia:()=>({matches:true}),document:{querySelector:k=>ui[k]??=node(),createElement:node},requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){}})
+ assert.equal(ui['#track'].hidden,false)
+ assert.equal(ui.h1.words.join(''),expected)
+ }
+ console.log('Both website lesson links passed')
+}

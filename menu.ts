@@ -114,6 +114,18 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  navigate(Math.max(0,path.length-(mode?0:1)))
  }
  back.onclick=goBack
+ const target=window.location?.hash.slice(1)
+ if(target&&modes[target]){
+ for(const [levelIndex,level] of catalog.children.entries()){
+ for(const [lessonIndex,lesson] of (level.children||[]).entries()){
+ const stageIndex=lesson.children.findIndex(stage=>'game' in stage&&stage.game===target)
+ if(stageIndex<0)continue
+ path.push(catalog,level,lesson)
+ selected[1]=levelIndex;selected[2]=lessonIndex;selected[3]=stageIndex
+ mode=modes[target]
+ }
+ }
+ }
  render()
  return (e:KeyboardEvent)=>{
  if(e.target===picker)return true
