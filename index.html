@@ -840,6 +840,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       trail.replaceChildren();
       trail.hidden = !path.length;
       const names = path.map((entry, i) => i ? tr(entry.name) : "Menu");
+      names.unshift("Home");
       if (mode)
         names.push(tr(path[path.length - 1].children[selected[path.length]].name));
       names.forEach((name, i) => {
@@ -849,7 +850,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         if (here)
           part.setAttribute("aria-current", "page");
         else
-          part.onclick = () => navigate(i + 1);
+          part.onclick = () => navigate(i);
         trail.append(part);
       });
     }

@@ -46,13 +46,14 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  trail.replaceChildren()
  trail.hidden=!path.length
  const names=path.map((entry,i)=>i?tr(entry.name):'Menu')
+ names.unshift('Home')
  if(mode)names.push(tr(path[path.length-1].children![selected[path.length]].name))
  names.forEach((name,i)=>{
  const here=i===names.length-1
  const part=document.createElement(here?'span':'button')
  part.textContent=name
  if(here)part.setAttribute('aria-current','page')
- else part.onclick=()=>navigate(i+1)
+ else part.onclick=()=>navigate(i)
  trail.append(part)
  })
  }
