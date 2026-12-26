@@ -35,7 +35,7 @@ for(let i=0;i<600;i++){
  const t=i/10;audio.currentTime=t+.1;frame()
  if(t>=4&&t<58)assert.equal(nodes.h1.words.join(''),pairs[Math.floor(t<40?(t-4)/4:(t-40)/2)][0])
 }
-audio.currentTime=60.1;frame();assert.match(nodes['#start'].textContent,/^Back to menu$/)
+audio.currentTime=60.1;frame();assert.match(nodes['#start'].textContent,/^Back to Menu$/)
 assert.equal(nodes.h1.words.join(''),'0%')
 nodes['#start'].click()
 assert.equal(nodes['#track'].hidden,true)
@@ -195,7 +195,11 @@ for(const [index,rate] of [[1,1],[0,.5],[2,2]]){
  audio.currentTime=84/rate+.2;frame()
  assert.equal(nodes.h1.words.join(''),'100%')
  assert.match(nodes['#hint'].textContent,/52 \/ 52 letters hit/)
+ assert.deepEqual(nodes.h2.words,['Rhythm score'])
+ assert.equal(nodes['#start'].textContent,'Next Level')
  nodes['#start'].click()
+ assert.equal(keyboard.location.hash,'#numbers-listen')
+ keyboard.location.hash='#alphabet';keyboard.onhashchange()
 }
 assert.equal(storage.get('ffr.score.v1.etre-listen'),verbScore)
 assert.equal(JSON.parse(storage.get('ffr.score.v1.alphabet-listen')).best,100)
@@ -353,7 +357,11 @@ for(const [index,rate] of [[0,.5],[1,1],[2,2]]){
  audio.currentTime=122/rate+.11;frame()
  assert.equal(nodes.h1.words.join(''),'100%')
  assert.match(nodes['#hint'].textContent,/58 \/ 58 numbers hit/)
+ assert.deepEqual(nodes.h2.words,['Rhythm score'])
+ assert.equal(nodes['#start'].textContent,'Next Level')
  nodes['#start'].click()
+ assert.equal(keyboard.location.hash,'#etre-listen')
+ keyboard.location.hash='#numbers';keyboard.onhashchange()
 }
 assert.equal(JSON.parse(storage.get('ffr.score.v1.numbers-listen')).best,100)
 console.log('Numbers passed: 29 buttons, ascending and descending, 58 taps at each speed')

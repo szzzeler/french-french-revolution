@@ -143,8 +143,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  navigate(Math.max(0,path.length-(mode?0:1)))
  }
  back.onclick=goBack
- function readLink(){
- const target=window.location?.hash.slice(1)||''
+ function readLink(target=window.location?.hash.slice(1)||''){
  if(mode&&!mode.leave()){syncLink();return}
  mode=undefined
  path.length=0
@@ -166,7 +165,14 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  }
  window.onhashchange=()=>{if(window.location.hash.slice(1)!==route())readLink()}
  readLink()
- return (e:KeyboardEvent)=>{
+ function finishAction(){
+ const ids=playable(catalog)
+ const next=ids[ids.indexOf(route())+1]
+ if(!next)return {label:'Back to Menu',run:goBack}
+ const sameLesson=playable(path[path.length-1]).includes(next)
+ return {label:sameLesson?'Next Stage':'Next Level',run:()=>readLink(next)}
+ }
+ return {finishAction,menuKey:(e:KeyboardEvent)=>{
  if(e.target===picker)return true
  if(e.code==='Escape'&&path.length){e.preventDefault();if(!e.repeat)goBack();return true}
  if(mode)return false
@@ -180,4 +186,5 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  }
  return true
  }
+}
 }

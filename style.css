@@ -156,3 +156,5 @@ header strong svg{width:1.8em;height:1.25em;flex:none}
 #share{border:1px solid #787b6c;border-radius:5px;font:700 13px Arial;padding:9px 12px;color:var(--acid)}
 #share:hover{background:var(--acid);color:black}
 @media(max-width:500px){#share{font-size:12px;padding:8px 6px}#back{padding-right:0;font-size:12px}}
+
+h2.score-label{transform:none;line-height:1.2;white-space:normal;padding:0 .2em;font-size:min(6vw,7vh)}

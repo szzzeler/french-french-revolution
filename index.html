@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>French French Revolution</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-3%20-3%2070%2070%22%3E%3Crect%20x%3D%22-3%22%20y%3D%22-3%22%20width%3D%2270%22%20height%3D%2270%22%20rx%3D%2214%22%20fill%3D%22%23090a09%22%2F%3E%3Cpath%20d%3D%22M4%2024C13%2024%2013%206%2022%206S31%2024%2040%2024%2049%206%2060%206M4%2041C13%2041%2013%2023%2022%2023S31%2041%2040%2041%2049%2023%2060%2023M4%2058C13%2058%2013%2040%2022%2040S31%2058%2040%2058%2049%2040%2060%2040%22%20fill%3D%22none%22%20stroke%3D%22%23daff00%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"><style>*{box-sizing:border-box}body{--acid:#daff00;margin:0;background:#090a09;color:#fafaf4;font: bold clamp(11px,1vw,14px) monospace;display:grid;grid-template-rows:auto 1fr auto;min-height:100svh}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>French French Revolution</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-3%20-3%2070%2070%22%3E%3Crect%20x%3D%22-3%22%20y%3D%22-3%22%20width%3D%2270%22%20height%3D%2270%22%20rx%3D%2214%22%20fill%3D%22%23090a09%22%2F%3E%3Cpath%20d%3D%22M6%2015C18%204%2022%2022%2032%2032S46%2060%2058%2049M6%2049C18%2060%2022%2042%2032%2032S46%204%2058%2015%22%20fill%3D%22none%22%20stroke%3D%22%23daff00%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"><style>*{box-sizing:border-box}body{--acid:#daff00;margin:0;background:#090a09;color:#fafaf4;font: bold clamp(11px,1vw,14px) monospace;display:grid;grid-template-rows:auto 1fr auto;min-height:100svh}
 header,footer{margin:0 4vw}header,.row,label,footer .row>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header{padding:24px 0;border-bottom:1px solid #393a33}strong{font:italic 1000 clamp(15px,2vw,28px)/.95 Helvetica,Arial;letter-spacing:-.06em;text-transform:uppercase}b,#stage,#beats{color:var(--acid)}label{font-weight:400;gap:6px;white-space:nowrap}input{accent-color:var(--acid);cursor:pointer}
 main{position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden}canvas{position:absolute;width:100%;height:100%;z-index:-1}section{text-align:center;padding:30px 0;width:100%}#stage{letter-spacing:.14em}
@@ -156,8 +156,10 @@ header strong svg{width:1.8em;height:1.25em;flex:none}
 #share{border:1px solid #787b6c;border-radius:5px;font:700 13px Arial;padding:9px 12px;color:var(--acid)}
 #share:hover{background:var(--acid);color:black}
 @media(max-width:500px){#share{font-size:12px;padding:8px 6px}#back{padding-right:0;font-size:12px}}
+
+h2.score-label{transform:none;line-height:1.2;white-space:normal;padding:0 .2em;font-size:min(6vw,7vh)}
 </style></head>
-<body><header><button id="back" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 2.5 1.5 8 7 13.5M2 8H15"/></svg><span id="backLabel">Back</span></button><strong><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 24C13 24 13 6 22 6S31 24 40 24 49 6 60 6M4 41C13 41 13 23 22 23S31 41 40 41 49 23 60 23M4 58C13 58 13 40 22 40S31 58 40 58 49 40 60 40" fill="none" stroke="#daff00" stroke-width="5" stroke-linecap="round"/></svg><span>French French Revolution</span></strong><nav id="trail" aria-label="Game navigation" hidden></nav><button id="share" hidden>Copy link</button><select hidden id="language" aria-label="Language / 語言 / Idioma / زبان"><option value="en">English</option><option value="zh-HK">繁體中文（廣東話）</option><option value="pt-BR">Português (Brasil)</option><option value="fa">فارسی</option></select><label class="motion-control"><span id="motion">Reduce Motion</span><input type="checkbox" role="switch" id="reduce"></label></header>
+<body><header><button id="back" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 2.5 1.5 8 7 13.5M2 8H15"/></svg><span id="backLabel">Back</span></button><strong><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 15C18 4 22 22 32 32S46 60 58 49M6 49C18 60 22 42 32 32S46 4 58 15" fill="none" stroke="#daff00" stroke-width="8" stroke-linecap="round"/></svg><span>French French Revolution</span></strong><nav id="trail" aria-label="Game navigation" hidden></nav><button id="share" hidden>Copy link</button><select hidden id="language" aria-label="Language / 語言 / Idioma / زبان"><option value="en">English</option><option value="zh-HK">繁體中文（廣東話）</option><option value="pt-BR">Português (Brasil)</option><option value="fa">فارسی</option></select><label class="motion-control"><span id="motion">Reduce Motion</span><input type="checkbox" role="switch" id="reduce"></label></header>
 <main><canvas aria-hidden="true"></canvas>
 <section id="menu">
 <div id="cover"><div id="tag" class="tag">RHYTHM  /  LANGUAGE</div>
@@ -961,8 +963,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       navigate(Math.max(0, path.length - (mode ? 0 : 1)));
     }
     back.onclick = goBack;
-    function readLink() {
-      const target = window.location?.hash.slice(1) || "";
+    function readLink(target = window.location?.hash.slice(1) || "") {
       if (mode && !mode.leave()) {
         syncLink();
         return;
@@ -1001,26 +1002,37 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         readLink();
     };
     readLink();
-    return (e) => {
-      if (e.target === picker)
-        return true;
-      if (e.code === "Escape" && path.length) {
-        e.preventDefault();
-        if (!e.repeat)
-          goBack();
-        return true;
-      }
-      if (mode)
-        return false;
-      if (e.code === "ArrowDown" || e.code === "ArrowUp") {
-        e.preventDefault();
-        const items = Array.from(list.querySelectorAll("button:not(:disabled)"));
-        if (path.length && items.length) {
-          const idx = items.findIndex((x) => x === document.activeElement);
-          items[(idx + (e.code === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+    function finishAction2() {
+      const ids = playable(catalog_default);
+      const next = ids[ids.indexOf(route()) + 1];
+      if (!next)
+        return { label: "Back to Menu", run: goBack };
+      const sameLesson = playable(path[path.length - 1]).includes(next);
+      return { label: sameLesson ? "Next Stage" : "Next Level", run: () => readLink(next) };
+    }
+    return {
+      finishAction: finishAction2,
+      menuKey: (e) => {
+        if (e.target === picker)
+          return true;
+        if (e.code === "Escape" && path.length) {
+          e.preventDefault();
+          if (!e.repeat)
+            goBack();
+          return true;
         }
+        if (mode)
+          return false;
+        if (e.code === "ArrowDown" || e.code === "ArrowUp") {
+          e.preventDefault();
+          const items = Array.from(list.querySelectorAll("button:not(:disabled)"));
+          if (path.length && items.length) {
+            const idx = items.findIndex((x) => x === document.activeElement);
+            items[(idx + (e.code === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+          }
+        }
+        return true;
       }
-      return true;
     };
   }
 
@@ -1092,7 +1104,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     hint.textContent = note;
     for (const [line, str, offset] of [[title, fr, 0], [translation, en, 2]]) {
       line.replaceChildren();
-      str.split(" ").forEach((s, i) => {
+      (word < 0 ? [str] : str.split(" ")).forEach((s, i) => {
         const span = document.createElement("span");
         span.textContent = (i && !(lang === "zh-HK" && offset === 2) ? " " : "") + s;
         span.className = word < 0 ? "" : word === i + offset ? "active" : "dim";
@@ -1321,7 +1333,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       running = false;
       controls();
       finished = true;
-      start.textContent = tr("Back to menu");
+      translation.className = "score-label";
+      start.textContent = finishAction().label;
       start.focus();
       verdict.textContent = practice ? "Restart to play for a score." : scoreMessage(game.percentage);
       verdict.hidden = false;
@@ -1440,6 +1453,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         verdict.hidden = true;
         finished = false;
         start.textContent = tr("Loading\u2026");
+        translation.className = counting ? "number-name" : alphabet ? "phonetic" : "";
         game = new Rhythm();
         rendered = -1;
         flash = -1;
@@ -1481,7 +1495,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       bar.disabled = false;
     }
   }
-  start.onclick = () => finished ? el("#back").click() : toggle();
+  start.onclick = () => finished ? finishAction().run() : toggle();
   play.onclick = () => toggle();
   el("#reset").onclick = () => toggle(true);
   function lessonMode(id) {
@@ -1555,7 +1569,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       waveFrame = requestAnimationFrame(animateWave);
     draw(waveTime);
   }
-  var menuKey = createMenu({
+  var { menuKey, finishAction } = createMenu({
     "numbers-listen": lessonMode("numbers-listen"),
     "alphabet-listen": lessonMode("alphabet-listen"),
     "etre-listen": lessonMode("etre-listen")

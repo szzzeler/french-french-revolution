@@ -54,8 +54,8 @@ function show(fr:string,en:string,note:string,word=-1){
  if(last===key)return
  last=key;hint.textContent=note
  for(const [line,str,offset] of [[title,fr,0],[translation,en,2]] as const){
- line.replaceChildren()
- str.split(' ').forEach((s,i)=>{
+ line.replaceChildren();
+ (word<0?[str]:str.split(' ')).forEach((s,i)=>{
  const span=document.createElement('span')
  span.textContent=(i&&!(lang==='zh-HK'&&offset===2)?' ':'')+s
  span.className=word<0?'':word===i+offset?'active':'dim'
@@ -236,7 +236,7 @@ function tick(){
  el('#beats').textContent=[0,1,2,3].map(i=>i===previous%4?'■':'▫').join(' ')
  }
  if(t>=end){
- speeds.hide();strip.hidden=true;running=false;controls();finished=true;start.textContent=tr('Back to menu');start.focus()
+ speeds.hide();strip.hidden=true;running=false;controls();finished=true;translation.className='score-label';start.textContent=finishAction().label;start.focus()
  verdict.textContent=practice?'Restart to play for a score.':scoreMessage(game.percentage)
  verdict.hidden=false
  if(practice)show('Done','Practice complete','Your saved scores are unchanged.')
@@ -307,6 +307,7 @@ async function toggle(reset=false){
  if(reset&&player){running=false;cancelAnimationFrame(frame);player.silence();player.ctx.close();player=undefined}
  if(!player){
  stopPreview();grid.hidden=true;speeds.hide();verdict.hidden=true;finished=false;start.textContent=tr('Loading…')
+ translation.className=counting?'number-name':alphabet?'phonetic':''
  game=new Rhythm();rendered=-1;flash=-1;player=new Player(speed)
  player.master.gain.value=+vol.value/100
  await Promise.all([player.ctx.resume(),player.load()]);refreshNotes();resetCues(queued);player.run(practice?queued:undefined);queued=0;el('#speeds').hidden=false
@@ -318,7 +319,7 @@ async function toggle(reset=false){
  }catch(e){console.error(e);player?.silence();player?.ctx.close();player=undefined;speeds.open(stageId);grid.hidden=!alphabet&&!counting;running=false;controls();hint.textContent=tr('Audio unavailable. Check the audio files and try again.');start.textContent=tr('Retry')}
  finally{busy=false;bar.disabled=false}
 }
-start.onclick=()=>finished?el('#back').click():toggle()
+start.onclick=()=>finished?finishAction().run():toggle()
 play.onclick=()=>toggle()
 el('#reset').onclick=()=>toggle(true)
 import {saveScore} from './scores'
@@ -366,7 +367,7 @@ function refreshBackground(){
  }else if(waveFrame===undefined)waveFrame=requestAnimationFrame(animateWave)
  draw(waveTime)
 }
-const menuKey=createMenu({
+const {menuKey,finishAction}=createMenu({
  'numbers-listen':lessonMode('numbers-listen'),
  'alphabet-listen':lessonMode('alphabet-listen'),
  'etre-listen':lessonMode('etre-listen')
