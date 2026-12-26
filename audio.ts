@@ -1,3 +1,4 @@
+import numbers from './numbers.json'
 import letters from './alphabet.json'
 import {lang,translate} from './languages'
 import data from './lesson.json'
@@ -14,9 +15,18 @@ const verbs=data.pairs.flatMap((_,i)=>[
 ]).sort((a,b)=>a.time-b.time)
 const alphabetCues=[...letters.map((_,id)=>({id,time:(8+4*id)*beat,limit:3.8*beat})),
  ...letters.map((_,id)=>({id,time:(8+letters.length*4+2*id)*beat,limit:1.9*beat}))]
-export let speech=verbs,end=verbEnd,alphabet=false
-export function chooseLesson(isAlphabet:boolean){
- alphabet=isAlphabet
+const countCues=Array.from({length:numbers.length*2},(_,i)=>({
+ id:i<numbers.length?i:2*numbers.length-1-i,time:(8+4*i)*beat,limit:3.8*beat
+}))
+export let speech=verbs,end=verbEnd,alphabet=false,counting=false
+export function chooseLesson(id:string){
+ alphabet=id==='alphabet-listen'
+ counting=id==='numbers-listen'
+ if(counting){
+ speech=countCues
+ end=(12+countCues.length*4)*beat
+ return
+ }
  speech=alphabet?alphabetCues:verbs
  end=alphabet?(12+letters.length*6)*beat:verbEnd
 }
@@ -25,7 +35,7 @@ export function persianVoice(){
 }
 export let repeatFrench=false
 export class Player{
- voice=!alphabet&&lang==='fa'?persianVoice():undefined
+ voice=!alphabet&&!counting&&lang==='fa'?persianVoice():undefined
  spoken=new Set<number>()
  speak(t:number){
  if(!this.voice)return
@@ -51,9 +61,9 @@ export class Player{
  await Promise.all([.5,1,2].map(rate=>this.loadBank(rate)))
  }
  async loadBank(rate:number){
- const urls=alphabet?letters.map(([ch])=>'./audio/letter-'+ch+'.wav'):data.pairs.flatMap((_,i)=>[0,1,2,3].map(j=>'./audio/'+i+'-'+j+'.wav'))
+ const urls=counting?numbers.map(([n])=>'./audio/number-'+n+'.wav'):alphabet?letters.map(([ch])=>'./audio/letter-'+ch+'.wav'):data.pairs.flatMap((_,i)=>[0,1,2,3].map(j=>'./audio/'+i+'-'+j+'.wav'))
  repeatFrench=lang==='fa'&&!this.voice
- if(!alphabet)data.pairs.forEach((_,i)=>{
+ if(!alphabet&&!counting)data.pairs.forEach((_,i)=>{
  if(lang==='zh-HK'||lang==='pt-BR')urls[4*i+3]='./audio/'+lang+'-'+i+'.wav'
  if(repeatFrench)urls[4*i+3]=urls[4*i+2]
  })

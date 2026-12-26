@@ -20,7 +20,7 @@ assert.equal(nodes['#track'].hidden,true)
 nodes['#launch'].onclick()
 assert.equal(choices()[1].disabled,true)
 choices()[0].onclick()
-choices()[1].onclick()
+choices()[2].onclick()
 assert.equal(choices().length,4)
 assert.ok(choices().slice(1).every(b=>b.disabled))
 choices()[0].onclick()
@@ -98,8 +98,8 @@ console.log('Title, levels, lessons, stages, exit and re-entry passed')
 
 nodes['#launch'].onclick()
 for(let depth=0;depth<2;depth++){
- assert.ok(choices()[depth].words.includes("Avg. best 100%  ·  1/"+(depth?1:2)+" stages played"))
- choices()[depth].onclick()
+ assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?1:3)+" stages played"))
+ choices()[depth*2].onclick()
 }
 assert.ok(choices()[0].words.includes('Best 100%  ·  Last 50%'))
 assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.etre-listen')),{best:100,last:50})
@@ -200,7 +200,7 @@ for(const [index,rate] of [[1,1],[0,.5],[2,2]]){
 assert.equal(storage.get('ffr.score.v1.etre-listen'),verbScore)
 assert.equal(JSON.parse(storage.get('ffr.score.v1.alphabet-listen')).best,100)
 nodes['#back'].click()
-choices()[1].click();choices()[0].click()
+choices()[2].click();choices()[0].click()
 assert.equal(nodes.h1.words.join(''),'Être')
 console.log('Alphabet previews, 52 cues at all speeds, isolated scores and return to Être passed')
 async function liveSpeed(secondCue){
@@ -227,7 +227,7 @@ choices()[0].click()
 await liveSpeed(6)
 console.log('Live and paused speed changes preserve progress and combo for both lessons')
 assert.equal(nodes['#heading'].textContent,'Choose a lesson')
-choices()[1].click()
+choices()[2].click()
 assert.equal(nodes['#heading'].textContent,'Choose a stage')
 choices()[0].click()
 assert.deepEqual(nodes['#trail'].words,['Menu','Beginner','Être','Listen & Remember'])
@@ -248,7 +248,7 @@ const slider=nodes['#timeline']
 function seek(t){
  slider.value=String(t);slider.oninput();slider.onchange()
 }
-for(const [lesson,total] of [[0,84],[1,60]]){
+for(const [lesson,total] of [[0,84],[2,60]]){
  choices()[lesson].click();choices()[0].click()
  nodes['#speed1'].click()
  const saved=JSON.stringify([...storage])
@@ -274,7 +274,7 @@ for(const [lesson,total] of [[0,84],[1,60]]){
 }
 console.log('Both timelines: preview, forward, paused rewind, resume, practice scores and restart passed')
 if(fs.existsSync('index.html')){
- for(const [hash,expected] of [['#alphabet-listen','A–Z'],['#etre-listen','Être']]){
+ for(const [hash,expected] of [['#alphabet-listen','A–Z'],['#numbers-listen','0–100'],['#etre-listen','Être']]){
  const ui={}
  vm.runInNewContext(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:{location:{hash}},matchMedia:()=>({matches:true}),document:{querySelector:k=>ui[k]??=node(),createElement:node},requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){}})
  assert.equal(ui['#track'].hidden,false)
@@ -321,3 +321,34 @@ titleNodes['#options'].children[0].click()
 titleTick(410);assert.equal(requests,8)
 titleNodes['#back'].click();assert.equal(requests,8)
 console.log('Continuous wave across menus and stages, single loop and reduced motion passed')
+nodes['#launch'].click()
+choices()[0].click()
+assert.ok(choices()[1].words.includes('Les nombres'))
+choices()[1].click()
+const numbers=JSON.parse(fs.readFileSync('numbers.json','utf8'))
+assert.deepEqual(numbers.map(row=>+row[0]),[...Array(21).keys(),30,40,50,60,70,80,90,100])
+for(const [index,rate] of [[0,.5],[1,1],[2,2]]){
+ choices()[0].click()
+ nodes['#speed'+index].click()
+ const pad=nodes['#letters'].children
+ assert.equal(pad.length,29)
+ for(const [i,button] of pad.entries()){
+ await button.onclick()
+ assert.equal(nodes.h2.words.join(''),numbers[i][1])
+ }
+ await nodes['#start'].click()
+ const sequence=[...numbers,...numbers.slice().reverse()]
+ for(const [i,[n,name]] of sequence.entries()){
+ const t=(4+i*2)/rate
+ audio.currentTime=t+.1;frame()
+ assert.equal(nodes.h1.words.join(''),n)
+ assert.equal(nodes.h2.words.join(''),name)
+ hit(t,keys['←↓↑→'.indexOf(nodes['#n0'].textContent)])
+ }
+ audio.currentTime=122/rate+.11;frame()
+ assert.equal(nodes.h1.words.join(''),'100%')
+ assert.match(nodes['#hint'].textContent,/58 \/ 58 numbers hit/)
+ nodes['#start'].click()
+}
+assert.equal(JSON.parse(storage.get('ffr.score.v1.numbers-listen')).best,100)
+console.log('Numbers passed: 29 buttons, ascending and descending, 58 taps at each speed')

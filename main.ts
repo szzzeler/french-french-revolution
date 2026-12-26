@@ -1,3 +1,5 @@
+import numbers from './numbers.json'
+import {counting,speech} from './audio'
 import letters from './alphabet.json'
 import {alphabet,chooseLesson} from './audio'
 import {lang,tr,translate} from './languages'
@@ -104,6 +106,13 @@ function paint(t:number){
  el('#result').textContent=active?game.message:''
  el('#status').textContent=game.attempted?game.combo+'× '+tr('COMBO'):tr(reduce.checked?'Tap on yellow':'Match the arrow')
 }
+function previewNumber(t:number){
+ const i=Math.floor((t-4)/2)
+ if(i<0){show('0–100','Les nombres','Listen & repeat · '+Math.ceil(4-t));return}
+ if(i>=speech.length){show('0–100','Les nombres','One last beat…');return}
+ const [digit,name,ipa]=numbers[speech[i].id]
+ show(digit,name,'/'+ipa+'/  ·  '+(i<numbers.length?'Counting up':'Counting down')+'  ·  '+(i%numbers.length+1)+' / '+numbers.length)
+}
 function previewLetter(t:number){
  const cue=game.cursor
  if(cue===notes.length){
@@ -157,8 +166,12 @@ const tips:Record<string,string>={
  Y:'I grec · Greek I',
  Z:'Finish with a clear D sound.'
 }
-grid.replaceChildren()
-letters.forEach(([ch,_,ipa])=>{
+function renderPad(){
+ grid.replaceChildren()
+ grid.className=counting?'number-pad':''
+ grid.setAttribute('aria-label',counting?'Listen to a number':'Listen to a letter')
+ const items=counting?numbers:letters
+ items.forEach(([ch,name,ipa])=>{
  const button=document.createElement('button')
  button.textContent=ch
  button.setAttribute('aria-label','Hear '+ch)
@@ -166,26 +179,28 @@ letters.forEach(([ch,_,ipa])=>{
  if(grid.hidden)return
  stopPreview()
  const context=preview=new AudioContext()
- show(ch,'/'+ipa+'/',tips[ch]||'Listen, then say the letter aloud.')
+ if(counting)show(ch,name,'/'+ipa+'/ · Listen, then say the number aloud.')
+ else show(ch,'/'+ipa+'/',tips[ch]||'Listen, then say the letter aloud.')
  try{
- const path='./audio/'+(speed===1?'':speed+'/')+'letter-'+ch+'.wav'
+ const path='./audio/'+(speed===1?'':speed+'/')+(counting?'number-':'letter-')+ch+'.wav'
  await context.resume()
  const clip=await context.decodeAudioData(await (await fetch(path)).arrayBuffer())
  if(context!==preview)return
  const src=context.createBufferSource(),gain=context.createGain()
  gain.gain.value=+vol.value/100;src.buffer=clip
  src.connect(gain).connect(context.destination);src.start()
- }catch{if(context===preview)hint.textContent='Could not play this letter. Try again.'}
+ }catch{if(context===preview)hint.textContent='Could not play audio. Try again.'}
  }
  grid.append(button)
 })
+}
 const verdict=el('#verdict')
 function scoreMessage(score:number){
- if(score===100)return alphabet?'Full combo! You hit every letter.':'Full combo! You hit every word.'
+ if(score===100)return counting?'Full combo! You hit every number.':alphabet?'Full combo! You hit every letter.':'Full combo! You hit every word.'
  if(score>=90)return 'Excellent rhythm! You’re just a few taps from a full combo.'
  if(score>=80)return 'Great work! Try for 90% on your next run.'
  if(score>=70)return 'Nice rhythm! Aim for 80% next time.'
- if(score>=50)return alphabet?'Keep going! Tap once per letter.':'Keep going! Try tapping once for each word you hear.'
+ if(score>=50)return counting?'Keep going! Tap once per number.':alphabet?'Keep going! Tap once per letter.':'Keep going! Try tapping once for each word you hear.'
  return 'Start small. Watch the box and tap as each arrow reaches it.'
 }
 let scrubbing=false,practice=false,queued=0
@@ -219,7 +234,7 @@ function tick(){
  if(practice)show('Done','Practice complete','Your saved scores are unchanged.')
  else{
  saveScore(stageId,game.percentage)
- show(game.percentage+'%',tr('Rhythm score'),game.hits+' / '+notes.length+' '+(alphabet?'letters hit':tr('words hit'))+' · '+tr('Best combo')+' '+game.best)
+ show(game.percentage+'%',tr('Rhythm score'),game.hits+' / '+notes.length+' '+(counting?'numbers hit':alphabet?'letters hit':tr('words hit'))+' · '+tr('Best combo')+' '+game.best)
  }
  player.silence();player.ctx.close();player=undefined;return
  }
@@ -228,7 +243,8 @@ function tick(){
 }
 function displayCue(t:number){
  const b=t/beat
- if(alphabet)previewLetter(t)
+ if(counting)previewNumber(t)
+ else if(alphabet)previewLetter(t)
  else if(b<8)show('Être',tr('To be'),tr('Listen & repeat')+'  •  '+Math.ceil(4-b/2))
  else if(b<8+12*pairs.length){
  const fast=b>=8+8*pairs.length,step=fast?4:8
@@ -291,7 +307,7 @@ async function toggle(reset=false){
  start.textContent='▶  '+tr('Resume');controls();return
  }else await player.ctx.resume()
  strip.hidden=false;running=true;controls();tick()
- }catch(e){console.error(e);player?.silence();player?.ctx.close();player=undefined;speeds.open(stageId);grid.hidden=!alphabet;running=false;controls();hint.textContent=tr('Audio unavailable. Check the audio files and try again.');start.textContent=tr('Retry')}
+ }catch(e){console.error(e);player?.silence();player?.ctx.close();player=undefined;speeds.open(stageId);grid.hidden=!alphabet&&!counting;running=false;controls();hint.textContent=tr('Audio unavailable. Check the audio files and try again.');start.textContent=tr('Retry')}
  finally{busy=false;bar.disabled=false}
 }
 start.onclick=()=>finished?el('#back').click():toggle()
@@ -301,16 +317,17 @@ import {saveScore} from './scores'
 import {createMenu} from './menu'
 function lessonMode(id:string){return {
  enter(){
- stageId=id;chooseLesson(id==='alphabet-listen');refreshNotes();bar.max=String(end)
- el('#lessonTitle').textContent=alphabet?'01 / L’ALPHABET':'02 / ÊTRE'
- el('#stage').textContent=alphabet?'01 / Listen & Repeat':'01 / Listen & Remember'
- grid.hidden=!alphabet
- translation.className=alphabet?'phonetic':''
+ stageId=id;chooseLesson(id);renderPad();refreshNotes();bar.max=String(end)
+ el('#lessonTitle').textContent=alphabet?'01 / L’ALPHABET':counting?'02 / LES NOMBRES':'03 / ÊTRE'
+ el('#stage').textContent=alphabet||counting?'01 / Listen & Repeat':'01 / Listen & Remember'
+ grid.hidden=!alphabet&&!counting
+ translation.className=counting?'number-name':alphabet?'phonetic':''
  translation.dir=hint.dir=lang==='fa'?'rtl':'ltr'
  last='';previous=-1;scrubbing=false;queued=0;setPractice(false);position(0)
  speeds.open(stageId)
  el('#beats').textContent='▪ ▪ ▪ ▪'
- if(alphabet)show('A–Z','L’alphabet','Choose a letter to hear it. Start the track to tap and repeat all 26 letters.')
+ if(counting)show('0–100','Les nombres','Tap a number to hear it. Count from 0 to 20, then by tens to 100 and back.')
+ else if(alphabet)show('A–Z','L’alphabet','Choose a letter to hear it. Start the track to tap and repeat all 26 letters.')
  else show('Être',tr('To be'),tr('Listen and repeat. Tap the matching arrow once per spoken word.')+(lang==='fa'&&!persianVoice()?' صدای فارسی موجود نیست؛ تلفظ فرانسوی تکرار می‌شود.':''))
  verdict.hidden=true;finished=false;start.textContent='▶  '+tr('Start track');controls();start.focus()
  },
@@ -342,6 +359,7 @@ function refreshBackground(){
  draw(waveTime)
 }
 const menuKey=createMenu({
+ 'numbers-listen':lessonMode('numbers-listen'),
  'alphabet-listen':lessonMode('alphabet-listen'),
  'etre-listen':lessonMode('etre-listen')
 },refreshBackground)

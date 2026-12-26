@@ -1,11 +1,11 @@
 import {lang} from './languages'
 import {repeatFrench} from './audio'
-import {alphabet,speech} from './audio'
+import {alphabet,counting,speech} from './audio'
 const pattern=[0,1,2,3,2,1,0,3,0,2,1,3,1,2,3,0]
 import {pairs,secondWordMs} from './lesson.json'
 // Estimated word boundaries in connected speech, shared with the lyric display.
 function makeNotes(){return speech.flatMap(({time,id})=>{
- if(alphabet)return [{time,word:0}]
+ if(alphabet||counting)return [{time,word:0}]
  const row=Math.floor(id/4),part=id%4
  if(part<2)return [{time,word:part}]
  return pairs[row][part-2].trim().split(/\s+/).map((_,index)=>({

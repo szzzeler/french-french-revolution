@@ -136,3 +136,8 @@ main{grid-template-columns:minmax(0,1fr)}
 #logo{font-size:min(14vw,18vh);white-space:nowrap}
 #credits a[href^="https"]{margin-left:auto;margin-right:1.5em}
 @media(max-width:620px){#credits{justify-content:center;align-items:center;flex-direction:column}#credits a[href^="https"]{margin:0}}
+#letters.number-pad{grid-template-columns:repeat(10,1fr);max-width:640px}
+#letters.number-pad button:nth-child(n+22){color:var(--acid)}
+#letters.number-pad button:is(:hover,:focus){color:black}
+h2.number-name{font-size:min(8vw,7vh);text-transform:none;letter-spacing:-.025em}
+@media(max-width:560px){#letters.number-pad{grid-template-columns:repeat(5,1fr)}#letters.number-pad button{font-size:16px}}

@@ -34,3 +34,6 @@ Click or drag the timeline to practise a section. With keyboard focus on the sli
 ## GitHub Pages and itch.io
 
 Run npm run release after editing game-template.html, styles, code or assets. Commit the generated index.html with your changes. GitHub Pages serves main from the repository root directly into the game. The previous docs URLs forward to the game, keeping lesson hashes. Upload FFR-itch.zip separately to itch.io.
+
+## Les nombres
+The numbers-listen stage uses numbers.json (numeral, French spelling, broad IPA). It counts 0–20 then 30 through 100 in tens, followed by the reverse order. Each number gets one cue. Run python3 number_audio.py then python3 speeds.py to refresh audio.
