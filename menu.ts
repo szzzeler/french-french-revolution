@@ -70,7 +70,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  catch{window.location.hash=hash}
  }
  share.hidden=!path.length
- share.textContent=mode?'Copy exercise link':'Copy link'
+ share.textContent='Copy exercise link'
  }
  share.onclick=async()=>{
  const key=route()
@@ -80,8 +80,8 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  if(key!==route())return
  share.textContent='Copied!'
  clearTimeout(shareTimer)
- shareTimer=window.setTimeout(()=>{share.textContent=mode?'Copy exercise link':'Copy link'},1600)
- }catch{window.prompt('Copy this link',link)}
+ shareTimer=window.setTimeout(()=>{share.textContent='Copy exercise link'},1600)
+ }catch{window.prompt('Copy exercise link',link)}
  }
  function render(){
  syncLink()
@@ -99,7 +99,6 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
 
  const current=path[path.length-1]
  menu.hidden=!!mode
- get("credits").hidden=!!mode
  get('track').hidden=get('transport').hidden=!mode
  back.hidden=!current
  get('backLabel').textContent=mode?'Stages':['','Title','Levels','Lessons'][path.length]||'Back'

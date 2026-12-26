@@ -278,11 +278,14 @@ for(const [lesson,total] of [[0,84],[2,60]]){
 }
 console.log('Both timelines: preview, forward, paused rewind, resume, practice scores and restart passed')
 if(fs.existsSync('index.html')){
+ const page=fs.readFileSync('index.html','utf8').split('<script>')[0]
+ assert.ok(page.indexOf('<footer id="credits">')>page.indexOf('id="transport"'))
+ assert.ok(!page.includes('↗'))
  for(const [hash,expected] of [['#alphabet-listen','A–Z'],['#numbers-listen','0–100'],['#etre-listen','Être']]){
  const ui={}
  vm.runInNewContext(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:{location:{hash}},matchMedia:()=>({matches:true}),document:{querySelector:k=>ui[k]??=node(),createElement:node},requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){}})
  assert.equal(ui['#track'].hidden,false)
- assert.equal(ui['#credits'].hidden,true)
+ assert.equal(ui['#share'].textContent,'Copy exercise link')
  assert.equal(ui.h1.words.join(''),expected)
  }
  console.log('Both website lesson links passed')
@@ -293,10 +296,10 @@ assert.equal(storage.get('ffr.reduceMotion'),'true')
 nodes['#reduce'].checked=false
 nodes['#reduce'].onchange()
 assert.equal(storage.get('ffr.reduceMotion'),'false')
-assert.equal(nodes['#credits'].hidden,false)
+assert.equal(nodes['#share'].textContent,'Copy exercise link')
 assert.equal(nodes['#motion'].textContent,'Reduce Motion')
 while(nodes['#cover'].hidden)nodes['#back'].click()
-assert.equal(nodes['#credits'].hidden,false)
+assert.equal(nodes['#share'].textContent,'Copy exercise link')
 console.log('Motion preference and title credits passed')
 let requests=0
 const titleNodes={}
