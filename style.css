@@ -130,16 +130,14 @@ body:has(#rhythm:not([hidden])) #speeds button{padding:7px 0;width:56px;font-siz
 #timeline::-moz-range-thumb{background:var(--acid);border:2px solid #090a09}
 #timeline:focus-visible{outline:1px solid var(--acid)}
 #seekHint{text-align:center;color:#c1c3b5;font:12px Arial}
-#credits{border-top:1px solid #393a33;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:18px 0;color:#cccfc2;font:14px Arial}
+#credits{border-top:1px solid #393a33;display:flex;justify-content:space-between;align-items:center;white-space:nowrap;gap:10px;padding:18px 0;color:#cccfc2;font:14px Arial}
 #credits a svg{color:var(--acid);flex:none}
 #credits a{display:inline-flex;align-items:center;gap:6px;color:inherit;text-underline-offset:4px}
 #credits a:hover{color:var(--acid)}
-@media(max-width:540px){#credits{justify-content:center;flex-direction:column;align-items:center}header:has(a) strong{display:none}}
 main{grid-template-columns:minmax(0,1fr)}
 #menu,#track{min-width:0}
 #logo{font-size:min(14vw,18vh);white-space:nowrap}
 #credits a[href^="https"]{margin-left:auto;margin-right:1.5em}
-@media(max-width:620px){#credits{justify-content:center;align-items:center;flex-direction:column}#credits a[href^="https"]{margin:0}}
 #letters.number-pad{grid-template-columns:repeat(10,1fr);max-width:640px}
 #letters.number-pad button:nth-child(n+22){color:var(--acid)}
 #letters.number-pad button:is(:hover,:focus){color:black}
@@ -160,15 +158,23 @@ header strong svg{width:1.8em;height:1.25em;flex:none}
 @media(max-width:500px){#share{font-size:12px;padding:8px 6px}}
 
 h2.score-label{transform:none;line-height:1.2;white-space:normal;padding:0 .2em;font-size:min(6vw,7vh)}
-body:has(#transport:not([hidden])) #credits{padding:8px 0;font-size:12px;flex-direction:row;gap:5px 14px}
+body:has(#transport:not([hidden])) #credits{padding:8px 0;font-size:12px}
 @media(max-width:740px){
  #pads button{min-height:48px;flex:1}
  #trail button{min-height:44px}
  #credits a{min-height:36px}
  #credits{padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
 }
+#credits .short{display:none}
 @media(max-width:620px){
- body:has(#transport:not([hidden])) #credits{flex-direction:column;gap:2px;padding-top:14px;font-size:14px}
+ #credits{padding:8px 0;gap:8px;font-size:clamp(12px,2.8vw,14px)}
+ #credits a{gap:4px;min-height:44px}
+ #credits a[href^="https"]{margin-right:0}
+}
+@media(max-width:419px){
+ #credits .address{display:none}
+ #credits .short{display:inline}
+ #credits a[href^="https"]{margin-right:6px}
 }
 
 body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
