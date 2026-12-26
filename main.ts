@@ -41,6 +41,13 @@ function draw(t:number){
  }
 }
 let player:Player|undefined,running=false,busy=false,frame=0,last='',previous=-1
+function updateVolume(){
+ vol.style.setProperty('--level',vol.value+'%')
+ vol.setAttribute('aria-valuetext',vol.value+'%')
+ if(player)player.master.gain.value=+vol.value/100
+}
+vol.oninput=updateVolume
+updateVolume()
 const clock=(v:number)=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0')
 function show(fr:string,en:string,note:string,word=-1){
  const key=[fr,en,note,word].join('/')
@@ -107,8 +114,8 @@ function paint(t:number){
  el('#status').textContent=game.attempted?game.combo+'× '+tr('COMBO'):tr(reduce.checked?'Tap on yellow':'Match the arrow')
 }
 function previewNumber(t:number){
- const i=Math.floor((t-4)/2)
- if(i<0){show('0–100','Les nombres','Listen & repeat · '+Math.ceil(4-t));return}
+ const i=game.cursor
+ if(i===0&&t<notes[0].time-3*beat){show('0–100','Les nombres','Listen & repeat · '+Math.ceil(4-t));return}
  if(i>=speech.length){show('0–100','Les nombres','One last beat…');return}
  const [digit,name,ipa]=numbers[speech[i].id]
  show(digit,name,'/'+ipa+'/  ·  '+(i<numbers.length?'Counting up':'Counting down')+'  ·  '+(i%numbers.length+1)+' / '+numbers.length)
@@ -132,7 +139,8 @@ function press(lane:number){
  const t=player.elapsed()
  flash=lane;flashEnd=t+.13;if(game.tap(t,lane))player.perfect()
  paint(t)
- if(alphabet)previewLetter(t)
+ if(counting)previewNumber(t)
+ else if(alphabet)previewLetter(t)
 }
 arrows.forEach((_,i)=>{
  const pad=el('#p'+i)
@@ -299,7 +307,7 @@ async function toggle(reset=false){
  if(reset&&player){running=false;cancelAnimationFrame(frame);player.silence();player.ctx.close();player=undefined}
  if(!player){
  stopPreview();grid.hidden=true;speeds.hide();verdict.hidden=true;finished=false;start.textContent=tr('Loading…')
- game=new Rhythm();rendered=-1;flash=-1;player=new Player(speed);vol.oninput=()=>{if(player)player.master.gain.value=+vol.value/100}
+ game=new Rhythm();rendered=-1;flash=-1;player=new Player(speed)
  player.master.gain.value=+vol.value/100
  await Promise.all([player.ctx.resume(),player.load()]);refreshNotes();resetCues(queued);player.run(practice?queued:undefined);queued=0;el('#speeds').hidden=false
  }else if(running){

@@ -1,14 +1,14 @@
 {
  "name":"Choose a level",
  "children":[
-  {"name":"Beginner","description":"Start with the basics","children":[
-   {"name":"L’alphabet","description":"French letter names · A to Z","children":[
+  {"slug":"beginner","name":"Beginner","description":"Start with the basics","children":[
+   {"slug":"alphabet","name":"L’alphabet","description":"French letter names · A to Z","children":[
     {"name":"Listen & Repeat","description":"Practise each letter, then tap along","game":"alphabet-listen"}
    ]},
-   {"name":"Les nombres","description":"Count from 0 to 20, then by tens to 100","children":[
+   {"slug":"numbers","name":"Les nombres","description":"Count from 0 to 20, then by tens to 100","children":[
     {"name":"Listen & Repeat","description":"Count up and back down · 58 taps","game":"numbers-listen"}
    ]},
-   {"name":"Être","description":"To be · Present tense","children":[
+   {"slug":"etre","name":"Être","description":"To be · Present tense","children":[
     {"name":"Listen & Remember","description":"Tap each word on cue · 0.5× / 1× / 2×","game":"etre-listen"},
     {"name":"Recognise","description":"Hear the French and match its meaning"},
     {"name":"Recall","description":"Fill in the missing verb"},

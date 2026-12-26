@@ -37,3 +37,6 @@ Run npm run release after editing game-template.html, styles, code or assets. Co
 
 ## Les nombres
 The numbers-listen stage uses numbers.json (numeral, French spelling, broad IPA). It counts 0–20 then 30 through 100 in tens, followed by the reverse order. Each number gets one cue. Run python3 number_audio.py then python3 speeds.py to refresh audio.
+
+## Sharing exercises
+The live site uses #levels, #beginner, #alphabet, #numbers and #etre for selection screens. Stage URLs use the catalog game ID. Give each new level and lesson a unique slug. Copy exercise link opens the stage before playback, with the student's own settings and scores.

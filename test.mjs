@@ -11,7 +11,7 @@ class AudioContext{
  decodeAudioData(a){assert.equal(Buffer.from(a).toString('ascii',0,4),'RIFF');return {voice:true,duration:.5}}
  resume(){} suspend(){} close(){}
 }
-const keyboard={}
+const keyboard={location:{hash:'',pathname:'/',search:''},history:{pushState(_,__,url){keyboard.location.hash=url.includes('#')?'#'+url.split('#')[1]:''}}}
 const storage=new Map([['ffr.locale','fa']])
 const localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}
 vm.runInNewContext(fs.readFileSync('FFR.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:keyboard,matchMedia:()=>({matches:true}),document:{querySelector:k=>nodes[k]??=node(),createElement:node},requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){}})
@@ -342,10 +342,13 @@ for(const [index,rate] of [[0,.5],[1,1],[2,2]]){
  const sequence=[...numbers,...numbers.slice().reverse()]
  for(const [i,[n,name]] of sequence.entries()){
  const t=(4+i*2)/rate
+ audio.currentTime=t+.1-.5/rate;frame()
+ assert.equal(nodes.h1.words.join(''),n)
  audio.currentTime=t+.1;frame()
  assert.equal(nodes.h1.words.join(''),n)
  assert.equal(nodes.h2.words.join(''),name)
  hit(t,keys['←↓↑→'.indexOf(nodes['#n0'].textContent)])
+ if(i+1<sequence.length)assert.equal(nodes.h1.words.join(''),sequence[i+1][0])
  }
  audio.currentTime=122/rate+.11;frame()
  assert.equal(nodes.h1.words.join(''),'100%')
@@ -354,3 +357,14 @@ for(const [index,rate] of [[0,.5],[1,1],[2,2]]){
 }
 assert.equal(JSON.parse(storage.get('ffr.score.v1.numbers-listen')).best,100)
 console.log('Numbers passed: 29 buttons, ascending and descending, 58 taps at each speed')
+assert.equal(keyboard.location.hash,'#numbers')
+choices()[0].click()
+assert.equal(keyboard.location.hash,'#numbers-listen')
+assert.equal(nodes['#share'].textContent,'Copy exercise link')
+for(const hash of ['#levels','#beginner','#alphabet','#numbers','#etre','#etre-listen','#alphabet-listen','#numbers-listen','']){
+ keyboard.location.hash=hash;keyboard.onhashchange()
+ assert.equal(keyboard.location.hash,hash)
+ assert.equal(nodes['#track'].hidden,!hash.endsWith('-listen'))
+ assert.equal(nodes['#cover'].hidden,!!hash)
+}
+console.log('Menu, lesson and exercise routes passed')

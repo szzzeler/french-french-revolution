@@ -1,7 +1,7 @@
 import {lang,tr,select} from './languages'
 import {readScore,temporary} from './scores'
 import catalog from './catalog.json'
-type Entry={name:string,description?:string,game?:string,children?:Entry[]}
+type Entry={slug?:string,name:string,description?:string,game?:string,children?:Entry[]}
 type Mode={enter:()=>void,leave:()=>boolean}
 export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  const get=(id:string)=>document.querySelector<HTMLElement>('#'+id)!
@@ -56,7 +56,35 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  trail.append(part)
  })
  }
+ const share=get('share')
+ let shareTimer:number
+ function route(){
+ if(mode)return path[path.length-1].children![selected[path.length]].game!
+ return path.length===0?'':path.length===1?'levels':path[path.length-1].slug!
+ }
+ function syncLink(){
+ const key=route()
+ const hash=key?'#'+key:''
+ if(window.history&&window.location.hash!==hash){
+ try{window.history.pushState(null,'',window.location.pathname+window.location.search+hash)}
+ catch{window.location.hash=hash}
+ }
+ share.hidden=!path.length
+ share.textContent=mode?'Copy exercise link':'Copy link'
+ }
+ share.onclick=async()=>{
+ const key=route()
+ const link='https://szzzeler.github.io/french-french-revolution/#'+key
+ try{
+ await navigator.clipboard.writeText(link)
+ if(key!==route())return
+ share.textContent='Copied!'
+ clearTimeout(shareTimer)
+ shareTimer=window.setTimeout(()=>{share.textContent=mode?'Copy exercise link':'Copy link'},1600)
+ }catch{window.prompt('Copy this link',link)}
+ }
  function render(){
+ syncLink()
  picker.hidden=!multilingual||!!mode
  document.querySelector('html')!.lang=lang
  get('selection').dir=lang==='fa'?'rtl':'ltr'
@@ -115,19 +143,29 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  navigate(Math.max(0,path.length-(mode?0:1)))
  }
  back.onclick=goBack
- const target=window.location?.hash.slice(1)
- if(target&&modes[target]){
- for(const [levelIndex,level] of catalog.children.entries()){
- for(const [lessonIndex,lesson] of (level.children||[]).entries()){
- const stageIndex=lesson.children.findIndex(stage=>'game' in stage&&stage.game===target)
- if(stageIndex<0)continue
+ function readLink(){
+ const target=window.location?.hash.slice(1)||''
+ if(mode&&!mode.leave()){syncLink();return}
+ mode=undefined
+ path.length=0
+ selected.length=0
+ if(target==='levels')path.push(catalog)
+ for(const [li,level] of catalog.children.entries()){
+ if(level.slug===target&&level.children){path.push(catalog,level);selected[1]=li;break}
+ for(const [ji,lesson] of (level.children||[]).entries()){
+ const si=lesson.children.findIndex(stage=>'game' in stage&&stage.game===target)
+ if(lesson.slug!==target&&si<0)continue
  path.push(catalog,level,lesson)
- selected[1]=levelIndex;selected[2]=lessonIndex;selected[3]=stageIndex
- mode=modes[target]
+ selected[1]=li;selected[2]=ji
+ if(si>=0&&modes[target]){selected[3]=si;mode=modes[target]}
+ break
  }
- }
+ if(path.length>1)break
  }
  render()
+ }
+ window.onhashchange=()=>{if(window.location.hash.slice(1)!==route())readLink()}
+ readLink()
  return (e:KeyboardEvent)=>{
  if(e.target===picker)return true
  if(e.code==='Escape'&&path.length){e.preventDefault();if(!e.repeat)goBack();return true}
