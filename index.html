@@ -98,7 +98,7 @@ body:has(#rhythm:not([hidden])) #speeds button{padding:7px 0;width:56px;font-siz
 #navigation{margin:0 4vw;border-top:1px solid #393a33;padding:12px 0;display:flex;align-items:center;gap:16px}
 #navigation:has(#trail[hidden]){display:none}
 #trail{display:flex;align-items:center;flex-wrap:wrap;flex:1;gap:0 10px}
-#trail>*{padding:7px 0;font:700 clamp(13px,1.3vw,17px) Arial}
+#trail>*{white-space:nowrap;padding:7px 0;font:700 clamp(13px,1.3vw,17px) Arial}
 #trail button{color:#d1d2c8;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#707168}
 #trail button:hover,#trail span{color:var(--acid)}
 #trail>*+*::before{content:'›';display:inline-block;margin-right:10px;color:#898b7b}
@@ -857,10 +857,11 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       const trail = get("trail");
       trail.replaceChildren();
       trail.hidden = !path.length;
-      const names = path.map((entry, i) => i ? tr(entry.name) : "Menu");
+      const numbered = (entry, depth) => String(selected[depth] + 1).padStart(2, "0") + " / " + tr(entry.name);
+      const names = path.map((entry, i) => i ? numbered(entry, i) : "Menu");
       names.unshift("Home");
       if (mode)
-        names.push(tr(path[path.length - 1].children[selected[path.length]].name));
+        names.push(numbered(path[path.length - 1].children[selected[path.length]], path.length));
       names.forEach((name, i) => {
         const here = i === names.length - 1;
         const part = document.createElement(here ? "span" : "button");

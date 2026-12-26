@@ -45,9 +45,10 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  const trail=get('trail')
  trail.replaceChildren()
  trail.hidden=!path.length
- const names=path.map((entry,i)=>i?tr(entry.name):'Menu')
+ const numbered=(entry:Entry,depth:number)=>String(selected[depth]+1).padStart(2,'0')+' / '+tr(entry.name)
+ const names=path.map((entry,i)=>i?numbered(entry,i):'Menu')
  names.unshift('Home')
- if(mode)names.push(tr(path[path.length-1].children![selected[path.length]].name))
+ if(mode)names.push(numbered(path[path.length-1].children![selected[path.length]],path.length))
  names.forEach((name,i)=>{
  const here=i===names.length-1
  const part=document.createElement(here?'span':'button')
