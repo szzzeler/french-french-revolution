@@ -128,7 +128,8 @@ header:has(#trail:not([hidden])) strong{display:none}
 #reduce:checked::before{background:#10110d;justify-self:end}
 #reduce:focus-visible{outline:2px solid white;outline-offset:4px}
 #credits{border-top:1px solid #393a33;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:18px 0;color:#cccfc2;font:14px Arial}
-#credits a{color:inherit;text-underline-offset:4px}
+#credits a svg{color:var(--acid);flex:none}
+#credits a{display:inline-flex;align-items:center;gap:6px;color:inherit;text-underline-offset:4px}
 #credits a:hover{color:var(--acid)}
 @media(max-width:540px){#credits{justify-content:center;flex-direction:column;align-items:center}header:has(a) strong{display:none}}
 main{grid-template-columns:minmax(0,1fr)}
