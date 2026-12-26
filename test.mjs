@@ -288,6 +288,8 @@ console.log('Both timelines: preview, forward, paused rewind, resume, practice s
 if(fs.existsSync('index.html')){
  const page=fs.readFileSync('index.html','utf8').split('<script>')[0]
  assert.ok(page.indexOf('<footer id="credits">')>page.indexOf('id="transport"'))
+ assert.ok(page.indexOf('</main>')<page.indexOf('id="homeHeader"'))
+ assert.ok(page.indexOf('id="homeHeader"')<page.indexOf('id="credits"'))
  assert.ok(!page.includes('↗'))
  assert.ok(page.indexOf('id="transport"')<page.indexOf('id="trail"'))
  assert.ok(page.indexOf('id="share"')<page.indexOf('id="credits"'))

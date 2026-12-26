@@ -1,6 +1,6 @@
-*{box-sizing:border-box}body{--acid:#daff00;margin:0;background:#090a09;color:#fafaf4;font: bold clamp(11px,1vw,14px) monospace;display:grid;grid-template-rows:auto 1fr auto;min-height:100svh}
+*{box-sizing:border-box}body{--acid:#daff00;margin:0;background:#090a09;color:#fafaf4;font: bold clamp(11px,1vw,14px) monospace;display:grid;grid-template-rows:1fr auto auto;min-height:100svh}
 header,footer{margin:0 4vw}header,.row,label,footer .row>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header{padding:24px 0;border-bottom:1px solid #393a33}strong{font:italic 1000 clamp(15px,2vw,28px)/.95 Helvetica,Arial;letter-spacing:-.06em;text-transform:uppercase}b,#stage,#beats{color:var(--acid)}label{font-weight:400;gap:6px;white-space:nowrap}input{accent-color:var(--acid);cursor:pointer}
+header{padding:14px 0;border-top:1px solid #393a33}strong{font:italic 1000 clamp(15px,2vw,28px)/.95 Helvetica,Arial;letter-spacing:-.06em;text-transform:uppercase}b,#stage,#beats{color:var(--acid)}label{font-weight:400;gap:6px;white-space:nowrap}input{accent-color:var(--acid);cursor:pointer}
 main{position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden}canvas{position:absolute;width:100%;height:100%;z-index:-1}section{text-align:center;padding:30px 0;width:100%}#stage{letter-spacing:.14em}
 h1,h2{margin:0;text-transform:uppercase;font:italic 1000 min(23vw,30vh)/.95 Helvetica,Arial;letter-spacing:-.075em;transform:scaleX(.86);white-space:nowrap}h1{margin-top:4vh;color:var(--acid)}h2{font-size:min(6vw,7vh);letter-spacing:-.045em;margin-top:1vh}p{font:16px Arial;color:#d0d1c7;margin:3vh auto;max-width:85%}
 button{cursor:pointer;background:none;color:inherit;border:none;font:bold 22px Arial;padding:8px}button:hover{color:var(--acid)}#start{background:var(--acid);color:black;text-transform:uppercase;font:900 italic 18px Arial;padding:17px 40px;transform:skew(-8deg)}#start:hover{background:white}
@@ -106,7 +106,7 @@ body:has(#rhythm:not([hidden])) #speeds button{padding:7px 0;width:56px;font-siz
 #options button{grid-template-columns:78px 1fr auto}
 #options small{font-size:12px;text-transform:uppercase}
 @media(max-width:740px){
- header{padding:6px 0}
+ header{padding:12px 0;justify-content:center}
  #navigation{flex-direction:column;align-items:stretch;gap:6px;padding:8px 0 12px}
  #trail{justify-content:center;gap:0 6px}
  #trail>*{padding:11px 0}
