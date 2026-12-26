@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>French French Revolution</title><style>*{box-sizing:border-box}body{--acid:#daff00;margin:0;background:#090a09;color:#fafaf4;font: bold clamp(11px,1vw,14px) monospace;display:grid;grid-template-rows:auto 1fr auto;min-height:100svh}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>French French Revolution</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-3%20-3%2070%2070%22%3E%3Crect%20x%3D%22-3%22%20y%3D%22-3%22%20width%3D%2270%22%20height%3D%2270%22%20rx%3D%2214%22%20fill%3D%22%23090a09%22%2F%3E%3Cpath%20d%3D%22M4%2024C13%2024%2013%206%2022%206S31%2024%2040%2024%2049%206%2060%206M4%2041C13%2041%2013%2023%2022%2023S31%2041%2040%2041%2049%2023%2060%2023M4%2058C13%2058%2013%2040%2022%2040S31%2058%2040%2058%2049%2040%2060%2040%22%20fill%3D%22none%22%20stroke%3D%22%23daff00%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"><style>*{box-sizing:border-box}body{--acid:#daff00;margin:0;background:#090a09;color:#fafaf4;font: bold clamp(11px,1vw,14px) monospace;display:grid;grid-template-rows:auto 1fr auto;min-height:100svh}
 header,footer{margin:0 4vw}header,.row,label,footer .row>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header{padding:24px 0;border-bottom:1px solid #393a33}strong{font:italic 1000 clamp(15px,2vw,28px)/.95 Helvetica,Arial;letter-spacing:-.06em;text-transform:uppercase}b,#stage,#beats{color:var(--acid)}label{font-weight:400;gap:6px;white-space:nowrap}input{accent-color:var(--acid);cursor:pointer}
 main{position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden}canvas{position:absolute;width:100%;height:100%;z-index:-1}section{text-align:center;padding:30px 0;width:100%}#stage{letter-spacing:.14em}
@@ -141,8 +141,13 @@ main{grid-template-columns:minmax(0,1fr)}
 #letters.number-pad button:is(:hover,:focus){color:black}
 h2.number-name{font-size:min(8vw,7vh);text-transform:none;letter-spacing:-.025em}
 @media(max-width:560px){#letters.number-pad{grid-template-columns:repeat(5,1fr)}#letters.number-pad button{font-size:16px}}
+header strong{display:flex;align-items:center;gap:.4em}
+header strong svg{width:1.8em;height:1.25em;flex:none}
+#back{display:inline-flex;align-items:center;gap:8px}
+#back svg{display:block;flex:none}
+@media(max-width:430px){header strong{font-size:13px;max-width:130px}.motion-control{gap:6px}}
 </style></head>
-<body><header><button id="back" hidden>← Back</button><strong><b>///</b> French French Revolution</strong><nav id="trail" aria-label="Game navigation" hidden></nav><select hidden id="language" aria-label="Language / 語言 / Idioma / زبان"><option value="en">English</option><option value="zh-HK">繁體中文（廣東話）</option><option value="pt-BR">Português (Brasil)</option><option value="fa">فارسی</option></select><label class="motion-control"><span id="motion">Reduce motion</span><input type="checkbox" role="switch" id="reduce"></label></header>
+<body><header><button id="back" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 2.5 1.5 8 7 13.5M2 8H15"/></svg><span id="backLabel">Back</span></button><strong><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 24C13 24 13 6 22 6S31 24 40 24 49 6 60 6M4 41C13 41 13 23 22 23S31 41 40 41 49 23 60 23M4 58C13 58 13 40 22 40S31 58 40 58 49 40 60 40" fill="none" stroke="#daff00" stroke-width="5" stroke-linecap="round"/></svg><span>French French Revolution</span></strong><nav id="trail" aria-label="Game navigation" hidden></nav><select hidden id="language" aria-label="Language / 語言 / Idioma / زبان"><option value="en">English</option><option value="zh-HK">繁體中文（廣東話）</option><option value="pt-BR">Português (Brasil)</option><option value="fa">فارسی</option></select><label class="motion-control"><span id="motion">Reduce Motion</span><input type="checkbox" role="switch" id="reduce"></label></header>
 <main><canvas aria-hidden="true"></canvas>
 <section id="menu">
 <div id="cover"><div id="tag" class="tag">RHYTHM  /  LANGUAGE</div>
@@ -839,7 +844,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       picker.hidden = !multilingual || !!mode;
       document.querySelector("html").lang = lang;
       get("selection").dir = lang === "fa" ? "rtl" : "ltr";
-      get("motion").textContent = tr("Reduce motion");
+      get("motion").textContent = tr("Reduce Motion");
       get("tag").textContent = tr("RHYTHM  /  LANGUAGE");
       launch.textContent = "\u25B6  " + tr("Play");
       get("volLabel").textContent = tr("VOL");
@@ -848,10 +853,10 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       ["Left", "Down", "Up", "Right"].forEach((k, i) => get("p" + i).setAttribute("aria-label", tr(k)));
       const current = path[path.length - 1];
       menu.hidden = !!mode;
-      get("credits").hidden = !!current;
+      get("credits").hidden = !!mode;
       get("track").hidden = get("transport").hidden = !mode;
       back.hidden = !current;
-      back.textContent = mode ? "\u2190 Stages" : ["", "\u2190 Title", "\u2190 Levels", "\u2190 Lessons"][path.length] || "\u2190 Back";
+      get("backLabel").textContent = mode ? "Stages" : ["", "Title", "Levels", "Lessons"][path.length] || "Back";
       breadcrumbs();
       get("cover").hidden = !!current;
       get("selection").hidden = !current;

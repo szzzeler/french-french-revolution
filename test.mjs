@@ -278,6 +278,7 @@ if(fs.existsSync('index.html')){
  const ui={}
  vm.runInNewContext(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:{location:{hash}},matchMedia:()=>({matches:true}),document:{querySelector:k=>ui[k]??=node(),createElement:node},requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){}})
  assert.equal(ui['#track'].hidden,false)
+ assert.equal(ui['#credits'].hidden,true)
  assert.equal(ui.h1.words.join(''),expected)
  }
  console.log('Both website lesson links passed')
@@ -288,7 +289,8 @@ assert.equal(storage.get('ffr.reduceMotion'),'true')
 nodes['#reduce'].checked=false
 nodes['#reduce'].onchange()
 assert.equal(storage.get('ffr.reduceMotion'),'false')
-assert.equal(nodes['#credits'].hidden,true)
+assert.equal(nodes['#credits'].hidden,false)
+assert.equal(nodes['#motion'].textContent,'Reduce Motion')
 while(nodes['#cover'].hidden)nodes['#back'].click()
 assert.equal(nodes['#credits'].hidden,false)
 console.log('Motion preference and title credits passed')

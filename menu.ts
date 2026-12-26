@@ -60,7 +60,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  picker.hidden=!multilingual||!!mode
  document.querySelector('html')!.lang=lang
  get('selection').dir=lang==='fa'?'rtl':'ltr'
- get('motion').textContent=tr('Reduce motion')
+ get('motion').textContent=tr('Reduce Motion')
  get('tag').textContent=tr('RHYTHM  /  LANGUAGE')
  launch.textContent='▶  '+tr('Play')
  get('volLabel').textContent=tr('VOL')
@@ -71,10 +71,10 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
 
  const current=path[path.length-1]
  menu.hidden=!!mode
- get("credits").hidden=!!current
+ get("credits").hidden=!!mode
  get('track').hidden=get('transport').hidden=!mode
  back.hidden=!current
- back.textContent=mode?'← Stages':['','← Title','← Levels','← Lessons'][path.length]||'← Back'
+ get('backLabel').textContent=mode?'Stages':['','Title','Levels','Lessons'][path.length]||'Back'
  breadcrumbs()
  get('cover').hidden=!!current
  get('selection').hidden=!current
