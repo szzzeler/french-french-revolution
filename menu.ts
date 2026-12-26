@@ -5,7 +5,7 @@ type Entry={slug?:string,name:string,description?:string,game?:string,children?:
 type Mode={enter:()=>void,leave:()=>boolean}
 export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  const get=(id:string)=>document.querySelector<HTMLElement>('#'+id)!
- const menu=get('menu'),back=get('back'),list=get('options'),launch=get('launch')
+ const menu=get('menu'),list=get('options'),launch=get('launch')
  const path:Entry[]=[]
  let mode:Mode|undefined
  const selected:number[]=[]
@@ -101,8 +101,6 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  const current=path[path.length-1]
  menu.hidden=!!mode
  get('track').hidden=get('transport').hidden=!mode
- back.hidden=!current
- get('backLabel').textContent=mode?'Stages':['','Title','Levels','Lessons'][path.length]||'Back'
  breadcrumbs()
  get('cover').hidden=!!current
  get('selection').hidden=!current
@@ -135,14 +133,13 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  list.append(button)
  })
  const options=Array.from(list.querySelectorAll('button'))
- ;(options[selected[path.length]||0]||back).focus()
+ options[selected[path.length]||0]?.focus()
  redraw()
  }
  launch.onclick=()=>{path.push(catalog);render()}
  function goBack(){
  navigate(Math.max(0,path.length-(mode?0:1)))
  }
- back.onclick=goBack
  function readLink(target=window.location?.hash.slice(1)||''){
  if(mode&&!mode.leave()){syncLink();return}
  mode=undefined

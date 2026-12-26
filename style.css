@@ -45,7 +45,6 @@ body:has(#rhythm:not([hidden])) h1{margin-top:2vh;max-height:20vh;font-size:min(
 @media(max-width:420px){#feedback{gap:4px}#status{font-size:12px}#award{font-size:12px}#award:not(:empty){padding:4px}#rhythm[class]:not([class=""]) #result{font-size:14px}}
 [hidden]{display:none!important}
 button:focus-visible{outline:2px solid white;outline-offset:4px}
-#back{font:bold 14px monospace;color:var(--acid);padding-left:0}
 .tag{color:var(--acid);letter-spacing:.18em;text-transform:uppercase}
 #logo,#heading{font:italic 1000 min(14vw,19vh)/.83 Helvetica,Arial;letter-spacing:-.08em;text-transform:uppercase}
 #logo{margin:5vh 0;transform:scaleX(.91);text-shadow:3px 4px #090a09}
@@ -64,7 +63,7 @@ button:focus-visible{outline:2px solid white;outline-offset:4px}
 #options button:disabled b{font-size:11px;text-transform:uppercase;color:#bbb}
 #options button:is(:hover,:focus):enabled{background:var(--acid);color:black;outline:none}
 #options button:is(:hover,:focus):enabled *{color:black}
-@media(max-width:520px){header:has(#back:not([hidden])) strong{display:none}#options button{padding:12px 8px;grid-template-columns:20px 1fr auto;gap:4px}#options em{font-size:12px}#options button:disabled b{max-width:50px}#options small{font-size:11px}}
+@media(max-width:520px){#options button{padding:12px 8px;grid-template-columns:20px 1fr auto;gap:4px}#options em{font-size:12px}#options button:disabled b{max-width:50px}#options small{font-size:11px}}
 #options output{grid-column:2;grid-row:3;color:var(--acid);font:bold 13px monospace;margin-top:4px}
 #options button:has(output) :is(small,b){grid-row:1/4}
 #saveNote:not(:empty){margin-top:14px;color:#ffa347}
@@ -102,13 +101,11 @@ header:has(#trail:not([hidden])) strong{display:none}
 #trail button{color:#d1d2c8;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#707168}
 #trail button:hover,#trail span{color:var(--acid)}
 #trail>*+*::before{content:'›';display:inline-block;margin-right:10px;color:#898b7b}
-#back{border-right:1px solid #494b40;padding-right:16px}
 #heading{font-size:min(9vw,71px);line-height:1;margin:12px 0 24px}
 #options button{grid-template-columns:78px 1fr auto}
 #options small{font-size:12px;text-transform:uppercase}
 @media(max-width:740px){
  #trail{order:3;flex-basis:100%}
- #back{border:none}
  header:has(#trail:not([hidden])){gap:4px;padding:8px 0}
  #options button{grid-template-columns:48px 1fr auto}
  #options small{font-size:10px;line-height:1.5;max-width:39px}
@@ -144,8 +141,6 @@ h2.number-name{font-size:min(8vw,7vh);text-transform:none;letter-spacing:-.025em
 @media(max-width:560px){#letters.number-pad{grid-template-columns:repeat(5,1fr)}#letters.number-pad button{font-size:16px}}
 header strong{display:flex;align-items:center;gap:.4em}
 header strong svg{width:1.8em;height:1.25em;flex:none}
-#back{display:inline-flex;align-items:center;gap:8px}
-#back svg{display:block;flex:none}
 @media(max-width:430px){header strong{font-size:13px;max-width:130px}.motion-control{gap:6px}}
 #volume{appearance:none;height:30px;background:transparent;min-width:76px}
 #volume::-webkit-slider-runnable-track{height:7px;background:linear-gradient(to right,var(--acid) var(--level,75%),#85877e var(--level,75%));border-radius:6px}
@@ -156,7 +151,7 @@ header strong svg{width:1.8em;height:1.25em;flex:none}
 #volume:focus-visible{outline:2px solid var(--acid);outline-offset:2px}
 #share{border:1px solid #787b6c;border-radius:5px;font:700 13px Arial;padding:9px 12px;color:var(--acid)}
 #share:hover{background:var(--acid);color:black}
-@media(max-width:500px){#share{font-size:12px;padding:8px 6px}#back{padding-right:0;font-size:12px}}
+@media(max-width:500px){#share{font-size:12px;padding:8px 6px}}
 
 h2.score-label{transform:none;line-height:1.2;white-space:normal;padding:0 .2em;font-size:min(6vw,7vh)}
 body:has(#transport:not([hidden])) #credits{padding:8px 0;font-size:12px;flex-direction:row;gap:5px 14px}
