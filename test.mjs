@@ -11,10 +11,11 @@ class AudioContext{
  decodeAudioData(a){assert.equal(Buffer.from(a).toString('ascii',0,4),'RIFF');return {voice:true,duration:.5}}
  resume(){} suspend(){} close(){}
 }
+const motion={matches:true,addEventListener(_,fn){this.notify=fn}}
 const keyboard={location:{hash:'',pathname:'/',search:''},history:{pushState(_,__,url){keyboard.location.hash=url.includes('#')?'#'+url.split('#')[1]:''}}}
 const storage=new Map([['ffr.locale','fa']])
 const localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}
-vm.runInNewContext(fs.readFileSync('FFR.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:keyboard,matchMedia:()=>({matches:true}),document:{querySelector:k=>nodes[k]??=node(),createElement:node},requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){}})
+vm.runInNewContext(fs.readFileSync('FFR.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:keyboard,matchMedia:()=>motion,document:{querySelector:k=>nodes[k]??=node(),createElement:node},requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){}})
 const escapeMenu=()=>keyboard.onkeydown({code:'Escape',preventDefault(){}})
 assert.ok(!fs.readFileSync('FFR.html','utf8').includes('id="back"'))
 const choices=()=>nodes['#options'].children
@@ -58,7 +59,7 @@ assert.equal(clicks-baseline,1)
 assert.equal(nodes['#effects'].words.length,0)
 hit(6.4,'ArrowUp');assert.match(nodes['#result'].textContent,/TOO EARLY/)
 hit(6.98,'ArrowUp');assert.match(nodes['#result'].textContent,/TOO LATE/)
-nodes['#reduce'].checked=false
+motion.matches=false
 await nodes['#reset'].onclick()
 const wasd=['KeyA','KeyS','KeyW','KeyD']
 const keys=['ArrowLeft','ArrowDown','ArrowUp','ArrowRight']
@@ -299,14 +300,8 @@ if(fs.existsSync('index.html')){
  }
  console.log('Both website lesson links passed')
 }
-nodes['#reduce'].checked=true
-nodes['#reduce'].onchange()
-assert.equal(storage.get('ffr.reduceMotion'),'true')
-nodes['#reduce'].checked=false
-nodes['#reduce'].onchange()
-assert.equal(storage.get('ffr.reduceMotion'),'false')
+assert.ok(!fs.readFileSync('index.html','utf8').includes('id="reduce"'))
 assert.equal(nodes['#share'].textContent,'Copy exercise link')
-assert.equal(nodes['#motion'].textContent,'Reduce Motion')
 while(nodes['#cover'].hidden)escapeMenu()
 assert.equal(nodes['#share'].textContent,'Copy exercise link')
 console.log('Motion preference and title credits passed')
@@ -320,13 +315,13 @@ titleNodes.canvas.clientHeight=739
 const brush=node().getContext()
 brush.lineTo=(x,y)=>{strokes+=y}
 titleNodes.canvas.getContext=()=>brush
-vm.runInNewContext(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:{},matchMedia:()=>({matches:false}),document:{querySelector:k=>titleNodes[k]??=node(),createElement:node},requestAnimationFrame:f=>{titleTick=f;return ++requests},cancelAnimationFrame(){}})
+vm.runInNewContext(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:{},matchMedia:()=>motion,document:{querySelector:k=>titleNodes[k]??=node(),createElement:node},requestAnimationFrame:f=>{titleTick=f;return ++requests},cancelAnimationFrame(){}})
 assert.equal(requests,1)
 strokes=0;titleTick(100);const firstWave=strokes
 strokes=0;titleTick(150);assert.notEqual(strokes,firstWave)
-titleNodes['#reduce'].checked=true;titleNodes['#reduce'].onchange()
+motion.matches=true;motion.notify()
 titleTick(200);assert.equal(requests,3)
-titleNodes['#reduce'].checked=false;titleNodes['#reduce'].onchange()
+motion.matches=false;motion.notify()
 assert.equal(requests,4)
 titleNodes['#launch'].click()
 assert.equal(requests,4)
@@ -387,7 +382,6 @@ for(const hash of ['#levels','#beginner','#alphabet','#numbers','#etre','#etre-l
  assert.equal(keyboard.location.hash,hash)
  if(hash==='#numbers-listen')assert.deepEqual(nodes['#trail'].words,['Home','Menu','01 / Beginner','02 / Les nombres','01 / Listen & Repeat'])
  assert.equal(nodes['#homeHeader'].hidden,!!hash)
- assert.equal(nodes[hash?'#actions':'#homeHeader'].children.at(-1),nodes['#motionControl'])
  if(hash)assert.equal(nodes['#trail'].children[0].children[0],nodes['#brandIcon'])
  assert.equal(nodes['#track'].hidden,!hash.endsWith('-listen'))
  assert.equal(nodes['#cover'].hidden,!!hash)

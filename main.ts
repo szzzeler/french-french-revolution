@@ -9,15 +9,9 @@ import {Player,beat,end} from './audio'
 import {pairs,bpm} from './lesson.json'
 const el=(selector:string)=>document.querySelector<HTMLElement>(selector)!
 const start=el('#start'),play=el('#play'),hint=el('#hint'),title=el('h1'),translation=el('h2')
-const reduce=el('#reduce') as HTMLInputElement,vol=el('#volume') as HTMLInputElement
+const vol=el('#volume') as HTMLInputElement
 const bar=el('#timeline') as HTMLInputElement
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)')
-let customMotion=false
-reduce.checked=motionPreference.matches
-try{
- const saved=localStorage.getItem('ffr.reduceMotion')
- if(saved==='true'||saved==='false'){customMotion=true;reduce.checked=saved==='true'}
-}catch{}
 bar.max=String(end)
 el('.row span:last-child').textContent=bpm+' BPM'
 const canvas=document.querySelector('canvas')!,ctx=canvas.getContext('2d')!
@@ -25,7 +19,7 @@ function draw(t:number){
  const w=canvas.clientWidth,h=canvas.clientHeight
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  ctx.clearRect(0,0,w,h)
- const phase=reduce.checked?0:t*.55
+ const phase=motionPreference.matches?0:t*.55
  // One continuous ribbon. Every strand crosses the full canvas.
  for(let i=0;i<54;i++){
  ctx.beginPath()
@@ -83,18 +77,18 @@ function paint(t:number){
  marker.hidden=!n||n.time-t>3*beat
  if(!marker.hidden){
  marker.textContent=arrows[n.lane]
- marker.style.left=(14+(reduce.checked?i*22:((n.time-t)/beat)*28))+'%'
+ marker.style.left=(14+(motionPreference.matches?i*22:((n.time-t)/beat)*28))+'%'
  marker.style.color=i===0&&Math.abs(n.time-t)<=.19?'#daff00':'white'
  }
  el('#p'+i).className=flash===i&&t<flashEnd?'lit':''
  }
  const active=t<game.until
- strip.className=active?game.kind+(reduce.checked?' still':''):''
+ strip.className=active?game.kind+(motionPreference.matches?' still':''):''
  const fx=el('#effects')
- if(rendered!==game.event||reduce.checked){
+ if(rendered!==game.event||motionPreference.matches){
  rendered=game.event
  fx.replaceChildren()
- if(active&&!reduce.checked){
+ if(active&&!motionPreference.matches){
  const wave=document.createElement('div')
  wave.className='wave'
  fx.append(wave)
@@ -111,7 +105,7 @@ function paint(t:number){
  }
  el('#award').textContent=t<game.rewardUntil?game.reward:''
  el('#result').textContent=active?game.message:''
- el('#status').textContent=game.attempted?game.combo+'× '+tr('COMBO'):tr(reduce.checked?'Tap on yellow':'Match the arrow')
+ el('#status').textContent=game.attempted?game.combo+'× '+tr('COMBO'):tr(motionPreference.matches?'Tap on yellow':'Match the arrow')
 }
 function previewNumber(t:number){
  const i=game.cursor
@@ -358,14 +352,14 @@ let waveFrame:number|undefined
 let waveTime=0
 let lastWave:number|undefined
 function animateWave(now:number){
- if(reduce.checked)return
+ if(motionPreference.matches)return
  if(lastWave!==undefined)waveTime+=Math.min(64,now-lastWave)/1000
  lastWave=now
  draw(waveTime)
  waveFrame=requestAnimationFrame(animateWave)
 }
 function refreshBackground(){
- if(reduce.checked){
+ if(motionPreference.matches){
  if(waveFrame!==undefined)cancelAnimationFrame(waveFrame)
  waveFrame=undefined
  lastWave=undefined
@@ -387,11 +381,4 @@ window.onkeydown=e=>{
  }
  if(e.code==='Space'&&!e.repeat&&!(e.target instanceof HTMLButtonElement||e.target instanceof HTMLInputElement)){e.preventDefault();toggle()}}
 window.onresize=refreshBackground
-reduce.onchange=()=>{
- customMotion=true
- try{localStorage.setItem('ffr.reduceMotion',String(reduce.checked))}catch{}
- refreshBackground()
-}
-motionPreference.addEventListener?.('change',e=>{
- if(!customMotion){reduce.checked=e.matches;refreshBackground()}
-})
+motionPreference.addEventListener?.('change',refreshBackground)

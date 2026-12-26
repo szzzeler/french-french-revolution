@@ -46,11 +46,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  const header=get('homeHeader')
  header.hidden=!!path.length
  const icon=get('brandIcon')
- const motion=get('motionControl')
- if(!path.length){
- get('brandSlot').append(icon)
- header.append(motion)
- }else get('actions').append(motion)
+ if(!path.length)get('brandSlot').append(icon)
  trail.replaceChildren()
  trail.hidden=!path.length
  const numbered=(entry:Entry,depth:number)=>String(selected[depth]+1).padStart(2,'0')+' / '+tr(entry.name)
@@ -99,7 +95,6 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  picker.hidden=!multilingual||!!mode
  document.querySelector('html')!.lang=lang
  get('selection').dir=lang==='fa'?'rtl':'ltr'
- get('motion').textContent=tr('Reduce Motion')
  get('tag').textContent=tr('RHYTHM  /  LANGUAGE')
  launch.textContent='▶  '+tr('Play')
  get('volLabel').textContent=tr('VOL')

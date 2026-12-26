@@ -1,6 +1,6 @@
 # French French Revolution — Être
 
-Open FFR.html directly in a desktop browser. Press Start track. Space toggles playback when focus is outside controls. ↺ starts over. Reduce motion freezes the background.
+Open FFR.html directly in a desktop browser. Press Start track. Space toggles playback when focus is outside controls. ↺ starts over. The device’s reduced motion setting freezes the background.
 
 For development use npm install and npm run dev. Run npm run build for a static dist folder. Run node standalone.mjs to refresh FFR.html and node test.mjs for a simulated playback test.
 
