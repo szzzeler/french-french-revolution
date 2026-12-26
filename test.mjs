@@ -288,6 +288,8 @@ if(fs.existsSync('index.html')){
  const page=fs.readFileSync('index.html','utf8').split('<script>')[0]
  assert.ok(page.indexOf('<footer id="credits">')>page.indexOf('id="transport"'))
  assert.ok(!page.includes('↗'))
+ assert.ok(page.indexOf('id="transport"')<page.indexOf('id="trail"'))
+ assert.ok(page.indexOf('id="share"')<page.indexOf('id="credits"'))
  for(const [hash,expected] of [['#alphabet-listen','A–Z'],['#numbers-listen','0–100'],['#etre-listen','Être']]){
  const ui={}
  vm.runInNewContext(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:{location:{hash}},matchMedia:()=>({matches:true}),document:{querySelector:k=>ui[k]??=node(),createElement:node},requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){}})
