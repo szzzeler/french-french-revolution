@@ -343,9 +343,10 @@ for(const [index,rate] of [[0,.5],[1,1],[2,2]]){
  assert.equal(nodes.h2.words.join(''),numbers[i][1])
  }
  await nodes['#start'].click()
- const sequence=[...numbers,...numbers.slice().reverse()]
+ assert.equal(nodes.time.textContent.split(' / ')[1],rate===1?'1:00':rate===2?'0:30':'2:00')
+ const sequence=numbers.flatMap(([n,fr,ipa,en])=>[[n,fr],[n,en]])
  for(const [i,[n,name]] of sequence.entries()){
- const t=(4+i*2)/rate
+ const t=(2+i)/rate
  audio.currentTime=t+.1-.5/rate;frame()
  assert.equal(nodes.h1.words.join(''),n)
  audio.currentTime=t+.1;frame()
@@ -354,9 +355,9 @@ for(const [index,rate] of [[0,.5],[1,1],[2,2]]){
  hit(t,keys['←↓↑→'.indexOf(nodes['#n0'].textContent)])
  if(i+1<sequence.length)assert.equal(nodes.h1.words.join(''),sequence[i+1][0])
  }
- audio.currentTime=122/rate+.11;frame()
+ audio.currentTime=60/rate+.11;frame()
  assert.equal(nodes.h1.words.join(''),'100%')
- assert.match(nodes['#hint'].textContent,/58 \/ 58 numbers hit/)
+ assert.match(nodes['#hint'].textContent,/58 \/ 58 taps/)
  assert.deepEqual(nodes.h2.words,['Rhythm score'])
  assert.equal(nodes['#start'].textContent,'Next Level')
  nodes['#start'].click()

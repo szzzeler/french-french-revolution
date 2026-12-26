@@ -6,7 +6,7 @@
     {"name":"Listen & Repeat","description":"Practise each letter, then tap along","game":"alphabet-listen"}
    ]},
    {"slug":"numbers","name":"Les nombres","description":"Count from 0 to 20, then by tens to 100","children":[
-    {"name":"Listen & Repeat","description":"Count up and back down · 58 taps","game":"numbers-listen"}
+    {"name":"Listen & Repeat","description":"French then English · 58 taps","game":"numbers-listen"}
    ]},
    {"slug":"etre","name":"Être","description":"To be · Present tense","children":[
     {"name":"Listen & Remember","description":"Tap each word on cue · 0.5× / 1× / 2×","game":"etre-listen"},

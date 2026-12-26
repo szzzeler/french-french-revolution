@@ -16,7 +16,7 @@ const verbs=data.pairs.flatMap((_,i)=>[
 const alphabetCues=[...letters.map((_,id)=>({id,time:(8+4*id)*beat,limit:3.8*beat})),
  ...letters.map((_,id)=>({id,time:(8+letters.length*4+2*id)*beat,limit:1.9*beat}))]
 const countCues=Array.from({length:numbers.length*2},(_,i)=>({
- id:i<numbers.length?i:2*numbers.length-1-i,time:(8+4*i)*beat,limit:3.8*beat
+ id:i,time:(4+2*i)*beat,limit:1.9*beat
 }))
 export let speech=verbs,end=verbEnd,alphabet=false,counting=false
 export function chooseLesson(id:string){
@@ -24,7 +24,7 @@ export function chooseLesson(id:string){
  counting=id==='numbers-listen'
  if(counting){
  speech=countCues
- end=(12+countCues.length*4)*beat
+ end=(4+countCues.length*2)*beat
  return
  }
  speech=alphabet?alphabetCues:verbs
@@ -61,7 +61,7 @@ export class Player{
  await Promise.all([.5,1,2].map(rate=>this.loadBank(rate)))
  }
  async loadBank(rate:number){
- const urls=counting?numbers.map(([n])=>'./audio/number-'+n+'.wav'):alphabet?letters.map(([ch])=>'./audio/letter-'+ch+'.wav'):data.pairs.flatMap((_,i)=>[0,1,2,3].map(j=>'./audio/'+i+'-'+j+'.wav'))
+ const urls=counting?numbers.flatMap(([n])=>['./audio/number-'+n+'.wav','./audio/number-en-'+n+'.wav']):alphabet?letters.map(([ch])=>'./audio/letter-'+ch+'.wav'):data.pairs.flatMap((_,i)=>[0,1,2,3].map(j=>'./audio/'+i+'-'+j+'.wav'))
  repeatFrench=lang==='fa'&&!this.voice
  if(!alphabet&&!counting)data.pairs.forEach((_,i)=>{
  if(lang==='zh-HK'||lang==='pt-BR')urls[4*i+3]='./audio/'+lang+'-'+i+'.wav'
