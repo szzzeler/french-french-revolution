@@ -386,6 +386,9 @@ for(const hash of ['#levels','#beginner','#alphabet','#numbers','#etre','#etre-l
  keyboard.location.hash=hash;keyboard.onhashchange()
  assert.equal(keyboard.location.hash,hash)
  if(hash==='#numbers-listen')assert.deepEqual(nodes['#trail'].words,['Home','Menu','01 / Beginner','02 / Les nombres','01 / Listen & Repeat'])
+ assert.equal(nodes['#homeHeader'].hidden,!!hash)
+ assert.equal(nodes[hash?'#actions':'#homeHeader'].children.at(-1),nodes['#motionControl'])
+ if(hash)assert.equal(nodes['#trail'].children[0].children[0],nodes['#brandIcon'])
  assert.equal(nodes['#track'].hidden,!hash.endsWith('-listen'))
  assert.equal(nodes['#cover'].hidden,!!hash)
 }

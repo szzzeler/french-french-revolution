@@ -176,3 +176,17 @@ body:has(#transport:not([hidden])) #credits{padding:8px 0;font-size:12px;flex-di
 @media(max-width:620px){
  body:has(#transport:not([hidden])) #credits{flex-direction:column;gap:2px;padding-top:14px;font-size:14px}
 }
+
+body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
+#brandIcon,#brandSlot{display:flex}
+#trail button:first-child{display:inline-flex;align-items:center;gap:6px}
+#trail #brandIcon{order:-1}
+#trail svg{width:22px;height:22px}
+#actions{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,28px)}
+@media(max-width:740px){
+ #actions #share{flex:1;max-width:220px}
+}
+@media(max-width:360px){
+ #actions #share{font-size:12px}
+ #actions .motion-control{font-size:10px}
+}

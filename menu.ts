@@ -43,16 +43,25 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  }
  function breadcrumbs(){
  const trail=get('trail')
+ const header=get('homeHeader')
+ header.hidden=!!path.length
+ const icon=get('brandIcon')
+ const motion=get('motionControl')
+ if(!path.length){
+ get('brandSlot').append(icon)
+ header.append(motion)
+ }else get('actions').append(motion)
  trail.replaceChildren()
  trail.hidden=!path.length
  const numbered=(entry:Entry,depth:number)=>String(selected[depth]+1).padStart(2,'0')+' / '+tr(entry.name)
  const names=path.map((entry,i)=>i?numbered(entry,i):'Menu')
- names.unshift('Home')
+ if(path.length)names.unshift('Home')
  if(mode)names.push(numbered(path[path.length-1].children![selected[path.length]],path.length))
  names.forEach((name,i)=>{
  const here=i===names.length-1
  const part=document.createElement(here?'span':'button')
  part.textContent=name
+ if(i===0)part.append(icon)
  if(here)part.setAttribute('aria-current','page')
  else part.onclick=()=>navigate(i)
  trail.append(part)
