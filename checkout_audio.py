@@ -13,6 +13,7 @@ rows = [[[p, names[p//100]] for p in group] for group in groups]
 Path('checkout.json').write_text(json.dumps(rows,ensure_ascii=False,indent=1)+'\n')
 with tempfile.TemporaryDirectory() as tmp:
     for price, text in sorted({p:t for group in rows for p,t in group}.items()):
+        text += ' dollar' if price == 100 else ' dollars'
         src = tmp+'/cash.aiff'
         subprocess.run(['say','-v','Amélie','-r','150','-o',src,text],check=True)
         subprocess.run(['ffmpeg','-loglevel','error','-y','-i',src,'-ar','22050',f'public/audio/price-{price}.wav'],check=True)
