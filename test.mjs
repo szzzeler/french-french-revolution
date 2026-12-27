@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import vm from 'node:vm'
 let audio,frame,clips=0,clicks=0
 const nodes={}
-function node(){return {words:[],children:[],playbackRate:{},value:75,click(){return this.onclick()},focus(){},querySelectorAll(){return this.children||[]},style:{setProperty(){}},setAttribute(){},replaceChildren(){this.words=[];this.children=[]},append(s){this.words.push(s.textContent);this.children.push(s)},getContext(){return {clearRect(){},beginPath(){},lineTo(){},stroke(){}}},gain:{setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}},frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}},connect(){return this},start(){if(!this.buffer)clicks++;if(this.buffer?.voice)clips++},stop(){}}}
+function node(){return {words:[],children:[],playbackRate:{},value:75,click(){return this.onclick()},focus(){},querySelectorAll(){return this.children||[]},style:{setProperty(){}},setAttribute(){},replaceChildren(){this.words=[];this.children=[]},append(s){this.words.push(s.textContent);this.children.push(s)},getContext(){return {clearRect(){},beginPath(){},lineTo(){},stroke(){}}},gain:{setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}},frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}},connect(){return this},start(){if(this.loop)loops++;if(!this.buffer)clicks++;if(this.buffer?.voice)clips++},stop(){if(this.loop)loops--}}}
 class AudioContext{
  constructor(){audio=this;this.currentTime=0;this.sampleRate=44100}
  createBuffer(){return {getChannelData:()=>new Float32Array(5000)}}
@@ -11,11 +11,15 @@ class AudioContext{
  decodeAudioData(a){assert.equal(Buffer.from(a).toString('ascii',0,4),'RIFF');return {voice:true,duration:.5}}
  resume(){} suspend(){} close(){}
 }
+let loops=0
+class OfflineAudioContext extends AudioContext{
+ async startRendering(){return {duration:2}}
+}
 const motion={matches:true,addEventListener(_,fn){this.notify=fn}}
 const keyboard={location:{hash:'',pathname:'/',search:''},history:{pushState(_,__,url){keyboard.location.hash=url.includes('#')?'#'+url.split('#')[1]:''}}}
 const storage=new Map([['ffr.locale','fa']])
 const localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}
-vm.runInNewContext(fs.readFileSync('FFR.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:keyboard,matchMedia:()=>motion,document:{querySelector:k=>nodes[k]??=node(),createElement:node,createElementNS:node},requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){}})
+vm.runInNewContext(fs.readFileSync('FFR.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,OfflineAudioContext,atob,console,window:keyboard,matchMedia:()=>motion,document:{querySelector:k=>nodes[k]??=node(),createElement:node,createElementNS:node},requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){}})
 const escapeMenu=()=>keyboard.onkeydown({code:'Escape',preventDefault(){}})
 assert.ok(!fs.readFileSync('FFR.html','utf8').includes('id="back"'))
 const choices=()=>nodes['#options'].children
@@ -393,6 +397,16 @@ keyboard.location.hash='#numbers-connect';keyboard.onhashchange()
 assert.equal(nodes['#transport'].hidden,true)
 assert.equal(nodes['#connect'].hidden,false)
 assert.equal(nodes['#trail'].words.at(-1),'02 / Connect')
+nodes['#digits'].children[0].click()
+await new Promise(resolve=>setImmediate(resolve))
+assert.equal(loops,1)
+nodes['#beatSwitch'].click()
+assert.equal(loops,0)
+nodes['#beatSwitch'].click()
+await new Promise(resolve=>setImmediate(resolve))
+assert.equal(loops,1)
+nodes['#retryPairs'].click()
+assert.equal(loops,1)
 const values=new Map(numbers.map(([n,name])=>[name,n]))
 for(const expected of [100,97]){
  nodes['#retryPairs'].click()
@@ -412,6 +426,7 @@ for(const expected of [100,97]){
   if(i<4)nodes['#advancePairs'].click()
  }
  assert.equal(nodes['#pairScore'].textContent,expected+'%')
+ assert.equal(loops,0)
 }
 assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.numbers-connect')),{best:100,last:97})
 assert.equal(nodes['#advancePairs'].textContent,'Next Level')

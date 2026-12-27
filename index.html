@@ -187,7 +187,9 @@ body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
 .connect-head,.pair-stats{display:flex;justify-content:space-between;align-items:center}
 .connect-head{margin-top:6px}
 .connect-head strong{font-size:clamp(36px,8vw,64px)}
-#retryPairs{border:1px solid #77796b;color:var(--acid);font:700 14px Arial;min-height:44px;padding:8px 13px}
+#beatSwitch{margin-left:auto;margin-right:8px}
+#beatSwitch[aria-pressed=false]{color:#ccc}
+#beatSwitch,#retryPairs{border:1px solid #77796b;color:var(--acid);font:700 14px Arial;min-height:44px;padding:8px 13px}
 #connect p{margin:12px 0;max-width:none;line-height:1.4;color:#fafaf4;text-shadow:0 1px 4px black}
 .pair-stats{color:var(--acid);padding:10px 0;text-transform:uppercase;letter-spacing:.06em}
 #pairBoard{display:grid;grid-template-columns:55% 22% 23%;background:#090a09c9}
@@ -208,6 +210,10 @@ body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
 #connect #pairMessage{min-height:2.8em;font-weight:bold;text-align:center}
 #advancePairs{display:block;margin:auto;background:var(--acid);color:black;transform:skew(-8deg);font:italic 900 17px Arial;text-transform:uppercase;padding:15px 36px}
 #pairScore{text-align:center;font:italic 900 min(32vw,20vh)/1.2 Arial;color:var(--acid);letter-spacing:-.08em}
+@media(max-width:420px){
+ .connect-head strong{font-size:9vw}
+ #beatSwitch,#retryPairs{font-size:12px;padding:6px 8px}
+}
 </style></head>
 <body>
 <main><canvas aria-hidden="true"></canvas>
@@ -229,7 +235,7 @@ body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
 <button id="start">▶ &nbsp; Start track</button></section>
 <section id="connect" hidden aria-label="Connect">
 <div class="tag">02 / LES NOMBRES</div>
-<div class="connect-head"><strong role="heading" aria-level="1">Connect</strong><button id="retryPairs">↻ Restart</button></div>
+<div class="connect-head"><strong role="heading" aria-level="1">Connect</strong><button id="beatSwitch" aria-pressed="true">Beat on</button><button id="retryPairs">↻ Restart</button></div>
 <div id="pairGame">
 <p>Choose a French word and its matching number.</p>
 <div class="pair-stats"><span id="roundNo"></span><span id="pairCount"></span></div>
@@ -625,41 +631,49 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           sample(cue.id, cue.time, cue.limit);
       if (lesson_default.instrumental)
         return sample(this.clips.length - 1, 0, Infinity);
-      const noise = ctx2.createBuffer(1, ctx2.sampleRate * 0.14, ctx2.sampleRate);
-      const samples = noise.getChannelData(0);
-      for (let i = 0; i < samples.length; i++)
-        samples[i] = Math.random() * 2 - 1;
-      for (let n = 0; n < Math.round(end / beat); n++) {
-        if ((n + 0.5) * beat < from)
-          continue;
-        const t = this.start + n * beat / this.speed;
-        if (n * beat >= from) {
-          const k = ctx2.createOscillator(), g = ctx2.createGain();
-          this.scheduled.push(k);
-          k.frequency.setValueAtTime(150, t);
-          k.frequency.exponentialRampToValueAtTime(44, t + 0.075);
-          g.gain.setValueAtTime(0.29, t);
-          g.gain.exponentialRampToValueAtTime(1e-4, t + 0.27);
-          k.connect(g).connect(this.master);
-          k.start(t);
-          k.stop(t + 0.28);
-        }
-        for (const hat of n % 2 ? [false, true] : [true]) {
-          if ((n + (hat ? 0.5 : 0)) * beat < from)
-            continue;
-          const time = t + (hat ? beat / (2 * this.speed) : 0), s = ctx2.createBufferSource(), f = ctx2.createBiquadFilter(), a = ctx2.createGain();
-          this.scheduled.push(s);
-          s.buffer = noise;
-          f.type = "highpass";
-          f.frequency.value = hat ? 7800 : 1500;
-          a.gain.setValueAtTime(hat ? 0.085 : 0.12, time);
-          a.gain.exponentialRampToValueAtTime(1e-4, time + (hat ? 0.06 : 0.13));
-          s.connect(f).connect(a).connect(this.master);
-          s.start(time);
-        }
-      }
+      scheduleDrums(ctx2, this.master, this.start, this.speed, from, Math.round(end / beat), this.scheduled);
     }
   };
+  function renderBeat(rate) {
+    const ctx2 = new OfflineAudioContext(1, Math.round(4 * beat * rate), rate);
+    scheduleDrums(ctx2, ctx2.destination, 0, 1, 0, 4, []);
+    return ctx2.startRendering();
+  }
+  function scheduleDrums(ctx2, output, start2, speed2, from, count, scheduled) {
+    const noise = ctx2.createBuffer(1, ctx2.sampleRate * 0.14, ctx2.sampleRate);
+    const samples = noise.getChannelData(0);
+    for (let i = 0; i < samples.length; i++)
+      samples[i] = Math.random() * 2 - 1;
+    for (let n = 0; n < count; n++) {
+      if ((n + 0.5) * beat < from)
+        continue;
+      const t = start2 + n * beat / speed2;
+      if (n * beat >= from) {
+        const k = ctx2.createOscillator(), g = ctx2.createGain();
+        scheduled.push(k);
+        k.frequency.setValueAtTime(150, t);
+        k.frequency.exponentialRampToValueAtTime(44, t + 0.075);
+        g.gain.setValueAtTime(0.29, t);
+        g.gain.exponentialRampToValueAtTime(1e-4, t + 0.27);
+        k.connect(g).connect(output);
+        k.start(t);
+        k.stop(t + 0.28);
+      }
+      for (const hat of n % 2 ? [false, true] : [true]) {
+        if ((n + (hat ? 0.5 : 0)) * beat < from)
+          continue;
+        const time = t + (hat ? beat / (2 * speed2) : 0), s = ctx2.createBufferSource(), f = ctx2.createBiquadFilter(), a = ctx2.createGain();
+        scheduled.push(s);
+        s.buffer = noise;
+        f.type = "highpass";
+        f.frequency.value = hat ? 7800 : 1500;
+        a.gain.setValueAtTime(hat ? 0.085 : 0.12, time);
+        a.gain.exponentialRampToValueAtTime(1e-4, time + (hat ? 0.06 : 0.13));
+        s.connect(f).connect(a).connect(output);
+        s.start(time);
+      }
+    }
+  }
 
   // rhythm.ts
   var pattern = [0, 1, 2, 3, 2, 1, 0, 3, 0, 2, 1, 3, 1, 2, 3, 0];
@@ -1128,6 +1142,54 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     let round = 0, firstTry = 0;
     let context;
     let voice;
+    const toggle2 = get("beatSwitch");
+    let enabled = true;
+    let loop;
+    let pending = false;
+    let bar2;
+    function stopBeat() {
+      loop?.stop();
+      loop = void 0;
+    }
+    async function startBeat() {
+      if (!enabled || loop || pending || !result.hidden)
+        return;
+      pending = true;
+      try {
+        const ctx2 = context ??= new AudioContext();
+        await ctx2.resume();
+        if (ctx2 !== context)
+          return;
+        const buffer = await (bar2 ??= renderBeat(ctx2.sampleRate));
+        if (ctx2 !== context || !enabled || !result.hidden)
+          return;
+        const gain = ctx2.createGain();
+        gain.gain.value = volume() * 0.32;
+        loop = ctx2.createBufferSource();
+        loop.buffer = buffer;
+        loop.loop = true;
+        loop.connect(gain).connect(ctx2.destination);
+        loop.start();
+      } catch {
+        bar2 = void 0;
+        enabled = false;
+        updateToggle();
+      } finally {
+        pending = false;
+      }
+    }
+    function updateToggle() {
+      toggle2.textContent = enabled ? "Beat on" : "Beat off";
+      toggle2.setAttribute("aria-pressed", String(enabled));
+    }
+    toggle2.onclick = () => {
+      enabled = !enabled;
+      updateToggle();
+      if (enabled)
+        startBeat();
+      else
+        stopBeat();
+    };
     let request = 0;
     function stop() {
       request++;
@@ -1155,6 +1217,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       }
     }
     function finish() {
+      stopBeat();
+      toggle2.hidden = true;
       const score = Math.round(100 * firstTry / total);
       saveScore(id, score);
       board.hidden = true;
@@ -1169,6 +1233,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     }
     function deal() {
       stop();
+      toggle2.hidden = false;
       result.hidden = true;
       board.hidden = false;
       advance.hidden = true;
@@ -1194,6 +1259,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       function choose(card) {
         if (card.button.disabled)
           return;
+        startBeat();
         for (const other of cards)
           if (other.button.className === "wrong")
             clear(other);
@@ -1273,6 +1339,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     }
     get("retryPairs").onclick = enter;
     return { board: true, enter, leave() {
+      stopBeat();
       stop();
       context?.close();
       context = void 0;

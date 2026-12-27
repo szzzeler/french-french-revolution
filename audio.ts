@@ -113,28 +113,38 @@ export class Player{
  }
  for(const cue of speech)if(!this.voice||cue.id%4!==3)sample(cue.id,cue.time,cue.limit)
  if(data.instrumental)return sample(this.clips.length-1,0,Infinity)
+ scheduleDrums(ctx,this.master,this.start,this.speed,from,Math.round(end/beat),this.scheduled)
+ }
+}
+
+// Render one bar for untimed games so the loop stays on beat without timers.
+export function renderBeat(rate:number){
+ const ctx=new OfflineAudioContext(1,Math.round(4*beat*rate),rate)
+ scheduleDrums(ctx,ctx.destination,0,1,0,4,[])
+ return ctx.startRendering()
+}
+function scheduleDrums(ctx:BaseAudioContext,output:AudioNode,start:number,speed:number,from:number,count:number,scheduled:AudioScheduledSourceNode[]){
  // Synthesised kick, clap and offbeat hats
  const noise=ctx.createBuffer(1,ctx.sampleRate*.14,ctx.sampleRate)
  const samples=noise.getChannelData(0)
  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
- for(let n=0;n<Math.round(end/beat);n++){
+ for(let n=0;n<count;n++){
  if((n+.5)*beat<from)continue
- const t=this.start+n*beat/this.speed
+ const t=start+n*beat/speed
  if(n*beat>=from){
  const k=ctx.createOscillator(),g=ctx.createGain()
- this.scheduled.push(k)
+ scheduled.push(k)
  k.frequency.setValueAtTime(150,t);k.frequency.exponentialRampToValueAtTime(44,t+.075)
  g.gain.setValueAtTime(.29,t);g.gain.exponentialRampToValueAtTime(.0001,t+.27)
- k.connect(g).connect(this.master);k.start(t);k.stop(t+.28)
+ k.connect(g).connect(output);k.start(t);k.stop(t+.28)
  }
  for(const hat of n%2?[false,true]:[true]){
  if((n+(hat?.5:0))*beat<from)continue
- const time=t+(hat?beat/(2*this.speed):0),s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),a=ctx.createGain()
- this.scheduled.push(s)
+ const time=t+(hat?beat/(2*speed):0),s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),a=ctx.createGain()
+ scheduled.push(s)
  s.buffer=noise;f.type='highpass';f.frequency.value=hat?7800:1500
  a.gain.setValueAtTime(hat?.085:.12,time);a.gain.exponentialRampToValueAtTime(.0001,time+(hat?.06:.13))
- s.connect(f).connect(a).connect(this.master);s.start(time)
+ s.connect(f).connect(a).connect(output);s.start(time)
  }
  }
  }
-}

@@ -1,3 +1,4 @@
+import {renderBeat} from './audio'
 import numbers from './numbers.json'
 import {saveScore} from './scores'
 
@@ -24,6 +25,47 @@ function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>numbe
  let round=0,firstTry=0
  let context:AudioContext|undefined
  let voice:AudioBufferSourceNode|undefined
+ const toggle=get('beatSwitch')
+ let enabled=true
+ let loop:AudioBufferSourceNode|undefined
+ let pending=false
+ let bar:Promise<AudioBuffer>|undefined
+ function stopBeat(){
+  loop?.stop()
+  loop=undefined
+ }
+ async function startBeat(){
+  if(!enabled||loop||pending||!result.hidden)return
+  pending=true
+  try{
+   const ctx=context??=new AudioContext()
+   await ctx.resume()
+   if(ctx!==context)return
+   const buffer=await (bar??=renderBeat(ctx.sampleRate))
+   if(ctx!==context||!enabled||!result.hidden)return
+   const gain=ctx.createGain()
+   gain.gain.value=volume()*.32
+   loop=ctx.createBufferSource()
+   loop.buffer=buffer
+   loop.loop=true
+   loop.connect(gain).connect(ctx.destination)
+   loop.start()
+  }catch{
+   bar=undefined
+   enabled=false
+   updateToggle()
+  }finally{pending=false}
+ }
+ function updateToggle(){
+  toggle.textContent=enabled?'Beat on':'Beat off'
+  toggle.setAttribute('aria-pressed',String(enabled))
+ }
+ toggle.onclick=()=>{
+  enabled=!enabled
+  updateToggle()
+  if(enabled)startBeat()
+  else stopBeat()
+ }
  let request=0
  function stop(){
   request++
@@ -47,6 +89,7 @@ function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>numbe
   }catch{if(token===request)message.textContent='Audio unavailable. You can still match the cards.'}
  }
  function finish(){
+  stopBeat();toggle.hidden=true
   const score=Math.round(100*firstTry/total)
   saveScore(id,score)
   board.hidden=true
@@ -61,6 +104,7 @@ function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>numbe
  }
  function deal(){
   stop()
+  toggle.hidden=false
   result.hidden=true
   board.hidden=false
   advance.hidden=true
@@ -82,6 +126,7 @@ function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>numbe
   }
   function choose(card:Card){
    if(card.button.disabled)return
+   startBeat()
    for(const other of cards)if(other.button.className==='wrong')clear(other)
    if(card.word)pronounce(card.pair)
    const previous=selected
@@ -141,7 +186,7 @@ function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>numbe
  function enter(){round=firstTry=0;deal()}
  get('retryPairs').onclick=enter
  return {board:true,enter,leave(){
-  stop();context?.close();context=undefined
+  stopBeat();stop();context?.close();context=undefined
   return true
  }}
 }
