@@ -12,17 +12,22 @@ const items=[
 ]
 const shops=['Café','Bookshop','Clothing store','Grocery store']
 const mixed=['Café','Bakery','Café','Bakery','Diner','Diner','Bookshop','Cinema','Florist','Sports shop','Sports shop','Clothing store']
-const denominations=[5000,2000,1000,500,200,100,25,10,5]
-const money=(cents:number)=>'$'+(cents/100).toFixed(2)
+const denominations=[5000,2000,1000,500,200,100]
+const money=(cents:number)=>'$'+(cents/100)
 const perRound=3
 const count=prices.length*perRound
 
 function makeOrders(){
+ const used=new Set<number>()
  return prices.flatMap((group,r)=>{
   const options=group.map(([amount,phrase],i)=>({
    cents:Number(amount),phrase:String(phrase),item:items[r][i],shop:shops[r]??mixed[i]
-  }))
-  return Array.from({length:perRound},()=>options.splice(Math.floor(Math.random()*options.length),1)[0])
+  })).filter(order=>!used.has(order.cents))
+  return Array.from({length:perRound},()=>{
+   const order=options.splice(Math.floor(Math.random()*options.length),1)[0]
+   used.add(order.cents)
+   return order
+  })
  })
 }
 
@@ -43,7 +48,7 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
  const keys=denominations.map(cents=>{
   const key=document.createElement('button')
   key.className=cents>=500?'note':'coin'
-  key.textContent=cents>=100?'$'+cents/100:cents+'¢'
+  key.textContent='$'+cents/100
   key.onclick=()=>{if(!resolved){cash.push(cents);update()}}
   wallet.append(key)
   return key
@@ -54,7 +59,6 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
   pay.disabled=!resolved&&!cash.length
   keys.forEach((key,i)=>{
    key.disabled=resolved
-   key.hidden=index<3*perRound&&denominations[i]<100
    const n=cash.filter(c=>c===denominations[i]).length
    key.setAttribute('data-count',n?'×'+n:'')
    key.setAttribute('aria-label',key.textContent+', '+n+' selected')
@@ -78,7 +82,7 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
   get('purchase').textContent=order.item
   get('store').textContent=order.shop
   get('sumTitle').textContent='Your payment'
-  get('cashHint').textContent=round>=4?'“Virgule” marks the decimal point. Pay the exact amount.':'Listen to the cashier. Tap cash to pay the exact amount.'
+  get('cashHint').textContent='Listen to the cashier. Tap cash to pay the exact amount.'
   caption.textContent=money(order.cents)+' · '+order.phrase
   skip.hidden=false
   caption.hidden=true

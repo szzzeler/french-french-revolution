@@ -119,94 +119,94 @@
  ],
  [
   [
-   125,
-   "un virgule vingt-cinq"
+   100,
+   "un"
   ],
   [
-   250,
-   "deux virgule cinquante"
+   200,
+   "deux"
   ],
   [
-   375,
-   "trois virgule soixante-quinze"
+   300,
+   "trois"
   ],
   [
-   410,
-   "quatre virgule dix"
+   500,
+   "cinq"
   ],
   [
-   505,
-   "cinq virgule zéro cinq"
+   600,
+   "six"
   ],
   [
-   620,
-   "six virgule vingt"
+   800,
+   "huit"
   ],
   [
-   850,
-   "huit virgule cinquante"
+   900,
+   "neuf"
   ],
   [
-   990,
-   "neuf virgule quatre-vingt-dix"
+   1000,
+   "dix"
   ],
   [
-   1025,
-   "dix virgule vingt-cinq"
+   1300,
+   "treize"
   ],
   [
-   1550,
-   "quinze virgule cinquante"
+   1500,
+   "quinze"
   ]
  ],
  [
   [
-   185,
-   "un virgule quatre-vingt-cinq"
+   200,
+   "deux"
   ],
   [
-   340,
-   "trois virgule quarante"
+   400,
+   "quatre"
   ],
   [
-   565,
-   "cinq virgule soixante-cinq"
+   700,
+   "sept"
   ],
   [
-   720,
-   "sept virgule vingt"
+   1100,
+   "onze"
   ],
   [
-   895,
-   "huit virgule quatre-vingt-quinze"
+   1200,
+   "douze"
   ],
   [
-   1245,
-   "douze virgule quarante-cinq"
+   1400,
+   "quatorze"
   ],
   [
-   1490,
-   "quatorze virgule quatre-vingt-dix"
+   1600,
+   "seize"
   ],
   [
-   1675,
-   "seize virgule soixante-quinze"
+   1700,
+   "dix-sept"
   ],
   [
-   1815,
-   "dix-huit virgule quinze"
+   1800,
+   "dix-huit"
   ],
   [
-   2055,
-   "vingt virgule cinquante-cinq"
+   2000,
+   "vingt"
   ],
   [
-   3070,
-   "trente virgule soixante-dix"
+   3000,
+   "trente"
   ],
   [
-   5080,
-   "cinquante virgule quatre-vingts"
+   5000,
+   "cinquante"
   ]
  ]
 ]

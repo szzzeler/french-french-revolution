@@ -456,22 +456,26 @@ assert.equal(nodes['#connect'].hidden,true)
 assert.equal(nodes['#checkout'].hidden,false)
 assert.equal(nodes['#trail'].words.at(-1),'03 / Checkout')
 const prices=JSON.parse(fs.readFileSync('checkout.json','utf8'))
-const amounts=[5000,2000,1000,500,200,100,25,10,5]
+const amounts=[5000,2000,1000,500,200,100]
 const cash=nodes['#wallet'].children
 const pay=nodes['#payCash']
+// Even the worst earlier draws must leave three distinct prices in each round.
+for(const [i,group] of prices.entries()){
+ const pool=new Set(group.map(([p])=>p))
+ const maxUsed=prices.slice(0,i).reduce((sum,g)=>sum+Math.min(3,g.filter(([p])=>pool.has(p)).length),0)
+ assert.ok(pool.size-maxUsed>=3)
+}
 const allPrices=prices.flat()
 for(const [price,spoken] of allPrices){
  assert.doesNotMatch(spoken,/ça fait|dollar|sous/i)
- if(price%100===0)assert.equal(spoken,numbers.find(([n])=>Number(n)===price/100)[1])
- else assert.ok(spoken.includes(' virgule '))
- if(price===505)assert.equal(spoken,'cinq virgule zéro cinq')
- assert.equal(price%5,0)
+ assert.equal(price%100,0)
+ assert.equal(spoken,numbers.find(([n])=>Number(n)===price/100)[1])
  const wav=fs.readFileSync('public/audio/price-'+price+'.wav')
  assert.equal(wav.toString('ascii',0,4),'RIFF')
  assert.ok(wav.length>10000)
 }
 cash[0].click();nodes['#undoCash'].click()
-assert.equal(nodes['#sum'].textContent,'$0.00')
+assert.equal(nodes['#sum'].textContent,'$0')
 nodes['#cashRestart'].click()
 for(const expected of [100,93]){
  nodes['#cashRestart'].click()
@@ -481,7 +485,7 @@ for(const expected of [100,93]){
   assert.equal(nodes['#cashCaption'].hidden,true)
   const [cents]=prices[r].find(([,phrase])=>nodes['#cashCaption'].textContent.endsWith(' · '+phrase))
   seen.add(cents)
-  assert.equal(cash[8].hidden,r<3)
+  assert.equal(cash.length,6)
   assert.equal(pay.disabled,true)
   if(i===0){
    await nodes['#listenPrice'].click()
@@ -494,14 +498,14 @@ for(const expected of [100,93]){
    await new Promise(resolve=>setImmediate(resolve))
    assert.equal(clips,before+1)
    assert.equal(nodes['#cashCaption'].hidden,false)
-   assert.ok(nodes['#cashCaption'].textContent.startsWith('$'+(cents/100).toFixed(2)+' · '))
+   assert.ok(nodes['#cashCaption'].textContent.startsWith('$'+(cents/100)+' · '))
    assert.match(nodes['#cashFeedback'].textContent,/Too much/)
    nodes['#clearCash'].click()
   }
   let left=cents
   amounts.forEach((v,k)=>{while(left>=v){assert.ok(!cash[k].hidden);cash[k].click();left-=v}})
   assert.equal(left,0)
-  assert.equal(nodes['#sum'].textContent,'$'+(cents/100).toFixed(2))
+  assert.equal(nodes['#sum'].textContent,'$'+(cents/100))
   pay.click()
   if(i<14){assert.equal(nodes['#cashCaption'].hidden,false);pay.click()}
  }
@@ -529,4 +533,4 @@ assert.equal(pay.textContent,'Next Level')
 pay.click()
 assert.equal(keyboard.location.hash,'#etre-listen')
 assert.equal(nodes['#checkout'].hidden,true)
-console.log('Checkout: 50 clips, 5 rounds, replays, retries, scores and navigation passed')
+console.log('Checkout: whole dollars, 5 rounds, replays, retries, scores and navigation passed')
