@@ -308,6 +308,7 @@ async function toggle(reset=false){
  stopPreview();grid.hidden=true;speeds.hide();verdict.hidden=true;finished=false;start.textContent=tr('Loading…')
  translation.className=counting?'number-name':alphabet?'phonetic':''
  game=new Rhythm();rendered=-1;flash=-1;player=new Player(speed)
+ player.music.gain.value=musicMuted?0:1
  player.master.gain.value=+vol.value/100
  await Promise.all([player.ctx.resume(),player.load()]);refreshNotes();resetCues(queued);player.run(practice?queued:undefined);queued=0;el('#speeds').hidden=false
  }else if(running){
@@ -367,8 +368,26 @@ function refreshBackground(){
  draw(waveTime)
 }
 import {numberConnect} from './connect'
+const connect=numberConnect(()=>finishAction(),()=>Number(vol.value)/100)
+const musicButton=el('#beatSwitch')
+let musicMuted=false
+try{musicMuted=localStorage.getItem('ffr.musicMuted')==='true'}catch{}
+function applyMusic(){
+ const label=musicMuted?'Unmute background music':'Mute background music'
+ musicButton.title=label
+ musicButton.setAttribute('aria-label',label)
+ musicButton.className=musicMuted?'muted':''
+ if(player)player.music.gain.value=musicMuted?0:1
+ connect.setMusic(!musicMuted)
+}
+musicButton.onclick=()=>{
+ musicMuted=!musicMuted
+ applyMusic()
+ try{localStorage.setItem('ffr.musicMuted',String(musicMuted))}catch{}
+}
+applyMusic()
 const {menuKey,finishAction}=createMenu({
- 'numbers-connect':numberConnect(()=>finishAction(),()=>Number(vol.value)/100),
+ 'numbers-connect':connect,
  'numbers-listen':lessonMode('numbers-listen'),
  'alphabet-listen':lessonMode('alphabet-listen'),
  'etre-listen':lessonMode('etre-listen')

@@ -1,5 +1,11 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>French French Revolution</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-3%20-3%2070%2070%22%3E%3Crect%20x%3D%22-3%22%20y%3D%22-3%22%20width%3D%2270%22%20height%3D%2270%22%20rx%3D%2214%22%20fill%3D%22%23090a09%22%2F%3E%3Cpath%20d%3D%22M6%2015C18%204%2022%2022%2032%2032S46%2060%2058%2049M6%2049C18%2060%2022%2042%2032%2032S46%204%2058%2015%22%20fill%3D%22none%22%20stroke%3D%22%23daff00%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"><link rel="stylesheet" href="./style.css"></head>
 <body>
+<button id="beatSwitch" aria-label="Mute background music" title="Mute background music">
+<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M2 9h4l6-5v16l-6-5H2Z" fill="currentColor"/>
+<path class="soundOn" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>
+<path class="soundOff" d="m16 9 6 6m0-6-6 6"/>
+</svg></button>
 <main><canvas aria-hidden="true"></canvas>
 <section id="menu">
 <div id="cover"><div id="tag" class="tag">RHYTHM  /  LANGUAGE</div>
@@ -19,7 +25,7 @@
 <button id="start">▶ &nbsp; Start track</button></section>
 <section id="connect" hidden aria-label="Connect">
 <div class="tag">02 / LES NOMBRES</div>
-<div class="connect-head"><strong role="heading" aria-level="1">Connect</strong><button id="beatSwitch" aria-pressed="true">Beat on</button><button id="retryPairs">↻ Restart</button></div>
+<div class="connect-head"><strong role="heading" aria-level="1">Connect</strong><button id="retryPairs">↻ Restart</button></div>
 <div id="pairGame">
 <p>Choose a French word and its matching number.</p>
 <div class="pair-stats"><span id="roundNo"></span><span id="pairCount"></span></div>

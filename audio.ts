@@ -52,11 +52,12 @@ export class Player{
 
  ctx=new AudioContext()
  master=this.ctx.createGain()
+ music=this.ctx.createGain()
  clips:AudioBuffer[]=[]
  start=0
  banks=new Map<number,AudioBuffer[]>()
  scheduled:AudioScheduledSourceNode[]=[]
- constructor(public speed=1){this.master.connect(this.ctx.destination)}
+ constructor(public speed=1){this.music.connect(this.master);this.master.connect(this.ctx.destination)}
  async load(){
  await Promise.all([.5,1,2].map(rate=>this.loadBank(rate)))
  }
@@ -102,18 +103,18 @@ export class Player{
  this.clips=this.banks.get(this.speed)!
  this.start=ctx.currentTime+(position===undefined?.1:-position/this.speed)
  const from=position??0
- const sample=(id:number,t:number,limit:number)=>{
+ const sample=(id:number,t:number,limit:number,output=this.master)=>{
  const src=ctx.createBufferSource()
  src.buffer=this.clips[id]
  src.playbackRate.value=limit===Infinity?this.speed:Math.max(1,src.buffer.duration*this.speed/limit)
  const skip=Math.max(0,from-t)/this.speed*src.playbackRate.value
  if(skip>=src.buffer.duration)return
  this.scheduled.push(src)
- src.connect(this.master);src.start(this.start+Math.max(t,from)/this.speed,skip);src.stop(this.start+end/this.speed)
+ src.connect(output);src.start(this.start+Math.max(t,from)/this.speed,skip);src.stop(this.start+end/this.speed)
  }
  for(const cue of speech)if(!this.voice||cue.id%4!==3)sample(cue.id,cue.time,cue.limit)
- if(data.instrumental)return sample(this.clips.length-1,0,Infinity)
- scheduleDrums(ctx,this.master,this.start,this.speed,from,Math.round(end/beat),this.scheduled)
+ if(data.instrumental)return sample(this.clips.length-1,0,Infinity,this.music)
+ scheduleDrums(ctx,this.music,this.start,this.speed,from,Math.round(end/beat),this.scheduled)
  }
 }
 

@@ -25,7 +25,7 @@ function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>numbe
  let round=0,firstTry=0
  let context:AudioContext|undefined
  let voice:AudioBufferSourceNode|undefined
- const toggle=get('beatSwitch')
+ let started=false
  let enabled=true
  let loop:AudioBufferSourceNode|undefined
  let pending=false
@@ -52,19 +52,13 @@ function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>numbe
    loop.start()
   }catch{
    bar=undefined
-   enabled=false
-   updateToggle()
+   if(started)message.textContent='Beat unavailable. You can still match the cards.'
   }finally{pending=false}
  }
- function updateToggle(){
-  toggle.textContent=enabled?'Beat on':'Beat off'
-  toggle.setAttribute('aria-pressed',String(enabled))
- }
- toggle.onclick=()=>{
-  enabled=!enabled
-  updateToggle()
-  if(enabled)startBeat()
-  else stopBeat()
+ function setMusic(on:boolean){
+  enabled=on
+  if(!enabled)stopBeat()
+  else if(started)startBeat()
  }
  let request=0
  function stop(){
@@ -89,7 +83,7 @@ function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>numbe
   }catch{if(token===request)message.textContent='Audio unavailable. You can still match the cards.'}
  }
  function finish(){
-  stopBeat();toggle.hidden=true
+  started=false;stopBeat()
   const score=Math.round(100*firstTry/total)
   saveScore(id,score)
   board.hidden=true
@@ -104,7 +98,6 @@ function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>numbe
  }
  function deal(){
   stop()
-  toggle.hidden=false
   result.hidden=true
   board.hidden=false
   advance.hidden=true
@@ -126,6 +119,7 @@ function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>numbe
   }
   function choose(card:Card){
    if(card.button.disabled)return
+   started=true
    startBeat()
    for(const other of cards)if(other.button.className==='wrong')clear(other)
    if(card.word)pronounce(card.pair)
@@ -185,8 +179,8 @@ function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>numbe
  }
  function enter(){round=firstTry=0;deal()}
  get('retryPairs').onclick=enter
- return {board:true,enter,leave(){
-  stopBeat();stop();context?.close();context=undefined
+ return {board:true,enter,setMusic,leave(){
+  started=false;stopBeat();stop();context?.close();context=undefined
   return true
  }}
 }
