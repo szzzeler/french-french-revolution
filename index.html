@@ -1792,7 +1792,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       feedback.textContent = "Audio unavailable. Read the French price.";
     });
     let orders;
-    let index = 0, correct = 0, skipped = 0, missed = false, resolved = false;
+    let index = 0, correct = 0, skipped = 0, resolved = false;
     const cash = [];
     const total = () => cash.reduce((sum, c) => sum + c, 0);
     const keys2 = denominations.map((cents) => {
@@ -1820,7 +1820,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       });
       if (!resolved) {
         feedback.className = "";
-        feedback.textContent = missed ? "Try again. Replay the price as often as you like." : "";
+        feedback.textContent = "";
       }
     }
     function replay() {
@@ -1829,7 +1829,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     function show2() {
       const order = orders[index], round = Math.floor(index / perRound) + 1;
       cash.length = 0;
-      resolved = missed = false;
+      resolved = false;
       get("cashScore").hidden = true;
       get("till").hidden = false;
       get("cashRound").textContent = "Round " + round + " / " + checkout_default.length;
@@ -1869,21 +1869,20 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         return;
       const diff = total() - orders[index].cents;
       if (diff) {
-        missed = true;
         feedback.className = "shortfall";
-        feedback.textContent = diff < 0 ? "Too little. Add some cash." : "Too much. Undo or clear your payment.";
+        feedback.textContent = diff < 0 ? "Too little." : "Too much.";
         reveal();
+        complete("wrong");
         return;
       }
-      if (!missed)
-        correct++;
+      correct++;
       audio.stop();
       audio.ring();
       get("sumTitle").textContent = "Paid";
       feedback.className = "paid";
       feedback.textContent = "\u2713 Exact payment! " + money(total());
       caption.hidden = false;
-      complete(false);
+      complete("correct");
     }
     function reveal() {
       caption.hidden = false;
@@ -1896,14 +1895,14 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       feedback.className = "";
       feedback.textContent = "Skipped. Listen again before continuing.";
       reveal();
-      complete(true);
+      complete("skipped");
     };
-    function complete(wasSkipped) {
+    function complete(outcome) {
       resolved = true;
       skip.hidden = true;
       update();
       if (index === count - 1) {
-        if (!wasSkipped) {
+        if (outcome === "correct") {
           finish();
           return;
         }
@@ -1912,7 +1911,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         pay.focus();
         return;
       }
-      pay.textContent = (index + 1) % perRound ? "Next purchase" : "Next round";
+      pay.textContent = outcome === "wrong" || (index + 1) % perRound ? "Next purchase" : "Next round";
       pay.onclick = () => {
         index++;
         show2();

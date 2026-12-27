@@ -500,7 +500,11 @@ for(const expected of [100,93]){
    assert.equal(nodes['#cashCaption'].hidden,false)
    assert.ok(nodes['#cashCaption'].textContent.startsWith('$'+(cents/100)+' · '))
    assert.match(nodes['#cashFeedback'].textContent,/Too much/)
-   nodes['#clearCash'].click()
+   assert.equal(pay.textContent,'Next purchase')
+   assert.ok(cash.every(key=>key.disabled))
+   assert.equal(nodes['#skipCash'].hidden,true)
+   pay.click()
+   continue
   }
   let left=cents
   amounts.forEach((v,k)=>{while(left>=v){assert.ok(!cash[k].hidden);cash[k].click();left-=v}})
@@ -533,4 +537,14 @@ assert.equal(pay.textContent,'Next Level')
 pay.click()
 assert.equal(keyboard.location.hash,'#etre-listen')
 assert.equal(nodes['#checkout'].hidden,true)
-console.log('Checkout: whole dollars, 5 rounds, replays, retries, scores and navigation passed')
+keyboard.location.hash='#numbers-checkout';keyboard.onhashchange()
+for(let i=0;i<15;i++){
+ cash[0].click();cash[0].click();cash[0].click()
+ pay.click()
+ assert.equal(pay.textContent,i===14?'See score':'Next purchase')
+ assert.equal(nodes['#cashCaption'].hidden,false)
+ pay.click()
+}
+assert.equal(nodes['#cashScore'].textContent,'0%')
+assert.match(nodes['#cashFeedback'].textContent,/· 0 skipped/)
+console.log('Checkout: whole dollars, one attempt, automatic corrections, scores and navigation passed')

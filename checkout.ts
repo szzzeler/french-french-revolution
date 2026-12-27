@@ -42,7 +42,7 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
   feedback.textContent='Audio unavailable. Read the French price.'
  })
  let orders:ReturnType<typeof makeOrders>
- let index=0,correct=0,skipped=0,missed=false,resolved=false
+ let index=0,correct=0,skipped=0,resolved=false
  const cash:number[]=[]
  const total=()=>cash.reduce((sum,c)=>sum+c,0)
  const keys=denominations.map(cents=>{
@@ -65,7 +65,7 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
   })
   if(!resolved){
    feedback.className=''
-   feedback.textContent=missed?'Try again. Replay the price as often as you like.':''
+   feedback.textContent=''
   }
  }
  function replay(){
@@ -74,7 +74,7 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
  function show(){
   const order=orders[index],round=Math.floor(index/perRound)+1
   cash.length=0
-  resolved=missed=false
+  resolved=false
   get('cashScore').hidden=true
   get('till').hidden=false
   get('cashRound').textContent='Round '+round+' / '+prices.length
@@ -112,19 +112,19 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
   if(!cash.length||resolved)return
   const diff=total()-orders[index].cents
   if(diff){
-   missed=true
    feedback.className='shortfall'
-   feedback.textContent=diff<0?'Too little. Add some cash.':'Too much. Undo or clear your payment.'
+   feedback.textContent=diff<0?'Too little.':'Too much.'
    reveal()
+   complete('wrong')
    return
   }
-  if(!missed)correct++
+  correct++
   audio.stop();audio.ring()
   get('sumTitle').textContent='Paid'
   feedback.className='paid'
   feedback.textContent='✓ Exact payment! '+money(total())
   caption.hidden=false
-  complete(false)
+  complete('correct')
  }
  function reveal(){
   caption.hidden=false
@@ -136,20 +136,20 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
   feedback.className=''
   feedback.textContent='Skipped. Listen again before continuing.'
   reveal()
-  complete(true)
+  complete('skipped')
  }
- function complete(wasSkipped:boolean){
+ function complete(outcome:'correct'|'wrong'|'skipped'){
   resolved=true
   skip.hidden=true
   update()
   if(index===count-1){
-   if(!wasSkipped){finish();return}
+   if(outcome==='correct'){finish();return}
    pay.textContent='See score'
    pay.onclick=finish
    pay.focus()
    return
   }
-  pay.textContent=(index+1)%perRound?'Next purchase':'Next round'
+  pay.textContent=outcome==='wrong'||(index+1)%perRound?'Next purchase':'Next round'
   pay.onclick=()=>{index++;show()}
   pay.focus()
  }
