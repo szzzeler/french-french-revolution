@@ -28,19 +28,25 @@ function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>numbe
  let started=false
  let enabled=true
  let loop:AudioBufferSourceNode|undefined
- let pending=false
+ let pending:AudioContext|undefined
  let bar:Promise<AudioBuffer>|undefined
  function stopBeat(){
   loop?.stop()
   loop=undefined
  }
+ function unlock(){
+  if(started&&enabled&&context&&context.state!=='running'){
+   void context.resume().catch(()=>{})
+  }
+ }
  async function startBeat(){
-  if(!enabled||loop||pending||!result.hidden)return
-  pending=true
+  if(!started||!enabled||loop||pending||!result.hidden)return
+  let ctx:AudioContext|undefined
   try{
-   const ctx=context??=new AudioContext()
-   await ctx.resume()
-   if(ctx!==context)return
+   ctx=context??=new AudioContext()
+   pending=ctx
+   // Schedule on the suspended clock too. A browser may defer resume until a gesture.
+   unlock()
    const buffer=await (bar??=renderBeat(ctx.sampleRate))
    if(ctx!==context||!enabled||!result.hidden)return
    const gain=ctx.createGain()
@@ -51,9 +57,10 @@ function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>numbe
    loop.connect(gain).connect(ctx.destination)
    loop.start()
   }catch{
+   if(ctx!==context)return
    bar=undefined
    if(started)message.textContent='Beat unavailable. You can still match the cards.'
-  }finally{pending=false}
+  }finally{if(pending===ctx)pending=undefined}
  }
  function setMusic(on:boolean){
   enabled=on
@@ -119,7 +126,7 @@ function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>numbe
   }
   function choose(card:Card){
    if(card.button.disabled)return
-   started=true
+   unlock()
    startBeat()
    for(const other of cards)if(other.button.className==='wrong')clear(other)
    if(card.word)pronounce(card.pair)
@@ -177,10 +184,20 @@ function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>numbe
   }
   cards[0].button.focus({preventScroll:true})
  }
- function enter(){round=firstTry=0;deal()}
+ function enter(){
+  round=firstTry=0
+  deal()
+  started=true
+  window.addEventListener?.('click',unlock)
+  window.addEventListener?.('keydown',unlock)
+  unlock()
+  startBeat()
+ }
  get('retryPairs').onclick=enter
  return {board:true,enter,setMusic,leave(){
-  started=false;stopBeat();stop();context?.close();context=undefined
+  window.removeEventListener?.('click',unlock)
+  window.removeEventListener?.('keydown',unlock)
+  started=false;stopBeat();stop();context?.close();context=undefined;pending=undefined
   return true
  }}
 }

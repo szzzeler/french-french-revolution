@@ -9,7 +9,7 @@ class AudioContext{
  createBuffer(){return {getChannelData:()=>new Float32Array(5000)}}
  createGain=node;createBufferSource=node;createOscillator=node;createBiquadFilter=node
  decodeAudioData(a){assert.equal(Buffer.from(a).toString('ascii',0,4),'RIFF');return {voice:true,duration:.5}}
- resume(){} suspend(){} close(){}
+ async resume(){} suspend(){} close(){}
 }
 let loops=0
 class OfflineAudioContext extends AudioContext{
@@ -397,6 +397,15 @@ keyboard.location.hash='#numbers-connect';keyboard.onhashchange()
 assert.equal(nodes['#transport'].hidden,true)
 assert.equal(nodes['#connect'].hidden,false)
 assert.equal(nodes['#trail'].words.at(-1),'02 / Connect')
+await new Promise(resolve=>setImmediate(resolve))
+assert.equal(loops,1,'Connect must play before the first card')
+escapeMenu()
+assert.equal(loops,0)
+nodes['#beatSwitch'].click()
+choices()[1].click()
+await new Promise(resolve=>setImmediate(resolve))
+assert.equal(loops,0,'Muted entry stays silent')
+nodes['#beatSwitch'].click()
 nodes['#digits'].children[0].click()
 await new Promise(resolve=>setImmediate(resolve))
 assert.equal(loops,1)

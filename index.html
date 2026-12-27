@@ -1156,21 +1156,26 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     let started = false;
     let enabled = true;
     let loop;
-    let pending = false;
+    let pending;
     let bar2;
     function stopBeat() {
       loop?.stop();
       loop = void 0;
     }
+    function unlock() {
+      if (started && enabled && context && context.state !== "running") {
+        void context.resume().catch(() => {
+        });
+      }
+    }
     async function startBeat() {
-      if (!enabled || loop || pending || !result.hidden)
+      if (!started || !enabled || loop || pending || !result.hidden)
         return;
-      pending = true;
+      let ctx2;
       try {
-        const ctx2 = context ??= new AudioContext();
-        await ctx2.resume();
-        if (ctx2 !== context)
-          return;
+        ctx2 = context ??= new AudioContext();
+        pending = ctx2;
+        unlock();
         const buffer = await (bar2 ??= renderBeat(ctx2.sampleRate));
         if (ctx2 !== context || !enabled || !result.hidden)
           return;
@@ -1182,11 +1187,14 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         loop.connect(gain).connect(ctx2.destination);
         loop.start();
       } catch {
+        if (ctx2 !== context)
+          return;
         bar2 = void 0;
         if (started)
           message.textContent = "Beat unavailable. You can still match the cards.";
       } finally {
-        pending = false;
+        if (pending === ctx2)
+          pending = void 0;
       }
     }
     function setMusic(on) {
@@ -1264,7 +1272,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       function choose(card) {
         if (card.button.disabled)
           return;
-        started = true;
+        unlock();
         startBeat();
         for (const other of cards)
           if (other.button.className === "wrong")
@@ -1342,14 +1350,22 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     function enter() {
       round = firstTry = 0;
       deal();
+      started = true;
+      window.addEventListener?.("click", unlock);
+      window.addEventListener?.("keydown", unlock);
+      unlock();
+      startBeat();
     }
     get("retryPairs").onclick = enter;
     return { board: true, enter, setMusic, leave() {
+      window.removeEventListener?.("click", unlock);
+      window.removeEventListener?.("keydown", unlock);
       started = false;
       stopBeat();
       stop();
       context?.close();
       context = void 0;
+      pending = void 0;
       return true;
     } };
   }
