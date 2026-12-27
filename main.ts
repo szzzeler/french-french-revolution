@@ -369,6 +369,8 @@ function refreshBackground(){
 }
 import {numberConnect} from './connect'
 const connect=numberConnect(()=>finishAction(),()=>Number(vol.value)/100)
+import {createCheckout} from './checkout'
+const checkout=createCheckout(()=>finishAction(),()=>Number(vol.value)/100)
 const musicButton=el('#beatSwitch')
 let musicMuted=false
 try{musicMuted=localStorage.getItem('ffr.musicMuted')==='true'}catch{}
@@ -379,6 +381,7 @@ function applyMusic(){
  musicButton.className=musicMuted?'muted':''
  if(player)player.music.gain.value=musicMuted?0:1
  connect.setMusic(!musicMuted)
+ checkout.setMusic(!musicMuted)
 }
 musicButton.onclick=()=>{
  musicMuted=!musicMuted
@@ -388,6 +391,7 @@ musicButton.onclick=()=>{
 applyMusic()
 const {menuKey,finishAction}=createMenu({
  'numbers-connect':connect,
+ 'numbers-checkout':checkout,
  'numbers-listen':lessonMode('numbers-listen'),
  'alphabet-listen':lessonMode('alphabet-listen'),
  'etre-listen':lessonMode('etre-listen')

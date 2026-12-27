@@ -1,0 +1,96 @@
+import {renderBeat} from './audio'
+
+export function boardAudio(volume:()=>number,message:HTMLElement,onError:()=>void){
+ let context:AudioContext|undefined
+ let voice:AudioBufferSourceNode|undefined
+ let started=false
+ let enabled=true
+ let loop:AudioBufferSourceNode|undefined
+ let pending:AudioContext|undefined
+ let bar:Promise<AudioBuffer>|undefined
+ function stopBeat(){
+  loop?.stop()
+  loop=undefined
+ }
+ function unlock(){
+  if(started&&enabled&&context&&context.state!=='running'){
+   void context.resume().catch(()=>{})
+  }
+ }
+ async function startBeat(){
+  if(!started||!enabled||loop||pending)return
+  let ctx:AudioContext|undefined
+  try{
+   ctx=context??=new AudioContext()
+   pending=ctx
+   // Schedule on the suspended clock too. A browser may defer resume until a gesture.
+   unlock()
+   const buffer=await (bar??=renderBeat(ctx.sampleRate))
+   if(ctx!==context||!enabled||!started)return
+   const gain=ctx.createGain()
+   gain.gain.value=volume()*.32
+   loop=ctx.createBufferSource()
+   loop.buffer=buffer
+   loop.loop=true
+   loop.connect(gain).connect(ctx.destination)
+   loop.start()
+  }catch{
+   if(ctx!==context)return
+   bar=undefined
+   if(started)message.textContent='Beat unavailable. You can still match the cards.'
+  }finally{if(pending===ctx)pending=undefined}
+ }
+ function setMusic(on:boolean){
+  enabled=on
+  if(!enabled)stopBeat()
+  else if(started)startBeat()
+ }
+ let request=0
+ function stop(){
+  request++
+  voice?.stop()
+  voice=undefined
+ }
+ async function pronounce(clip:string){
+  stop()
+  const token=request
+  try{
+   const ctx=context??=new AudioContext()
+   await ctx.resume()
+   const buffer=await ctx.decodeAudioData(await (await fetch(clip)).arrayBuffer())
+   if(token!==request)return
+   const gain=ctx.createGain()
+   gain.gain.value=volume()
+   voice=ctx.createBufferSource()
+   voice.buffer=buffer
+   voice.connect(gain).connect(ctx.destination)
+   voice.start()
+  }catch{if(token===request)onError()}
+ }
+ function start(){
+  started=true
+  window.addEventListener?.('click',unlock)
+  window.addEventListener?.('keydown',unlock)
+  unlock()
+  startBeat()
+ }
+ function finish(){started=false;stopBeat()}
+ function leave(){
+  window.removeEventListener?.('click',unlock)
+  window.removeEventListener?.('keydown',unlock)
+  started=false;stopBeat();stop();context?.close();context=undefined;pending=undefined
+ }
+ function ring(){
+  const ctx=context
+  if(!ctx)return
+  // Short, overlapping metal strikes for the register bell.
+  for(const hz of [1250,1680,3140]){
+   const bell=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime
+   bell.frequency.value=hz
+   gain.gain.setValueAtTime(.045*volume(),t)
+   gain.gain.exponentialRampToValueAtTime(.0001,t+.38)
+   bell.connect(gain).connect(ctx.destination);bell.start(t);bell.stop(t+.4)
+  }
+ }
+ return {start,finish,leave,pronounce,stop,ring,setMusic,unlock,startBeat}
+}

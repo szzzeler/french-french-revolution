@@ -1,4 +1,4 @@
-import {renderBeat} from './audio'
+import {boardAudio} from './boardAudio'
 import numbers from './numbers.json'
 import {saveScore} from './scores'
 
@@ -23,74 +23,9 @@ function matchingGame(id:string,pool:Pair[],starts:number[],next:()=>Action,volu
  const total=pool.length
  let rounds:Pair[][]=[]
  let round=0,firstTry=0
- let context:AudioContext|undefined
- let voice:AudioBufferSourceNode|undefined
- let started=false
- let enabled=true
- let loop:AudioBufferSourceNode|undefined
- let pending:AudioContext|undefined
- let bar:Promise<AudioBuffer>|undefined
- function stopBeat(){
-  loop?.stop()
-  loop=undefined
- }
- function unlock(){
-  if(started&&enabled&&context&&context.state!=='running'){
-   void context.resume().catch(()=>{})
-  }
- }
- async function startBeat(){
-  if(!started||!enabled||loop||pending||!result.hidden)return
-  let ctx:AudioContext|undefined
-  try{
-   ctx=context??=new AudioContext()
-   pending=ctx
-   // Schedule on the suspended clock too. A browser may defer resume until a gesture.
-   unlock()
-   const buffer=await (bar??=renderBeat(ctx.sampleRate))
-   if(ctx!==context||!enabled||!result.hidden)return
-   const gain=ctx.createGain()
-   gain.gain.value=volume()*.32
-   loop=ctx.createBufferSource()
-   loop.buffer=buffer
-   loop.loop=true
-   loop.connect(gain).connect(ctx.destination)
-   loop.start()
-  }catch{
-   if(ctx!==context)return
-   bar=undefined
-   if(started)message.textContent='Beat unavailable. You can still match the cards.'
-  }finally{if(pending===ctx)pending=undefined}
- }
- function setMusic(on:boolean){
-  enabled=on
-  if(!enabled)stopBeat()
-  else if(started)startBeat()
- }
- let request=0
- function stop(){
-  request++
-  voice?.stop()
-  voice=undefined
- }
- async function pronounce(pair:Pair){
-  stop()
-  const token=request
-  try{
-   const ctx=context??=new AudioContext()
-   await ctx.resume()
-   const buffer=await ctx.decodeAudioData(await (await fetch(pair.clip)).arrayBuffer())
-   if(token!==request)return
-   const gain=ctx.createGain()
-   gain.gain.value=volume()
-   voice=ctx.createBufferSource()
-   voice.buffer=buffer
-   voice.connect(gain).connect(ctx.destination)
-   voice.start()
-  }catch{if(token===request)message.textContent='Audio unavailable. You can still match the cards.'}
- }
+ const audio=boardAudio(volume,message,()=>{message.textContent='Audio unavailable. You can still match the cards.'})
  function finish(){
-  started=false;stopBeat()
+  audio.finish()
   const score=Math.round(100*firstTry/total)
   saveScore(id,score)
   board.hidden=true
@@ -104,7 +39,7 @@ function matchingGame(id:string,pool:Pair[],starts:number[],next:()=>Action,volu
   advance.focus()
  }
  function deal(){
-  stop()
+  audio.stop()
   result.hidden=true
   board.hidden=false
   advance.hidden=true
@@ -126,10 +61,10 @@ function matchingGame(id:string,pool:Pair[],starts:number[],next:()=>Action,volu
   }
   function choose(card:Card){
    if(card.button.disabled)return
-   unlock()
-   startBeat()
+   audio.unlock()
+   audio.startBeat()
    for(const other of cards)if(other.button.className==='wrong')clear(other)
-   if(card.word)pronounce(card.pair)
+   if(card.word)audio.pronounce(card.pair.clip)
    const previous=selected
    if(previous)clear(previous)
    selected=undefined
@@ -245,17 +180,11 @@ function matchingGame(id:string,pool:Pair[],starts:number[],next:()=>Action,volu
   rounds=starts.map((start,i)=>deck.slice(start,starts[i+1]))
   round=firstTry=0
   deal()
-  started=true
-  window.addEventListener?.('click',unlock)
-  window.addEventListener?.('keydown',unlock)
-  unlock()
-  startBeat()
+  audio.start()
  }
  get('retryPairs').onclick=enter
- return {board:true,enter,setMusic,leave(){
-  window.removeEventListener?.('click',unlock)
-  window.removeEventListener?.('keydown',unlock)
-  started=false;stopBeat();stop();context?.close();context=undefined;pending=undefined
+ return {board:"connect",enter,setMusic:audio.setMusic,leave(){
+  audio.leave()
   return true
  }}
 }

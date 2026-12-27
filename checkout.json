@@ -1,0 +1,212 @@
+[
+ [
+  [
+   100,
+   "Ça fait un dollar."
+  ],
+  [
+   200,
+   "Ça fait deux dollars."
+  ],
+  [
+   300,
+   "Ça fait trois dollars."
+  ],
+  [
+   400,
+   "Ça fait quatre dollars."
+  ],
+  [
+   500,
+   "Ça fait cinq dollars."
+  ],
+  [
+   600,
+   "Ça fait six dollars."
+  ],
+  [
+   700,
+   "Ça fait sept dollars."
+  ],
+  [
+   800,
+   "Ça fait huit dollars."
+  ],
+  [
+   900,
+   "Ça fait neuf dollars."
+  ],
+  [
+   1000,
+   "Ça fait dix dollars."
+  ]
+ ],
+ [
+  [
+   1100,
+   "Ça fait onze dollars."
+  ],
+  [
+   1200,
+   "Ça fait douze dollars."
+  ],
+  [
+   1300,
+   "Ça fait treize dollars."
+  ],
+  [
+   1400,
+   "Ça fait quatorze dollars."
+  ],
+  [
+   1500,
+   "Ça fait quinze dollars."
+  ],
+  [
+   1600,
+   "Ça fait seize dollars."
+  ],
+  [
+   1700,
+   "Ça fait dix-sept dollars."
+  ],
+  [
+   1800,
+   "Ça fait dix-huit dollars."
+  ],
+  [
+   1900,
+   "Ça fait dix-neuf dollars."
+  ],
+  [
+   2000,
+   "Ça fait vingt dollars."
+  ]
+ ],
+ [
+  [
+   3000,
+   "Ça fait trente dollars."
+  ],
+  [
+   4000,
+   "Ça fait quarante dollars."
+  ],
+  [
+   5000,
+   "Ça fait cinquante dollars."
+  ],
+  [
+   6000,
+   "Ça fait soixante dollars."
+  ],
+  [
+   7000,
+   "Ça fait soixante-dix dollars."
+  ],
+  [
+   8000,
+   "Ça fait quatre-vingts dollars."
+  ],
+  [
+   9000,
+   "Ça fait quatre-vingt-dix dollars."
+  ],
+  [
+   10000,
+   "Ça fait cent dollars."
+  ]
+ ],
+ [
+  [
+   125,
+   "Ça fait un dollar et vingt-cinq sous."
+  ],
+  [
+   250,
+   "Ça fait deux dollars et cinquante sous."
+  ],
+  [
+   375,
+   "Ça fait trois dollars et soixante-quinze sous."
+  ],
+  [
+   410,
+   "Ça fait quatre dollars et dix sous."
+  ],
+  [
+   505,
+   "Ça fait cinq dollars et cinq sous."
+  ],
+  [
+   620,
+   "Ça fait six dollars et vingt sous."
+  ],
+  [
+   850,
+   "Ça fait huit dollars et cinquante sous."
+  ],
+  [
+   990,
+   "Ça fait neuf dollars et quatre-vingt-dix sous."
+  ],
+  [
+   1025,
+   "Ça fait dix dollars et vingt-cinq sous."
+  ],
+  [
+   1550,
+   "Ça fait quinze dollars et cinquante sous."
+  ]
+ ],
+ [
+  [
+   185,
+   "Ça fait un dollar et quatre-vingt-cinq sous."
+  ],
+  [
+   340,
+   "Ça fait trois dollars et quarante sous."
+  ],
+  [
+   565,
+   "Ça fait cinq dollars et soixante-cinq sous."
+  ],
+  [
+   720,
+   "Ça fait sept dollars et vingt sous."
+  ],
+  [
+   895,
+   "Ça fait huit dollars et quatre-vingt-quinze sous."
+  ],
+  [
+   1245,
+   "Ça fait douze dollars et quarante-cinq sous."
+  ],
+  [
+   1490,
+   "Ça fait quatorze dollars et quatre-vingt-dix sous."
+  ],
+  [
+   1675,
+   "Ça fait seize dollars et soixante-quinze sous."
+  ],
+  [
+   1815,
+   "Ça fait dix-huit dollars et quinze sous."
+  ],
+  [
+   2055,
+   "Ça fait vingt dollars et cinquante-cinq sous."
+  ],
+  [
+   3070,
+   "Ça fait trente dollars et soixante-dix sous."
+  ],
+  [
+   5080,
+   "Ça fait cinquante dollars et quatre-vingts sous."
+  ]
+ ]
+]

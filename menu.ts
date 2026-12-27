@@ -2,7 +2,7 @@ import {lang,tr,select} from './languages'
 import {readScore,temporary} from './scores'
 import catalog from './catalog.json'
 type Entry={slug?:string,name:string,description?:string,game?:string,children?:Entry[]}
-type Mode={enter:()=>void,leave:()=>boolean,board?:boolean}
+type Mode={enter:()=>void,leave:()=>boolean,board?:string}
 export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  const get=(id:string)=>document.querySelector<HTMLElement>('#'+id)!
  const menu=get('menu'),list=get('options'),launch=get('launch')
@@ -106,7 +106,8 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  const current=path[path.length-1]
  menu.hidden=!!mode
  get('track').hidden=get('transport').hidden=!mode||!!mode.board
- get('connect').hidden=!mode?.board
+ get('connect').hidden=mode?.board!=='connect'
+ get('checkout').hidden=mode?.board!=='checkout'
  breadcrumbs()
  get('cover').hidden=!!current
  get('selection').hidden=!current
