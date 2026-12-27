@@ -2,7 +2,7 @@ import prices from './checkout.json'
 import {saveScore} from './scores'
 import {boardAudio} from './boardAudio'
 
-// Each price has a plausible purchase. The last round mixes different shops.
+// Each price has a plausible purchase. The last group mixes different shops.
 const items=[
  ['Apple','Cookie','Croissant','Coffee','Muffin','Sandwich','Soup','Salad','Lunch special','Lunch box'],
  ['Notebook','Pencil case','Sketchbook','Paperback','Planner','Dictionary','Magazine bundle','Pen set','Workbook','Art supplies'],
@@ -14,20 +14,20 @@ const shops=['Café','Bookshop','Clothing store','Grocery store']
 const mixed=['Café','Bakery','Café','Bakery','Diner','Diner','Bookshop','Cinema','Florist','Sports shop','Sports shop','Clothing store']
 const denominations=[5000,2000,1000,500,200,100]
 const money=(cents:number)=>'$'+(cents/100)
-const perRound=3
-const count=prices.length*perRound
+const count=10
+const purchases=prices.flatMap((group,r)=>group.map(([amount,phrase],i)=>({
+ cents:Number(amount),phrase:String(phrase),item:items[r][i],shop:shops[r]??mixed[i]
+})))
 
-function makeOrders(){
- const used=new Set<number>()
- return prices.flatMap((group,r)=>{
-  const options=group.map(([amount,phrase],i)=>({
-   cents:Number(amount),phrase:String(phrase),item:items[r][i],shop:shops[r]??mixed[i]
-  })).filter(order=>!used.has(order.cents))
-  return Array.from({length:perRound},()=>{
-   const order=options.splice(Math.floor(Math.random()*options.length),1)[0]
-   used.add(order.cents)
-   return order
-  })
+function makeOrders(previousFirst?:number){
+ // Draw prices without replacement, then choose an item for each price.
+ const pool=[...new Set(purchases.map(p=>p.cents))]
+ if(previousFirst!==undefined)pool.push(...pool.splice(pool.indexOf(previousFirst),1))
+ return Array.from({length:count},(_,i)=>{
+  const available=pool.length-(i===0&&previousFirst!==undefined?1:0)
+  const [price]=pool.splice(Math.floor(Math.random()*available),1)
+  const choices=purchases.filter(p=>p.cents===price)
+  return choices[Math.floor(Math.random()*choices.length)]
  })
 }
 
@@ -41,7 +41,7 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
   caption.hidden=false
   feedback.textContent='Audio unavailable. Read the French price.'
  })
- let orders:ReturnType<typeof makeOrders>
+ let orders:ReturnType<typeof makeOrders>=[]
  let index=0,correct=0,skipped=0,resolved=false
  const cash:number[]=[]
  const total=()=>cash.reduce((sum,c)=>sum+c,0)
@@ -54,6 +54,7 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
   return key
  })
  function update(){
+  get('cashProgress').textContent=correct+' correct'
   get('sum').textContent=money(total())
   undo.disabled=clear.disabled=resolved||!cash.length
   pay.disabled=!resolved&&!cash.length
@@ -72,13 +73,12 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
   audio.pronounce('./audio/price-'+orders[index].cents+'.wav')
  }
  function show(){
-  const order=orders[index],round=Math.floor(index/perRound)+1
+  const order=orders[index],round=index+1
   cash.length=0
   resolved=false
   get('cashScore').hidden=true
   get('till').hidden=false
-  get('cashRound').textContent='Round '+round+' / '+prices.length
-  get('cashProgress').textContent='Purchase '+(index%perRound+1)+' / '+perRound
+  get('cashRound').textContent='Round '+round+' / '+count
   get('purchase').textContent=order.item
   get('store').textContent=order.shop
   get('sumTitle').textContent='Your payment'
@@ -149,7 +149,7 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
    pay.focus()
    return
   }
-  pay.textContent=outcome==='wrong'||(index+1)%perRound?'Next purchase':'Next round'
+  pay.textContent='Next purchase'
   pay.onclick=()=>{index++;show()}
   pay.focus()
  }
@@ -157,7 +157,7 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
  undo.onclick=()=>{cash.pop();update()}
  clear.onclick=()=>{cash.length=0;update()}
  function enter(){
-  orders=makeOrders()
+  orders=makeOrders(orders[0]?.cents)
   index=correct=skipped=0
   audio.start()
   show()

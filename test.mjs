@@ -459,12 +459,6 @@ const prices=JSON.parse(fs.readFileSync('checkout.json','utf8'))
 const amounts=[5000,2000,1000,500,200,100]
 const cash=nodes['#wallet'].children
 const pay=nodes['#payCash']
-// Even the worst earlier draws must leave three distinct prices in each round.
-for(const [i,group] of prices.entries()){
- const pool=new Set(group.map(([p])=>p))
- const maxUsed=prices.slice(0,i).reduce((sum,g)=>sum+Math.min(3,g.filter(([p])=>pool.has(p)).length),0)
- assert.ok(pool.size-maxUsed>=3)
-}
 const allPrices=prices.flat()
 for(const [price,spoken] of allPrices){
  assert.doesNotMatch(spoken,/ça fait|dollar|sous/i)
@@ -477,13 +471,15 @@ for(const [price,spoken] of allPrices){
 cash[0].click();nodes['#undoCash'].click()
 assert.equal(nodes['#sum'].textContent,'$0')
 nodes['#cashRestart'].click()
-for(const expected of [100,93]){
+for(const expected of [100,90]){
+ const openingPrice=nodes['#cashCaption'].textContent
  nodes['#cashRestart'].click()
+ if(expected===100)assert.notEqual(nodes['#cashCaption'].textContent,openingPrice)
  const seen=new Set()
- for(let i=0;i<15;i++){
-  const r=Math.floor(i/3)
+ for(let i=0;i<10;i++){
+  assert.equal(nodes['#cashRound'].textContent,'Round '+(i+1)+' / 10')
   assert.equal(nodes['#cashCaption'].hidden,true)
-  const [cents]=prices[r].find(([,phrase])=>nodes['#cashCaption'].textContent.endsWith(' · '+phrase))
+  const [cents]=allPrices.find(([,phrase])=>nodes['#cashCaption'].textContent.endsWith(' · '+phrase))
   seen.add(cents)
   assert.equal(cash.length,6)
   assert.equal(pay.disabled,true)
@@ -491,10 +487,10 @@ for(const expected of [100,93]){
    await nodes['#listenPrice'].click()
    await nodes['#listenPrice'].click()
   }
-  if(expected===93&&i===1){
+  if(expected===90&&i===1){
    await new Promise(resolve=>setImmediate(resolve))
    const before=clips
-   cash[0].click();pay.click()
+   cash[0].click();cash[0].click();cash[0].click();pay.click()
    await new Promise(resolve=>setImmediate(resolve))
    assert.equal(clips,before+1)
    assert.equal(nodes['#cashCaption'].hidden,false)
@@ -511,14 +507,14 @@ for(const expected of [100,93]){
   assert.equal(left,0)
   assert.equal(nodes['#sum'].textContent,'$'+(cents/100))
   pay.click()
-  if(i<14){assert.equal(nodes['#cashCaption'].hidden,false);pay.click()}
+  if(i<9){assert.equal(nodes['#cashCaption'].hidden,false);pay.click()}
  }
- assert.equal(seen.size,15)
+ assert.equal(seen.size,10)
  assert.equal(nodes['#cashScore'].textContent,expected+'%')
 }
-assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.numbers-checkout')),{best:100,last:93})
+assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.numbers-checkout')),{best:100,last:90})
 nodes['#cashRestart'].click()
-for(let i=0;i<15;i++){
+for(let i=0;i<10;i++){
  await new Promise(resolve=>setImmediate(resolve))
  const before=clips
  assert.equal(nodes['#skipCash'].hidden,false)
@@ -528,20 +524,20 @@ for(let i=0;i<15;i++){
  assert.equal(nodes['#cashCaption'].hidden,false)
  assert.equal(nodes['#skipCash'].hidden,true)
  assert.equal(pay.disabled,false)
- if(i===14)assert.equal(pay.textContent,'See score')
+ if(i===9)assert.equal(pay.textContent,'See score')
  pay.click()
 }
 assert.equal(nodes['#cashScore'].textContent,'0%')
-assert.match(nodes['#cashFeedback'].textContent,/15 skipped/)
+assert.match(nodes['#cashFeedback'].textContent,/10 skipped/)
 assert.equal(pay.textContent,'Next Level')
 pay.click()
 assert.equal(keyboard.location.hash,'#etre-listen')
 assert.equal(nodes['#checkout'].hidden,true)
 keyboard.location.hash='#numbers-checkout';keyboard.onhashchange()
-for(let i=0;i<15;i++){
+for(let i=0;i<10;i++){
  cash[0].click();cash[0].click();cash[0].click()
  pay.click()
- assert.equal(pay.textContent,i===14?'See score':'Next purchase')
+ assert.equal(pay.textContent,i===9?'See score':'Next purchase')
  assert.equal(nodes['#cashCaption'].hidden,false)
  pay.click()
 }

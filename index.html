@@ -923,7 +923,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         { slug: "numbers", name: "Les nombres", description: "Count from 0 to 20, then by tens to 100", children: [
           { name: "Listen & Repeat", description: "French then English \xB7 58 taps", game: "numbers-listen" },
           { name: "Connect", description: "Match French words to numbers \xB7 5 rounds", game: "numbers-connect" },
-          { name: "Checkout", description: "Listen to the cashier and pay the exact amount \xB7 5 rounds", game: "numbers-checkout" }
+          { name: "Checkout", description: "Listen to the cashier and pay the exact amount \xB7 10 rounds", game: "numbers-checkout" }
         ] },
         { slug: "etre", name: "\xCAtre", description: "To be \xB7 Present tense", children: [
           { name: "Listen & Remember", description: "Tap each word on cue \xB7 0.5\xD7 / 1\xD7 / 2\xD7", game: "etre-listen" },
@@ -1763,22 +1763,22 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   var mixed = ["Caf\xE9", "Bakery", "Caf\xE9", "Bakery", "Diner", "Diner", "Bookshop", "Cinema", "Florist", "Sports shop", "Sports shop", "Clothing store"];
   var denominations = [5e3, 2e3, 1e3, 500, 200, 100];
   var money = (cents) => "$" + cents / 100;
-  var perRound = 3;
-  var count = checkout_default.length * perRound;
-  function makeOrders() {
-    const used = /* @__PURE__ */ new Set();
-    return checkout_default.flatMap((group, r) => {
-      const options = group.map(([amount, phrase], i) => ({
-        cents: Number(amount),
-        phrase: String(phrase),
-        item: items[r][i],
-        shop: shops[r] ?? mixed[i]
-      })).filter((order) => !used.has(order.cents));
-      return Array.from({ length: perRound }, () => {
-        const order = options.splice(Math.floor(Math.random() * options.length), 1)[0];
-        used.add(order.cents);
-        return order;
-      });
+  var count = 10;
+  var purchases = checkout_default.flatMap((group, r) => group.map(([amount, phrase], i) => ({
+    cents: Number(amount),
+    phrase: String(phrase),
+    item: items[r][i],
+    shop: shops[r] ?? mixed[i]
+  })));
+  function makeOrders(previousFirst) {
+    const pool = [...new Set(purchases.map((p) => p.cents))];
+    if (previousFirst !== void 0)
+      pool.push(...pool.splice(pool.indexOf(previousFirst), 1));
+    return Array.from({ length: count }, (_, i) => {
+      const available = pool.length - (i === 0 && previousFirst !== void 0 ? 1 : 0);
+      const [price] = pool.splice(Math.floor(Math.random() * available), 1);
+      const choices = purchases.filter((p) => p.cents === price);
+      return choices[Math.floor(Math.random() * choices.length)];
     });
   }
   function createCheckout(next, volume) {
@@ -1791,7 +1791,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       caption.hidden = false;
       feedback.textContent = "Audio unavailable. Read the French price.";
     });
-    let orders;
+    let orders = [];
     let index = 0, correct = 0, skipped = 0, resolved = false;
     const cash = [];
     const total = () => cash.reduce((sum, c) => sum + c, 0);
@@ -1809,6 +1809,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       return key2;
     });
     function update() {
+      get("cashProgress").textContent = correct + " correct";
       get("sum").textContent = money(total());
       undo.disabled = clear.disabled = resolved || !cash.length;
       pay.disabled = !resolved && !cash.length;
@@ -1827,13 +1828,12 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       audio.pronounce("./audio/price-" + orders[index].cents + ".wav");
     }
     function show2() {
-      const order = orders[index], round = Math.floor(index / perRound) + 1;
+      const order = orders[index], round = index + 1;
       cash.length = 0;
       resolved = false;
       get("cashScore").hidden = true;
       get("till").hidden = false;
-      get("cashRound").textContent = "Round " + round + " / " + checkout_default.length;
-      get("cashProgress").textContent = "Purchase " + (index % perRound + 1) + " / " + perRound;
+      get("cashRound").textContent = "Round " + round + " / " + count;
       get("purchase").textContent = order.item;
       get("store").textContent = order.shop;
       get("sumTitle").textContent = "Your payment";
@@ -1911,7 +1911,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         pay.focus();
         return;
       }
-      pay.textContent = outcome === "wrong" || (index + 1) % perRound ? "Next purchase" : "Next round";
+      pay.textContent = "Next purchase";
       pay.onclick = () => {
         index++;
         show2();
@@ -1928,7 +1928,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       update();
     };
     function enter() {
-      orders = makeOrders();
+      orders = makeOrders(orders[0]?.cents);
       index = correct = skipped = 0;
       audio.start();
       show2();
