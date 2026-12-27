@@ -14,14 +14,14 @@ function shuffled<T>(items:T[]){
 }
 export function numberConnect(next:()=>Action,volume:()=>number){
  const pairs=numbers.map(([n,word])=>({left:word,right:n,clip:'./audio/number-'+n+'.wav'}))
- const rounds=[0,4,9,15,22].map((start,i,starts)=>pairs.slice(start,starts[i+1]))
- return matchingGame('numbers-connect',rounds,next,volume)
+ return matchingGame('numbers-connect',pairs,[0,4,9,15,22],next,volume)
 }
 
-function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>number){
+function matchingGame(id:string,pool:Pair[],starts:number[],next:()=>Action,volume:()=>number){
  const get=(key:string)=>document.querySelector<HTMLElement>('#'+key)!
  const board=get('pairGame'),message=get('pairMessage'),advance=get('advancePairs'),result=get('pairScore')
- const total=rounds.flat().length
+ const total=pool.length
+ let rounds:Pair[][]=[]
  let round=0,firstTry=0
  let context:AudioContext|undefined
  let voice:AudioBufferSourceNode|undefined
@@ -112,7 +112,7 @@ function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>numbe
   const words=get('words'),digits=get('digits'),wires=get('wires')
   words.replaceChildren();digits.replaceChildren();wires.replaceChildren()
   get('roundNo').textContent='Round '+(round+1)+' / '+rounds.length
-  message.textContent='Select a word to hear it. Aim for first-try matches.'
+  message.textContent='Select a word to hear it. Match on the first try for a point.'
   const missed=new Set<Pair>()
   let matches=0
   function progress(){get('pairCount').textContent=matches+' / '+n+' matched'}
@@ -168,6 +168,60 @@ function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>numbe
     advance.focus()
    }else cards.find(c=>!c.button.disabled)?.button.focus({preventScroll:true})
   }
+  // Capture the pointer on the starting card so either column can start a drag.
+  let dragging=false
+  function wireCard(card:Card){
+   const button=card.button
+   let suppressClick=false
+   button.onclick=e=>{if(!suppressClick||!e?.detail)choose(card)}
+   button.onpointerdown=down=>{
+    if(!down.isPrimary||down.button!==0||button.disabled||dragging)return
+    suppressClick=false
+    const id=down.pointerId
+    button.setPointerCapture(id)
+    let preview:SVGPathElement|undefined
+    let target:Card|undefined
+    function move(e:PointerEvent){
+     if(e.pointerId!==id)return
+     if(!preview){
+      if(Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)<7)return
+      dragging=suppressClick=true
+      if(selected)clear(selected)
+      selected=undefined
+      choose(card)
+      preview=document.createElementNS('http://www.w3.org/2000/svg','path')
+      preview.setAttribute('class','liveWire')
+      wires.append(preview)
+     }
+     target?.button.classList.remove('drop')
+     target=cards.find(c=>{
+      if(c.word===card.word||c.button.disabled)return false
+      const r=c.button.getBoundingClientRect()
+      return e.clientX>=r.left-12&&e.clientX<=r.right+12&&e.clientY>=r.top-3&&e.clientY<=r.bottom+3
+     })
+     target?.button.classList.add('drop')
+     const r=wires.getBoundingClientRect()
+     const x0=card.word?0:100,y0=100*(card.index+.5)/n
+     const x=target?100-x0:100*(e.clientX-r.left)/r.width
+     const y=target?100*(target.index+.5)/n:100*(e.clientY-r.top)/r.height
+     const mid=(x0+x)/2
+     preview.setAttribute('d',`M${x0} ${y0} C${mid} ${y0} ${mid} ${y} ${x} ${y}`)
+    }
+    function end(e:PointerEvent){
+     if(e.pointerId!==id)return
+     button.onpointermove=button.onpointerup=button.onpointercancel=button.onlostpointercapture=null
+     if(!preview)return
+     if(e.type==='pointerup')move(e)
+     preview.remove()
+     dragging=false
+     target?.button.classList.remove('drop')
+     if(target&&e.type==='pointerup')choose(target)
+     else{clear(card);selected=undefined;message.textContent='Drop on a card in the opposite column.'}
+    }
+    button.onpointermove=move
+    button.onpointerup=button.onpointercancel=button.onlostpointercapture=end
+   }
+  }
   const left=shuffled(pairs),right=shuffled(pairs)
   if(left.every((p,i)=>right[i]===p))right.push(right.shift()!)
   for(const word of [true,false]){
@@ -178,13 +232,17 @@ function matchingGame(id:string,rounds:Pair[][],next:()=>Action,volume:()=>numbe
     cards.push(card)
     button.textContent=word?pair.left:pair.right
     clear(card)
-    button.onclick=()=>choose(card)
+    wireCard(card)
     column.append(button)
    })
   }
   cards[0].button.focus({preventScroll:true})
  }
  function enter(){
+  const deck=shuffled(pool)
+  // Even if the shuffle repeats the opening set, give the player a fresh round.
+  if(rounds.length&&deck.slice(0,starts[1]).every(p=>rounds[0].includes(p)))deck.reverse()
+  rounds=starts.map((start,i)=>deck.slice(start,starts[i+1]))
   round=firstTry=0
   deal()
   started=true

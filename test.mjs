@@ -419,13 +419,19 @@ await new Promise(resolve=>setImmediate(resolve))
 assert.equal(loops,1)
 nodes['#retryPairs'].click()
 assert.equal(loops,1)
+const opening=()=>nodes['#digits'].children.map(b=>b.textContent).sort().join(',')
+let lastOpening=opening()
 const values=new Map(numbers.map(([n,name])=>[name,n]))
 for(const expected of [100,97]){
  nodes['#retryPairs'].click()
+ assert.notEqual(opening(),lastOpening)
+ lastOpening=opening()
+ const seen=new Set()
  for(const [i,size] of [4,5,6,7,7].entries()){
   const words=nodes['#words'].children,digits=nodes['#digits'].children
   assert.equal(words.length,size)
   for(const [j,word] of words.entries()){
+   seen.add(word.textContent)
    const digit=digits.find(d=>d.textContent===values.get(word.textContent))
    if(expected===97&&!i&&!j){
     word.click();digits.find(d=>d!==digit).click()
@@ -437,6 +443,7 @@ for(const expected of [100,97]){
   }
   if(i<4)nodes['#advancePairs'].click()
  }
+ assert.equal(seen.size,29)
  assert.equal(nodes['#pairScore'].textContent,expected+'%')
  assert.equal(loops,0)
 }

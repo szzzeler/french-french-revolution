@@ -197,7 +197,7 @@ body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
 .pair-stats{color:var(--acid);padding:10px 0;text-transform:uppercase;letter-spacing:.06em}
 #pairBoard{display:grid;grid-template-columns:55% 22% 23%;background:#090a09c9}
 #words,#digits{display:grid;grid-auto-rows:clamp(52px,7vh,68px)}
-#pairBoard button{position:relative;margin:3px 0;background:#151613;border:1px solid #717265;border-radius:5px;font:700 clamp(14px,4vw,22px) Arial;touch-action:manipulation;padding:0 5px}
+#pairBoard button{position:relative;margin:3px 0;background:#151613;border:1px solid #717265;border-radius:5px;font:700 clamp(14px,4vw,22px) Arial;touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:grab;padding:0 5px}
 #words button{text-align:left;padding-left:4%}
 #digits button{font:italic 900 clamp(20px,5vw,30px) Arial}
 #wires{width:100%;height:100%;min-height:0;stroke:var(--acid);fill:none}
@@ -217,6 +217,12 @@ body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
  .connect-head strong{font-size:9vw}
  #retryPairs{font-size:12px;padding:6px 8px}
 }
+
+#wires{overflow:visible;pointer-events:none;position:relative;z-index:1}
+#wires .liveWire{stroke:white;stroke-dasharray:6 4}
+#pairBoard button.picked,#pairBoard button.drop{background:#263000;box-shadow:inset 0 0 0 1px var(--acid);color:var(--acid)}
+#pairBoard :is(.picked,.drop)::after{background:var(--acid);box-shadow:0 0 0 4px #daff0040}
+#pairBoard button:active{cursor:grabbing}
 </style></head>
 <body>
 <button id="beatSwitch" aria-label="Mute background music" title="Mute background music">
@@ -246,7 +252,7 @@ body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
 <div class="tag">02 / LES NOMBRES</div>
 <div class="connect-head"><strong role="heading" aria-level="1">Connect</strong><button id="retryPairs">↻ Restart</button></div>
 <div id="pairGame">
-<p>Choose a French word and its matching number.</p>
+<p>Drag a word to its number, or tap both cards.</p>
 <div class="pair-stats"><span id="roundNo"></span><span id="pairCount"></span></div>
 <div id="pairBoard"><div id="words" lang="fr-CA"></div><svg id="wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="digits"></div></div>
 </div>
@@ -1143,13 +1149,13 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   }
   function numberConnect(next, volume) {
     const pairs2 = numbers_default.map(([n, word]) => ({ left: word, right: n, clip: "./audio/number-" + n + ".wav" }));
-    const rounds = [0, 4, 9, 15, 22].map((start2, i, starts) => pairs2.slice(start2, starts[i + 1]));
-    return matchingGame("numbers-connect", rounds, next, volume);
+    return matchingGame("numbers-connect", pairs2, [0, 4, 9, 15, 22], next, volume);
   }
-  function matchingGame(id, rounds, next, volume) {
+  function matchingGame(id, pool, starts, next, volume) {
     const get = (key2) => document.querySelector("#" + key2);
     const board = get("pairGame"), message = get("pairMessage"), advance = get("advancePairs"), result = get("pairScore");
-    const total = rounds.flat().length;
+    const total = pool.length;
+    let rounds = [];
     let round = 0, firstTry = 0;
     let context;
     let voice;
@@ -1256,7 +1262,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       digits.replaceChildren();
       wires.replaceChildren();
       get("roundNo").textContent = "Round " + (round + 1) + " / " + rounds.length;
-      message.textContent = "Select a word to hear it. Aim for first-try matches.";
+      message.textContent = "Select a word to hear it. Match on the first try for a point.";
       const missed = /* @__PURE__ */ new Set();
       let matches = 0;
       function progress() {
@@ -1330,6 +1336,75 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         } else
           cards.find((c) => !c.button.disabled)?.button.focus({ preventScroll: true });
       }
+      let dragging = false;
+      function wireCard(card) {
+        const button = card.button;
+        let suppressClick = false;
+        button.onclick = (e) => {
+          if (!suppressClick || !e?.detail)
+            choose(card);
+        };
+        button.onpointerdown = (down) => {
+          if (!down.isPrimary || down.button !== 0 || button.disabled || dragging)
+            return;
+          suppressClick = false;
+          const id2 = down.pointerId;
+          button.setPointerCapture(id2);
+          let preview2;
+          let target;
+          function move(e) {
+            if (e.pointerId !== id2)
+              return;
+            if (!preview2) {
+              if (Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 7)
+                return;
+              dragging = suppressClick = true;
+              if (selected)
+                clear(selected);
+              selected = void 0;
+              choose(card);
+              preview2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+              preview2.setAttribute("class", "liveWire");
+              wires.append(preview2);
+            }
+            target?.button.classList.remove("drop");
+            target = cards.find((c) => {
+              if (c.word === card.word || c.button.disabled)
+                return false;
+              const r2 = c.button.getBoundingClientRect();
+              return e.clientX >= r2.left - 12 && e.clientX <= r2.right + 12 && e.clientY >= r2.top - 3 && e.clientY <= r2.bottom + 3;
+            });
+            target?.button.classList.add("drop");
+            const r = wires.getBoundingClientRect();
+            const x0 = card.word ? 0 : 100, y0 = 100 * (card.index + 0.5) / n;
+            const x = target ? 100 - x0 : 100 * (e.clientX - r.left) / r.width;
+            const y = target ? 100 * (target.index + 0.5) / n : 100 * (e.clientY - r.top) / r.height;
+            const mid = (x0 + x) / 2;
+            preview2.setAttribute("d", `M${x0} ${y0} C${mid} ${y0} ${mid} ${y} ${x} ${y}`);
+          }
+          function end2(e) {
+            if (e.pointerId !== id2)
+              return;
+            button.onpointermove = button.onpointerup = button.onpointercancel = button.onlostpointercapture = null;
+            if (!preview2)
+              return;
+            if (e.type === "pointerup")
+              move(e);
+            preview2.remove();
+            dragging = false;
+            target?.button.classList.remove("drop");
+            if (target && e.type === "pointerup")
+              choose(target);
+            else {
+              clear(card);
+              selected = void 0;
+              message.textContent = "Drop on a card in the opposite column.";
+            }
+          }
+          button.onpointermove = move;
+          button.onpointerup = button.onpointercancel = button.onlostpointercapture = end2;
+        };
+      }
       const left = shuffled(pairs2), right = shuffled(pairs2);
       if (left.every((p, i) => right[i] === p))
         right.push(right.shift());
@@ -1341,13 +1416,17 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           cards.push(card);
           button.textContent = word ? pair.left : pair.right;
           clear(card);
-          button.onclick = () => choose(card);
+          wireCard(card);
           column.append(button);
         });
       }
       cards[0].button.focus({ preventScroll: true });
     }
     function enter() {
+      const deck = shuffled(pool);
+      if (rounds.length && deck.slice(0, starts[1]).every((p) => rounds[0].includes(p)))
+        deck.reverse();
+      rounds = starts.map((start2, i) => deck.slice(start2, starts[i + 1]));
       round = firstTry = 0;
       deal();
       started = true;
