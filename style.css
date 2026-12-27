@@ -191,7 +191,7 @@ body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
 #beatSwitch:hover,#beatSwitch:focus-visible{border-color:var(--acid)}
 #beatSwitch.muted{color:#fafaf4}
 #beatSwitch.muted .soundOn,#beatSwitch:not(.muted) .soundOff{display:none}
-@media(max-width:900px){main{padding-top:calc(52px + env(safe-area-inset-top))}}
+@media(max-width:900px){#beatSwitch:not([hidden])+main{padding-top:calc(52px + env(safe-area-inset-top))}}
 #retryPairs{border:1px solid #77796b;color:var(--acid);font:700 14px Arial;min-height:44px;padding:8px 13px}
 #connect p{margin:12px 0;max-width:none;line-height:1.4;color:#fafaf4;text-shadow:0 1px 4px black}
 .pair-stats{color:var(--acid);padding:10px 0;text-transform:uppercase;letter-spacing:.06em}

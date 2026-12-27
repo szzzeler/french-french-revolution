@@ -105,6 +105,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
 
  const current=path[path.length-1]
  menu.hidden=!!mode
+ get('beatSwitch').hidden=!mode
  get('track').hidden=get('transport').hidden=!mode||!!mode.board
  get('connect').hidden=mode?.board!=='connect'
  get('checkout').hidden=mode?.board!=='checkout'
