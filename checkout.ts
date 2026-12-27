@@ -30,35 +30,36 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
  const get=(id:string)=>document.querySelector<HTMLElement>('#'+id)!
  const btn=(id:string)=>get(id) as HTMLButtonElement
  const pay=btn('payCash'),undo=btn('undoCash'),clear=btn('clearCash'),listen=btn('listenPrice')
+ const skip=btn('skipCash')
  const feedback=get('cashFeedback'),caption=get('cashCaption'),wallet=get('wallet')
  const audio=boardAudio(volume,feedback,()=>{
   caption.hidden=false
-  feedback.textContent='Audio unavailable. Read the French price above.'
+  feedback.textContent='Audio unavailable. Read the French price.'
  })
  let orders:ReturnType<typeof makeOrders>
- let index=0,correct=0,missed=false,paid=false
+ let index=0,correct=0,skipped=0,missed=false,resolved=false
  const cash:number[]=[]
  const total=()=>cash.reduce((sum,c)=>sum+c,0)
  const keys=denominations.map(cents=>{
   const key=document.createElement('button')
   key.className=cents>=500?'note':'coin'
   key.textContent=cents>=100?'$'+cents/100:cents+'¢'
-  key.onclick=()=>{if(!paid){cash.push(cents);update()}}
+  key.onclick=()=>{if(!resolved){cash.push(cents);update()}}
   wallet.append(key)
   return key
  })
  function update(){
   get('sum').textContent=money(total())
-  undo.disabled=clear.disabled=paid||!cash.length
-  pay.disabled=!paid&&!cash.length
+  undo.disabled=clear.disabled=resolved||!cash.length
+  pay.disabled=!resolved&&!cash.length
   keys.forEach((key,i)=>{
-   key.disabled=paid
+   key.disabled=resolved
    key.hidden=index<3*perRound&&denominations[i]<100
    const n=cash.filter(c=>c===denominations[i]).length
    key.setAttribute('data-count',n?'×'+n:'')
    key.setAttribute('aria-label',key.textContent+', '+n+' selected')
   })
-  if(!paid){
+  if(!resolved){
    feedback.className=''
    feedback.textContent=missed?'Try again. Replay the price as often as you like.':''
   }
@@ -69,7 +70,7 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
  function show(){
   const order=orders[index],round=Math.floor(index/perRound)+1
   cash.length=0
-  paid=missed=false
+  resolved=missed=false
   get('cashScore').hidden=true
   get('till').hidden=false
   get('cashRound').textContent='Round '+round+' / '+prices.length
@@ -78,7 +79,8 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
   get('store').textContent=order.shop
   get('sumTitle').textContent='Your payment'
   get('cashHint').textContent=round>=4?'“Virgule” marks the decimal point. Pay the exact amount.':'Listen to the cashier. Tap cash to pay the exact amount.'
-  caption.textContent=order.phrase
+  caption.textContent=money(order.cents)+' · '+order.phrase
+  skip.hidden=false
   caption.hidden=true
   pay.textContent='Pay'
   pay.onclick=submit
@@ -95,40 +97,64 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
   result.hidden=false
   result.textContent=score+'%'
   const praise=score===100?'Perfect checkout!':score>=90?'Excellent!':score>=80?'Great work!':score>=70?'Good progress!':'Keep practising!'
-  feedback.textContent='✓ '+money(total())+' paid. '+praise+' '+correct+' of '+count+' payments correct on your first try.'
+  feedback.className=''
+  feedback.textContent=praise+' '+correct+' of '+count+' correct on the first try · '+skipped+' skipped'
   const action=next()
   pay.textContent=action.label
   pay.onclick=action.run
   pay.focus()
  }
  function submit(){
-  if(!cash.length||paid)return
+  if(!cash.length||resolved)return
   const diff=total()-orders[index].cents
   if(diff){
    missed=true
    feedback.className='shortfall'
    feedback.textContent=diff<0?'Too little. Add some cash.':'Too much. Undo or clear your payment.'
-   caption.hidden=false
+   reveal()
    return
   }
   if(!missed)correct++
-  paid=true
   audio.stop();audio.ring()
   get('sumTitle').textContent='Paid'
   feedback.className='paid'
   feedback.textContent='✓ Exact payment! '+money(total())
   caption.hidden=false
+  complete(false)
+ }
+ function reveal(){
+  caption.hidden=false
+  replay()
+ }
+ skip.onclick=()=>{
+  if(resolved)return
+  skipped++
+  feedback.className=''
+  feedback.textContent='Skipped. Listen again before continuing.'
+  reveal()
+  complete(true)
+ }
+ function complete(wasSkipped:boolean){
+  resolved=true
+  skip.hidden=true
   update()
-  if(index===count-1){finish();return}
+  if(index===count-1){
+   if(!wasSkipped){finish();return}
+   pay.textContent='See score'
+   pay.onclick=finish
+   pay.focus()
+   return
+  }
   pay.textContent=(index+1)%perRound?'Next purchase':'Next round'
   pay.onclick=()=>{index++;show()}
+  pay.focus()
  }
  listen.onclick=replay
  undo.onclick=()=>{cash.pop();update()}
  clear.onclick=()=>{cash.length=0;update()}
  function enter(){
   orders=makeOrders()
-  index=correct=0
+  index=correct=skipped=0
   audio.start()
   show()
  }

@@ -479,7 +479,7 @@ for(const expected of [100,93]){
  for(let i=0;i<15;i++){
   const r=Math.floor(i/3)
   assert.equal(nodes['#cashCaption'].hidden,true)
-  const [cents]=prices[r].find(([,phrase])=>phrase===nodes['#cashCaption'].textContent)
+  const [cents]=prices[r].find(([,phrase])=>nodes['#cashCaption'].textContent.endsWith(' · '+phrase))
   seen.add(cents)
   assert.equal(cash[8].hidden,r<3)
   assert.equal(pay.disabled,true)
@@ -488,7 +488,13 @@ for(const expected of [100,93]){
    await nodes['#listenPrice'].click()
   }
   if(expected===93&&i===1){
+   await new Promise(resolve=>setImmediate(resolve))
+   const before=clips
    cash[0].click();pay.click()
+   await new Promise(resolve=>setImmediate(resolve))
+   assert.equal(clips,before+1)
+   assert.equal(nodes['#cashCaption'].hidden,false)
+   assert.ok(nodes['#cashCaption'].textContent.startsWith('$'+(cents/100).toFixed(2)+' · '))
    assert.match(nodes['#cashFeedback'].textContent,/Too much/)
    nodes['#clearCash'].click()
   }
@@ -503,6 +509,22 @@ for(const expected of [100,93]){
  assert.equal(nodes['#cashScore'].textContent,expected+'%')
 }
 assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.numbers-checkout')),{best:100,last:93})
+nodes['#cashRestart'].click()
+for(let i=0;i<15;i++){
+ await new Promise(resolve=>setImmediate(resolve))
+ const before=clips
+ assert.equal(nodes['#skipCash'].hidden,false)
+ nodes['#skipCash'].click()
+ await new Promise(resolve=>setImmediate(resolve))
+ assert.equal(clips,before+1)
+ assert.equal(nodes['#cashCaption'].hidden,false)
+ assert.equal(nodes['#skipCash'].hidden,true)
+ assert.equal(pay.disabled,false)
+ if(i===14)assert.equal(pay.textContent,'See score')
+ pay.click()
+}
+assert.equal(nodes['#cashScore'].textContent,'0%')
+assert.match(nodes['#cashFeedback'].textContent,/15 skipped/)
 assert.equal(pay.textContent,'Next Level')
 pay.click()
 assert.equal(keyboard.location.hash,'#etre-listen')
