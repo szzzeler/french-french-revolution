@@ -15,7 +15,7 @@ const motion={matches:true,addEventListener(_,fn){this.notify=fn}}
 const keyboard={location:{hash:'',pathname:'/',search:''},history:{pushState(_,__,url){keyboard.location.hash=url.includes('#')?'#'+url.split('#')[1]:''}}}
 const storage=new Map([['ffr.locale','fa']])
 const localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}
-vm.runInNewContext(fs.readFileSync('FFR.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:keyboard,matchMedia:()=>motion,document:{querySelector:k=>nodes[k]??=node(),createElement:node},requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){}})
+vm.runInNewContext(fs.readFileSync('FFR.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:keyboard,matchMedia:()=>motion,document:{querySelector:k=>nodes[k]??=node(),createElement:node,createElementNS:node},requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){}})
 const escapeMenu=()=>keyboard.onkeydown({code:'Escape',preventDefault(){}})
 assert.ok(!fs.readFileSync('FFR.html','utf8').includes('id="back"'))
 const choices=()=>nodes['#options'].children
@@ -101,7 +101,7 @@ console.log('Title, levels, lessons, stages, exit and re-entry passed')
 
 nodes['#launch'].onclick()
 for(let depth=0;depth<2;depth++){
- assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?1:3)+" stages played"))
+ assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?1:4)+" stages played"))
  choices()[depth*2].onclick()
 }
 assert.ok(choices()[0].words.includes('Best 100%  ·  Last 50%'))
@@ -295,7 +295,7 @@ if(fs.existsSync('index.html')){
  assert.ok(page.indexOf('id="share"')<page.indexOf('id="credits"'))
  for(const [hash,expected] of [['#alphabet-listen','A–Z'],['#numbers-listen','0–100'],['#etre-listen','Être']]){
  const ui={}
- vm.runInNewContext(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:{location:{hash}},matchMedia:()=>({matches:true}),document:{querySelector:k=>ui[k]??=node(),createElement:node},requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){}})
+ vm.runInNewContext(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:{location:{hash}},matchMedia:()=>({matches:true}),document:{querySelector:k=>ui[k]??=node(),createElement:node,createElementNS:node},requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){}})
  assert.equal(ui['#track'].hidden,false)
  assert.equal(ui['#share'].textContent,'Copy exercise link')
  assert.equal(ui.h1.words.join(''),expected)
@@ -317,7 +317,7 @@ titleNodes.canvas.clientHeight=739
 const brush=node().getContext()
 brush.lineTo=(x,y)=>{strokes+=y}
 titleNodes.canvas.getContext=()=>brush
-vm.runInNewContext(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:{},matchMedia:()=>motion,document:{querySelector:k=>titleNodes[k]??=node(),createElement:node},requestAnimationFrame:f=>{titleTick=f;return ++requests},cancelAnimationFrame(){}})
+vm.runInNewContext(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:{},matchMedia:()=>motion,document:{querySelector:k=>titleNodes[k]??=node(),createElement:node,createElementNS:node},requestAnimationFrame:f=>{titleTick=f;return ++requests},cancelAnimationFrame(){}})
 assert.equal(requests,1)
 strokes=0;titleTick(100);const firstWave=strokes
 strokes=0;titleTick(150);assert.notEqual(strokes,firstWave)
@@ -368,9 +368,9 @@ for(const [index,rate] of [[0,.5],[1,1],[2,2]]){
  assert.equal(nodes.h1.words.join(''),'100%')
  assert.match(nodes['#hint'].textContent,/58 \/ 58 taps/)
  assert.deepEqual(nodes.h2.words,['Rhythm score'])
- assert.equal(nodes['#start'].textContent,'Next Level')
+ assert.equal(nodes['#start'].textContent,'Next Stage')
  nodes['#start'].click()
- assert.equal(keyboard.location.hash,'#etre-listen')
+ assert.equal(keyboard.location.hash,'#numbers-connect')
  keyboard.location.hash='#numbers';keyboard.onhashchange()
 }
 assert.equal(JSON.parse(storage.get('ffr.score.v1.numbers-listen')).best,100)
@@ -389,3 +389,32 @@ for(const hash of ['#levels','#beginner','#alphabet','#numbers','#etre','#etre-l
  assert.equal(nodes['#cover'].hidden,!!hash)
 }
 console.log('Menu, lesson and exercise routes passed')
+keyboard.location.hash='#numbers-connect';keyboard.onhashchange()
+assert.equal(nodes['#transport'].hidden,true)
+assert.equal(nodes['#connect'].hidden,false)
+assert.equal(nodes['#trail'].words.at(-1),'02 / Connect')
+const values=new Map(numbers.map(([n,name])=>[name,n]))
+for(const expected of [100,97]){
+ nodes['#retryPairs'].click()
+ for(const [i,size] of [4,5,6,7,7].entries()){
+  const words=nodes['#words'].children,digits=nodes['#digits'].children
+  assert.equal(words.length,size)
+  for(const [j,word] of words.entries()){
+   const digit=digits.find(d=>d.textContent===values.get(word.textContent))
+   if(expected===97&&!i&&!j){
+    word.click();digits.find(d=>d!==digit).click()
+    assert.equal(word.className,'wrong')
+   }
+   digit.click();word.click()
+   assert.ok(word.disabled&&digit.disabled)
+   assert.equal(nodes['#wires'].children.length,j+1)
+  }
+  if(i<4)nodes['#advancePairs'].click()
+ }
+ assert.equal(nodes['#pairScore'].textContent,expected+'%')
+}
+assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.numbers-connect')),{best:100,last:97})
+assert.equal(nodes['#advancePairs'].textContent,'Next Level')
+nodes['#advancePairs'].click()
+assert.equal(keyboard.location.hash,'#etre-listen')
+console.log('Connect: both directions, five rounds, scoring, restart and progression passed')

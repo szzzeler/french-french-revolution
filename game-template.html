@@ -16,7 +16,19 @@
 <span>Speed</span>
 <button id="speed0">0.5×</button><button id="speed1" aria-pressed="true">1×</button><button id="speed2">2×</button>
 </div>
-<button id="start">▶ &nbsp; Start track</button></section></main>
+<button id="start">▶ &nbsp; Start track</button></section>
+<section id="connect" hidden aria-label="Connect">
+<div class="tag">02 / LES NOMBRES</div>
+<div class="connect-head"><strong role="heading" aria-level="1">Connect</strong><button id="retryPairs">↻ Restart</button></div>
+<div id="pairGame">
+<p>Choose a French word and its matching number.</p>
+<div class="pair-stats"><span id="roundNo"></span><span id="pairCount"></span></div>
+<div id="pairBoard"><div id="words" lang="fr-CA"></div><svg id="wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="digits"></div></div>
+</div>
+<div id="pairScore" hidden></div>
+<p id="pairMessage" role="status"></p>
+<button id="advancePairs" hidden></button>
+</section></main>
 <footer id="transport" hidden><div id="rhythm" hidden><div id="feedback"><div id="result"></div><div id="status"></div><div id="award"></div></div><div id="effects" aria-hidden="true"></div><div id="rail"><i></i><span id="n0"></span><span id="n1"></span><span id="n2"></span><span id="n3"></span></div><div id="pads"><button id="p0" aria-label="Left">←</button><button id="p1" aria-label="Down">↓</button><button id="p2" aria-label="Up">↑</button><button id="p3" aria-label="Right">→</button></div></div><div class="row"><span id="lessonTitle">02 / ÊTRE</span><div id="beats">▪ ▪ ▪ ▪</div><span>120 BPM</span></div>
 <input type="range" id="timeline" min="0" max="60" step="0.01" value="0" aria-label="Seek through track" aria-describedby="seekHint">
 <div id="seekHint">Drag to practise · Restart for a scored run</div>

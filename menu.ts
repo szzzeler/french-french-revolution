@@ -2,7 +2,7 @@ import {lang,tr,select} from './languages'
 import {readScore,temporary} from './scores'
 import catalog from './catalog.json'
 type Entry={slug?:string,name:string,description?:string,game?:string,children?:Entry[]}
-type Mode={enter:()=>void,leave:()=>boolean}
+type Mode={enter:()=>void,leave:()=>boolean,board?:boolean}
 export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  const get=(id:string)=>document.querySelector<HTMLElement>('#'+id)!
  const menu=get('menu'),list=get('options'),launch=get('launch')
@@ -105,7 +105,8 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
 
  const current=path[path.length-1]
  menu.hidden=!!mode
- get('track').hidden=get('transport').hidden=!mode
+ get('track').hidden=get('transport').hidden=!mode||!!mode.board
+ get('connect').hidden=!mode?.board
  breadcrumbs()
  get('cover').hidden=!!current
  get('selection').hidden=!current
@@ -177,7 +178,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  return {finishAction,menuKey:(e:KeyboardEvent)=>{
  if(e.target===picker)return true
  if(e.code==='Escape'&&path.length){e.preventDefault();if(!e.repeat)goBack();return true}
- if(mode)return false
+ if(mode)return !!mode.board
  if(e.code==='ArrowDown'||e.code==='ArrowUp'){
  e.preventDefault()
  const items=Array.from(list.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'))

@@ -366,7 +366,9 @@ function refreshBackground(){
  }else if(waveFrame===undefined)waveFrame=requestAnimationFrame(animateWave)
  draw(waveTime)
 }
+import {numberConnect} from './connect'
 const {menuKey,finishAction}=createMenu({
+ 'numbers-connect':numberConnect(()=>finishAction(),()=>Number(vol.value)/100),
  'numbers-listen':lessonMode('numbers-listen'),
  'alphabet-listen':lessonMode('alphabet-listen'),
  'etre-listen':lessonMode('etre-listen')

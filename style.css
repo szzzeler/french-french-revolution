@@ -182,3 +182,29 @@ body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
 #trail button:first-child{display:inline-flex;align-items:center;gap:6px}
 #trail #brandIcon{order:-1}
 #trail svg{width:22px;height:22px}
+
+#connect{width:min(92vw,640px);padding:20px 0;text-align:left}
+.connect-head,.pair-stats{display:flex;justify-content:space-between;align-items:center}
+.connect-head{margin-top:6px}
+.connect-head strong{font-size:clamp(36px,8vw,64px)}
+#retryPairs{border:1px solid #77796b;color:var(--acid);font:700 14px Arial;min-height:44px;padding:8px 13px}
+#connect p{margin:12px 0;max-width:none;line-height:1.4;color:#fafaf4;text-shadow:0 1px 4px black}
+.pair-stats{color:var(--acid);padding:10px 0;text-transform:uppercase;letter-spacing:.06em}
+#pairBoard{display:grid;grid-template-columns:55% 22% 23%;background:#090a09c9}
+#words,#digits{display:grid;grid-auto-rows:clamp(52px,7vh,68px)}
+#pairBoard button{position:relative;margin:3px 0;background:#151613;border:1px solid #717265;border-radius:5px;font:700 clamp(14px,4vw,22px) Arial;touch-action:manipulation;padding:0 5px}
+#words button{text-align:left;padding-left:4%}
+#digits button{font:italic 900 clamp(20px,5vw,30px) Arial}
+#wires{width:100%;height:100%;min-height:0;stroke:var(--acid);fill:none}
+#wires path{vector-effect:non-scaling-stroke;stroke-width:2.5}
+#pairBoard button::after{content:'';position:absolute;top:50%;transform:translateY(-50%);width:8px;height:8px;background:#858778;border-radius:50%}
+#words button::after{right:-5px}
+#digits button::after{left:-5px}
+#pairBoard button:hover,#pairBoard button.picked{border-color:var(--acid);color:var(--acid)}
+#pairBoard button:focus-visible{outline:2px solid white;outline-offset:1px}
+#pairBoard button.locked{color:#090a09;background:var(--acid);border-color:var(--acid);box-shadow:0 0 14px #daff0022;cursor:default;opacity:1}
+#pairBoard :is(.locked,.picked)::after{background:var(--acid)}
+#pairBoard button.wrong{border-color:#ff736a;color:#ff9088;background:#391917}
+#connect #pairMessage{min-height:2.8em;font-weight:bold;text-align:center}
+#advancePairs{display:block;margin:auto;background:var(--acid);color:black;transform:skew(-8deg);font:italic 900 17px Arial;text-transform:uppercase;padding:15px 36px}
+#pairScore{text-align:center;font:italic 900 min(32vw,20vh)/1.2 Arial;color:var(--acid);letter-spacing:-.08em}

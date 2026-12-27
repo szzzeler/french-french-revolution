@@ -182,6 +182,32 @@ body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
 #trail button:first-child{display:inline-flex;align-items:center;gap:6px}
 #trail #brandIcon{order:-1}
 #trail svg{width:22px;height:22px}
+
+#connect{width:min(92vw,640px);padding:20px 0;text-align:left}
+.connect-head,.pair-stats{display:flex;justify-content:space-between;align-items:center}
+.connect-head{margin-top:6px}
+.connect-head strong{font-size:clamp(36px,8vw,64px)}
+#retryPairs{border:1px solid #77796b;color:var(--acid);font:700 14px Arial;min-height:44px;padding:8px 13px}
+#connect p{margin:12px 0;max-width:none;line-height:1.4;color:#fafaf4;text-shadow:0 1px 4px black}
+.pair-stats{color:var(--acid);padding:10px 0;text-transform:uppercase;letter-spacing:.06em}
+#pairBoard{display:grid;grid-template-columns:55% 22% 23%;background:#090a09c9}
+#words,#digits{display:grid;grid-auto-rows:clamp(52px,7vh,68px)}
+#pairBoard button{position:relative;margin:3px 0;background:#151613;border:1px solid #717265;border-radius:5px;font:700 clamp(14px,4vw,22px) Arial;touch-action:manipulation;padding:0 5px}
+#words button{text-align:left;padding-left:4%}
+#digits button{font:italic 900 clamp(20px,5vw,30px) Arial}
+#wires{width:100%;height:100%;min-height:0;stroke:var(--acid);fill:none}
+#wires path{vector-effect:non-scaling-stroke;stroke-width:2.5}
+#pairBoard button::after{content:'';position:absolute;top:50%;transform:translateY(-50%);width:8px;height:8px;background:#858778;border-radius:50%}
+#words button::after{right:-5px}
+#digits button::after{left:-5px}
+#pairBoard button:hover,#pairBoard button.picked{border-color:var(--acid);color:var(--acid)}
+#pairBoard button:focus-visible{outline:2px solid white;outline-offset:1px}
+#pairBoard button.locked{color:#090a09;background:var(--acid);border-color:var(--acid);box-shadow:0 0 14px #daff0022;cursor:default;opacity:1}
+#pairBoard :is(.locked,.picked)::after{background:var(--acid)}
+#pairBoard button.wrong{border-color:#ff736a;color:#ff9088;background:#391917}
+#connect #pairMessage{min-height:2.8em;font-weight:bold;text-align:center}
+#advancePairs{display:block;margin:auto;background:var(--acid);color:black;transform:skew(-8deg);font:italic 900 17px Arial;text-transform:uppercase;padding:15px 36px}
+#pairScore{text-align:center;font:italic 900 min(32vw,20vh)/1.2 Arial;color:var(--acid);letter-spacing:-.08em}
 </style></head>
 <body>
 <main><canvas aria-hidden="true"></canvas>
@@ -200,7 +226,19 @@ body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
 <span>Speed</span>
 <button id="speed0">0.5×</button><button id="speed1" aria-pressed="true">1×</button><button id="speed2">2×</button>
 </div>
-<button id="start">▶ &nbsp; Start track</button></section></main>
+<button id="start">▶ &nbsp; Start track</button></section>
+<section id="connect" hidden aria-label="Connect">
+<div class="tag">02 / LES NOMBRES</div>
+<div class="connect-head"><strong role="heading" aria-level="1">Connect</strong><button id="retryPairs">↻ Restart</button></div>
+<div id="pairGame">
+<p>Choose a French word and its matching number.</p>
+<div class="pair-stats"><span id="roundNo"></span><span id="pairCount"></span></div>
+<div id="pairBoard"><div id="words" lang="fr-CA"></div><svg id="wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="digits"></div></div>
+</div>
+<div id="pairScore" hidden></div>
+<p id="pairMessage" role="status"></p>
+<button id="advancePairs" hidden></button>
+</section></main>
 <footer id="transport" hidden><div id="rhythm" hidden><div id="feedback"><div id="result"></div><div id="status"></div><div id="award"></div></div><div id="effects" aria-hidden="true"></div><div id="rail"><i></i><span id="n0"></span><span id="n1"></span><span id="n2"></span><span id="n3"></span></div><div id="pads"><button id="p0" aria-label="Left">←</button><button id="p1" aria-label="Down">↓</button><button id="p2" aria-label="Up">↑</button><button id="p3" aria-label="Right">→</button></div></div><div class="row"><span id="lessonTitle">02 / ÊTRE</span><div id="beats">▪ ▪ ▪ ▪</div><span>120 BPM</span></div>
 <input type="range" id="timeline" min="0" max="60" step="0.01" value="0" aria-label="Seek through track" aria-describedby="seekHint">
 <div id="seekHint">Drag to practise · Restart for a scored run</div>
@@ -797,7 +835,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           { name: "Listen & Repeat", description: "Practise each letter, then tap along", game: "alphabet-listen" }
         ] },
         { slug: "numbers", name: "Les nombres", description: "Count from 0 to 20, then by tens to 100", children: [
-          { name: "Listen & Repeat", description: "French then English \xB7 58 taps", game: "numbers-listen" }
+          { name: "Listen & Repeat", description: "French then English \xB7 58 taps", game: "numbers-listen" },
+          { name: "Connect", description: "Match French words to numbers \xB7 5 rounds", game: "numbers-connect" }
         ] },
         { slug: "etre", name: "\xCAtre", description: "To be \xB7 Present tense", children: [
           { name: "Listen & Remember", description: "Tap each word on cue \xB7 0.5\xD7 / 1\xD7 / 2\xD7", game: "etre-listen" },
@@ -937,7 +976,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       ["Left", "Down", "Up", "Right"].forEach((k, i) => get("p" + i).setAttribute("aria-label", tr(k)));
       const current = path[path.length - 1];
       menu.hidden = !!mode;
-      get("track").hidden = get("transport").hidden = !mode;
+      get("track").hidden = get("transport").hidden = !mode || !!mode.board;
+      get("connect").hidden = !mode?.board;
       breadcrumbs();
       get("cover").hidden = !!current;
       get("selection").hidden = !current;
@@ -1053,7 +1093,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           return true;
         }
         if (mode)
-          return false;
+          return !!mode.board;
         if (e.code === "ArrowDown" || e.code === "ArrowUp") {
           e.preventDefault();
           const items = Array.from(list.querySelectorAll("button:not(:disabled)"));
@@ -1065,6 +1105,179 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         return true;
       }
     };
+  }
+
+  // connect.ts
+  function shuffled(items) {
+    const copy = items.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+  function numberConnect(next, volume) {
+    const pairs2 = numbers_default.map(([n, word]) => ({ left: word, right: n, clip: "./audio/number-" + n + ".wav" }));
+    const rounds = [0, 4, 9, 15, 22].map((start2, i, starts) => pairs2.slice(start2, starts[i + 1]));
+    return matchingGame("numbers-connect", rounds, next, volume);
+  }
+  function matchingGame(id, rounds, next, volume) {
+    const get = (key2) => document.querySelector("#" + key2);
+    const board = get("pairGame"), message = get("pairMessage"), advance = get("advancePairs"), result = get("pairScore");
+    const total = rounds.flat().length;
+    let round = 0, firstTry = 0;
+    let context;
+    let voice;
+    let request = 0;
+    function stop() {
+      request++;
+      voice?.stop();
+      voice = void 0;
+    }
+    async function pronounce(pair) {
+      stop();
+      const token = request;
+      try {
+        const ctx2 = context ??= new AudioContext();
+        await ctx2.resume();
+        const buffer = await ctx2.decodeAudioData(await (await getAudio(pair.clip)).arrayBuffer());
+        if (token !== request)
+          return;
+        const gain = ctx2.createGain();
+        gain.gain.value = volume();
+        voice = ctx2.createBufferSource();
+        voice.buffer = buffer;
+        voice.connect(gain).connect(ctx2.destination);
+        voice.start();
+      } catch {
+        if (token === request)
+          message.textContent = "Audio unavailable. You can still match the cards.";
+      }
+    }
+    function finish() {
+      const score = Math.round(100 * firstTry / total);
+      saveScore(id, score);
+      board.hidden = true;
+      result.hidden = false;
+      result.textContent = score + "%";
+      const praise = score === 100 ? "Perfect round of matches!" : score >= 90 ? "Excellent work!" : score >= 80 ? "Great work!" : score >= 70 ? "Good progress!" : "Keep practising!";
+      message.textContent = praise + " " + firstTry + " of " + total + " pairs matched on the first try.";
+      const action = next();
+      advance.textContent = action.label;
+      advance.onclick = action.run;
+      advance.focus();
+    }
+    function deal() {
+      stop();
+      result.hidden = true;
+      board.hidden = false;
+      advance.hidden = true;
+      const pairs2 = rounds[round], n = pairs2.length;
+      const words = get("words"), digits = get("digits"), wires = get("wires");
+      words.replaceChildren();
+      digits.replaceChildren();
+      wires.replaceChildren();
+      get("roundNo").textContent = "Round " + (round + 1) + " / " + rounds.length;
+      message.textContent = "Select a word to hear it. Aim for first-try matches.";
+      const missed = /* @__PURE__ */ new Set();
+      let matches = 0;
+      function progress() {
+        get("pairCount").textContent = matches + " / " + n + " matched";
+      }
+      progress();
+      let selected;
+      const cards = [];
+      function clear(card) {
+        card.button.className = "";
+        card.button.setAttribute("aria-pressed", "false");
+      }
+      function choose(card) {
+        if (card.button.disabled)
+          return;
+        for (const other of cards)
+          if (other.button.className === "wrong")
+            clear(other);
+        if (card.word)
+          pronounce(card.pair);
+        const previous2 = selected;
+        if (previous2)
+          clear(previous2);
+        selected = void 0;
+        if (previous2 === card) {
+          message.textContent = "Selection cleared.";
+          return;
+        }
+        if (!previous2 || previous2.word === card.word) {
+          selected = card;
+          card.button.className = "picked";
+          card.button.setAttribute("aria-pressed", "true");
+          message.textContent = card.word ? "Choose the matching number." : "Choose the French word.";
+          return;
+        }
+        const [left2, right2] = card.word ? [card, previous2] : [previous2, card];
+        if (left2.pair !== right2.pair) {
+          missed.add(left2.pair);
+          left2.button.className = right2.button.className = "wrong";
+          message.textContent = "Try again. " + left2.pair.left + " doesn\u2019t match " + right2.pair.right + ".";
+          return;
+        }
+        if (!missed.has(left2.pair))
+          firstTry++;
+        for (const c of [left2, right2]) {
+          c.button.disabled = true;
+          c.button.className = "locked";
+        }
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        const y = (c) => 100 * (c.index + 0.5) / n;
+        line.setAttribute("d", "M0 " + y(left2) + " C45 " + y(left2) + " 55 " + y(right2) + " 100 " + y(right2));
+        wires.append(line);
+        matches++;
+        progress();
+        message.textContent = "Correct! " + left2.pair.left + " = " + right2.pair.right;
+        if (matches === n) {
+          advance.hidden = false;
+          if (round === rounds.length - 1) {
+            finish();
+            return;
+          }
+          message.textContent = "Round complete! " + (n - missed.size) + " of " + n + " on the first try.";
+          advance.textContent = "Next Round";
+          advance.onclick = () => {
+            round++;
+            deal();
+          };
+          advance.focus();
+        } else
+          cards.find((c) => !c.button.disabled)?.button.focus({ preventScroll: true });
+      }
+      const left = shuffled(pairs2), right = shuffled(pairs2);
+      if (left.every((p, i) => right[i] === p))
+        right.push(right.shift());
+      for (const word of [true, false]) {
+        const column = word ? words : digits;
+        (word ? left : right).forEach((pair, index) => {
+          const button = document.createElement("button");
+          const card = { button, pair, word, index };
+          cards.push(card);
+          button.textContent = word ? pair.left : pair.right;
+          clear(card);
+          button.onclick = () => choose(card);
+          column.append(button);
+        });
+      }
+      cards[0].button.focus({ preventScroll: true });
+    }
+    function enter() {
+      round = firstTry = 0;
+      deal();
+    }
+    get("retryPairs").onclick = enter;
+    return { board: true, enter, leave() {
+      stop();
+      context?.close();
+      context = void 0;
+      return true;
+    } };
   }
 
   // main.ts
@@ -1596,6 +1809,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     draw(waveTime);
   }
   var { menuKey, finishAction } = createMenu({
+    "numbers-connect": numberConnect(() => finishAction(), () => Number(vol.value) / 100),
     "numbers-listen": lessonMode("numbers-listen"),
     "alphabet-listen": lessonMode("alphabet-listen"),
     "etre-listen": lessonMode("etre-listen")
