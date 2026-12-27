@@ -11,14 +11,14 @@ groups = [
 ]
 def phrase(price):
     dollars, cents = divmod(price, 100)
-    text = 'Ça fait ' + names[dollars] + (' dollar' if dollars == 1 else ' dollars')
+    text = names[dollars]
     if cents:
         word = names.get(cents) or names[cents//10*10]+'-'+names[cents%10]
         if cents == 75: word = 'soixante-quinze'
         if cents in (85, 95):
             word = 'quatre-vingt-' + names[cents-80]
-        text += ' et ' + word + ' sous'
-    return text + '.'
+        text += ' virgule ' + ('zéro ' if cents < 10 else '') + word
+    return text
 
 rows = [[[p, phrase(p)] for p in group] for group in groups]
 Path('checkout.json').write_text(json.dumps(rows,ensure_ascii=False,indent=1)+'\n')

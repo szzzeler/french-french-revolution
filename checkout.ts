@@ -77,7 +77,7 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
   get('purchase').textContent=order.item
   get('store').textContent=order.shop
   get('sumTitle').textContent='Your payment'
-  get('cashHint').textContent=round>=4?'Pay the exact amount. In Québec, “sous” means cents.':'Listen to the cashier. Tap cash to pay the exact amount.'
+  get('cashHint').textContent=round>=4?'“Virgule” marks the decimal point. Pay the exact amount.':'Listen to the cashier. Tap cash to pay the exact amount.'
   caption.textContent=order.phrase
   caption.hidden=true
   pay.textContent='Pay'

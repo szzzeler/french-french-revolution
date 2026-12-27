@@ -460,7 +460,11 @@ const amounts=[5000,2000,1000,500,200,100,25,10,5]
 const cash=nodes['#wallet'].children
 const pay=nodes['#payCash']
 const allPrices=prices.flat()
-for(const [price] of allPrices){
+for(const [price,spoken] of allPrices){
+ assert.doesNotMatch(spoken,/ça fait|dollar|sous/i)
+ if(price%100===0)assert.equal(spoken,numbers.find(([n])=>Number(n)===price/100)[1])
+ else assert.ok(spoken.includes(' virgule '))
+ if(price===505)assert.equal(spoken,'cinq virgule zéro cinq')
  assert.equal(price%5,0)
  const wav=fs.readFileSync('public/audio/price-'+price+'.wav')
  assert.equal(wav.toString('ascii',0,4),'RIFF')

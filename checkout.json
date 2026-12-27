@@ -2,211 +2,211 @@
  [
   [
    100,
-   "Ça fait un dollar."
+   "un"
   ],
   [
    200,
-   "Ça fait deux dollars."
+   "deux"
   ],
   [
    300,
-   "Ça fait trois dollars."
+   "trois"
   ],
   [
    400,
-   "Ça fait quatre dollars."
+   "quatre"
   ],
   [
    500,
-   "Ça fait cinq dollars."
+   "cinq"
   ],
   [
    600,
-   "Ça fait six dollars."
+   "six"
   ],
   [
    700,
-   "Ça fait sept dollars."
+   "sept"
   ],
   [
    800,
-   "Ça fait huit dollars."
+   "huit"
   ],
   [
    900,
-   "Ça fait neuf dollars."
+   "neuf"
   ],
   [
    1000,
-   "Ça fait dix dollars."
+   "dix"
   ]
  ],
  [
   [
    1100,
-   "Ça fait onze dollars."
+   "onze"
   ],
   [
    1200,
-   "Ça fait douze dollars."
+   "douze"
   ],
   [
    1300,
-   "Ça fait treize dollars."
+   "treize"
   ],
   [
    1400,
-   "Ça fait quatorze dollars."
+   "quatorze"
   ],
   [
    1500,
-   "Ça fait quinze dollars."
+   "quinze"
   ],
   [
    1600,
-   "Ça fait seize dollars."
+   "seize"
   ],
   [
    1700,
-   "Ça fait dix-sept dollars."
+   "dix-sept"
   ],
   [
    1800,
-   "Ça fait dix-huit dollars."
+   "dix-huit"
   ],
   [
    1900,
-   "Ça fait dix-neuf dollars."
+   "dix-neuf"
   ],
   [
    2000,
-   "Ça fait vingt dollars."
+   "vingt"
   ]
  ],
  [
   [
    3000,
-   "Ça fait trente dollars."
+   "trente"
   ],
   [
    4000,
-   "Ça fait quarante dollars."
+   "quarante"
   ],
   [
    5000,
-   "Ça fait cinquante dollars."
+   "cinquante"
   ],
   [
    6000,
-   "Ça fait soixante dollars."
+   "soixante"
   ],
   [
    7000,
-   "Ça fait soixante-dix dollars."
+   "soixante-dix"
   ],
   [
    8000,
-   "Ça fait quatre-vingts dollars."
+   "quatre-vingts"
   ],
   [
    9000,
-   "Ça fait quatre-vingt-dix dollars."
+   "quatre-vingt-dix"
   ],
   [
    10000,
-   "Ça fait cent dollars."
+   "cent"
   ]
  ],
  [
   [
    125,
-   "Ça fait un dollar et vingt-cinq sous."
+   "un virgule vingt-cinq"
   ],
   [
    250,
-   "Ça fait deux dollars et cinquante sous."
+   "deux virgule cinquante"
   ],
   [
    375,
-   "Ça fait trois dollars et soixante-quinze sous."
+   "trois virgule soixante-quinze"
   ],
   [
    410,
-   "Ça fait quatre dollars et dix sous."
+   "quatre virgule dix"
   ],
   [
    505,
-   "Ça fait cinq dollars et cinq sous."
+   "cinq virgule zéro cinq"
   ],
   [
    620,
-   "Ça fait six dollars et vingt sous."
+   "six virgule vingt"
   ],
   [
    850,
-   "Ça fait huit dollars et cinquante sous."
+   "huit virgule cinquante"
   ],
   [
    990,
-   "Ça fait neuf dollars et quatre-vingt-dix sous."
+   "neuf virgule quatre-vingt-dix"
   ],
   [
    1025,
-   "Ça fait dix dollars et vingt-cinq sous."
+   "dix virgule vingt-cinq"
   ],
   [
    1550,
-   "Ça fait quinze dollars et cinquante sous."
+   "quinze virgule cinquante"
   ]
  ],
  [
   [
    185,
-   "Ça fait un dollar et quatre-vingt-cinq sous."
+   "un virgule quatre-vingt-cinq"
   ],
   [
    340,
-   "Ça fait trois dollars et quarante sous."
+   "trois virgule quarante"
   ],
   [
    565,
-   "Ça fait cinq dollars et soixante-cinq sous."
+   "cinq virgule soixante-cinq"
   ],
   [
    720,
-   "Ça fait sept dollars et vingt sous."
+   "sept virgule vingt"
   ],
   [
    895,
-   "Ça fait huit dollars et quatre-vingt-quinze sous."
+   "huit virgule quatre-vingt-quinze"
   ],
   [
    1245,
-   "Ça fait douze dollars et quarante-cinq sous."
+   "douze virgule quarante-cinq"
   ],
   [
    1490,
-   "Ça fait quatorze dollars et quatre-vingt-dix sous."
+   "quatorze virgule quatre-vingt-dix"
   ],
   [
    1675,
-   "Ça fait seize dollars et soixante-quinze sous."
+   "seize virgule soixante-quinze"
   ],
   [
    1815,
-   "Ça fait dix-huit dollars et quinze sous."
+   "dix-huit virgule quinze"
   ],
   [
    2055,
-   "Ça fait vingt dollars et cinquante-cinq sous."
+   "vingt virgule cinquante-cinq"
   ],
   [
    3070,
-   "Ça fait trente dollars et soixante-dix sous."
+   "trente virgule soixante-dix"
   ],
   [
    5080,
-   "Ça fait cinquante dollars et quatre-vingts sous."
+   "cinquante virgule quatre-vingts"
   ]
  ]
 ]
