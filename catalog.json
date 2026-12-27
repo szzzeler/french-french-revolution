@@ -2,7 +2,7 @@
  "name":"Choose a level",
  "children":[
   {"slug":"beginner","name":"Beginner","description":"Start with the basics","children":[
-   {"slug":"alphabet","name":"L’alphabet","description":"French letter names · A to Z","children":[
+   {"slug":"alphabet","name":"L’alphabet","description":"French alphabets · A to Z","children":[
     {"name":"Listen & Repeat","description":"Practise each letter, then tap along","game":"alphabet-listen"}
    ]},
    {"slug":"numbers","name":"Les nombres","description":"Count from 0 to 20, then by tens to 100","children":[
