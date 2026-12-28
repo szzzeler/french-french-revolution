@@ -31,9 +31,15 @@
 <button id="soundReplay" class="audio-replay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button>
 </div>
 <div id="soundGrid" role="group" aria-label="Choose a letter"></div>
-<div id="soundResult" hidden></div>
+<div id="soundSummary" hidden>
+<div id="soundResult" tabindex="-1" role="heading" aria-level="2"></div>
+<div id="soundPraise"></div>
+<div id="soundTotal"></div>
+<div id="soundReview" role="group" aria-label="Replay letters in round order"></div>
+</div>
 <div id="soundMessage" role="status"></div>
-<button id="soundNext" hidden></button>
+<div id="soundActions"><button id="soundNext" hidden></button>
+<button id="soundAgain" class="restart" hidden>Play again</button></div>
 </section>
 <section id="connect" hidden aria-label="Connect">
 <div class="tag">02 / LES NOMBRES</div>

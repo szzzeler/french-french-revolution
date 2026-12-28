@@ -687,6 +687,12 @@ for(const correct of [10,6,0]){
   nodes['#soundNext'].click();await settle()
  }
  assert.equal(nodes['#soundResult'].textContent,correct*10+'%')
+ const recap=nodes['#soundReview'].children
+ assert.deepEqual(recap.map(t=>t.textContent),[...heard])
+ assert.equal(recap.filter(t=>t.className==='hit').length,correct)
+ recap[0].click();await settle()
+ assert.equal(spokenLetter,recap[0].textContent)
+ assert.equal(loops,0)
  assert.equal(nodes['#soundNext'].textContent,'Next Level')
 }
 assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.alphabet-sound-match')),{best:100,last:0})

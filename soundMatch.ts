@@ -14,6 +14,7 @@ export function soundMatch(next:()=>{label:string,run:()=>void},volume:()=>numbe
   message.textContent='Audio unavailable. Try Replay or restart the exercise.'
  })
  let deck:string[]=[],round=0,hits=0,answered=false
+ const results:boolean[]=[]
  function play(){
   audio.pronounce('./audio/letter-'+deck[round]+'.wav')
  }
@@ -35,6 +36,7 @@ export function soundMatch(next:()=>{label:string,run:()=>void},volume:()=>numbe
     if(answered)return
     answered=true
     const correct=letter===target
+    results.push(correct)
     if(correct)hits++
     else {tile.className='wrong';play()}
     for(const button of tiles){
@@ -61,11 +63,23 @@ export function soundMatch(next:()=>{label:string,run:()=>void},volume:()=>numbe
   const score=Math.round(hits*100/rounds)
   saveScore('alphabet-sound-match',score)
   grid.hidden=replay.hidden=get('Rule').hidden=true
-  get('Round').textContent='Complete'
-  get('Score').textContent=hits+' / '+rounds+' correct'
+  get('').className='finished'
+  get('Summary').hidden=get('Again').hidden=false
   get('Result').textContent=score+'%'
-  get('Result').hidden=false
-  message.textContent=score===100?'Perfect! You recognised every letter.':score>=80?'Great listening! Try for all ten.':'Try again and replay the tricky sounds.'
+  get('Praise').textContent=score===100?'Perfect ear!':score>=90?'Almost perfect!':score>=80?'Great listening!':score>=70?'Nice work!':'Keep practising!'
+  get('Total').textContent=hits+' of '+rounds+' letters correct'
+  const review=get('Review')
+  review.replaceChildren()
+  deck.forEach((letter,i)=>{
+   const tile=document.createElement('button')
+   tile.className=results[i]?'hit':'missed'
+   tile.textContent=letter
+   tile.setAttribute('aria-label','Replay '+letter+(results[i]?', correct':', missed'))
+   tile.onclick=()=>audio.pronounce('./audio/letter-'+letter+'.wav')
+   review.append(tile)
+  })
+  message.textContent=score===100?'Tap any letter to hear it again.':'Tap a letter to listen again. × marks a miss.'
+  get('Result').focus()
   const action=next()
   advance.textContent=action.label
   advance.onclick=action.run
@@ -73,13 +87,15 @@ export function soundMatch(next:()=>{label:string,run:()=>void},volume:()=>numbe
  function enter(){
   deck=shuffled(alphabet).slice(0,rounds)
   round=hits=0
+  results.length=0
+  get('').className=''
+  get('Summary').hidden=get('Again').hidden=true
   advance.onclick=continueRound
   grid.hidden=replay.hidden=get('Rule').hidden=false
-  get('Result').hidden=true
   audio.start()
   ask()
  }
- get('Restart').onclick=enter
+ get('Again').onclick=get('Restart').onclick=enter
  replay.onclick=play
  return {board:'sound',enter,setMusic:audio.setMusic,leave(){audio.leave();return true}}
 }

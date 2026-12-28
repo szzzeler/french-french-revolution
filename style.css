@@ -304,3 +304,20 @@ button{border-radius:5px!important}
 #soundResult{text-align:center;font:italic 900 min(24vw,128px) Arial;color:var(--acid)}
 #soundMessage{min-height:2em}
 #soundRound{text-transform:uppercase;font:italic 900 clamp(17px,5vw,22px) Arial;color:var(--acid)}
+#sound.finished{text-align:center}
+#sound.finished .bingo-bar,#sound.finished .restart#soundRestart{display:none}
+#sound.finished .connect-head{justify-content:center}
+#sound.finished .connect-head strong{font-size:clamp(23px,6vw,32px)}
+#soundResult{font-size:clamp(82px,min(34vw,19vh),158px);line-height:1.05;letter-spacing:-.025em;padding-right:.06em;outline:none;text-shadow:0 3px 12px #0009}
+#soundPraise{font:italic 900 clamp(25px,7vw,40px)/1.1 Arial;letter-spacing:-.045em}
+#soundTotal{margin:6px 0 16px;color:#eee;font:700 15px Arial}
+#soundReview{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:400px;margin:auto}
+#soundReview button{position:relative;min-height:clamp(48px,8vh,68px);background:#11130e;color:var(--acid);border:1px solid #818e38;font:italic 900 clamp(23px,6vw,32px) Arial}
+#soundReview .missed{color:#ffada7;border-color:#e38983;background:#341718}
+#soundReview button::after{content:"✓";position:absolute;right:4px;top:2px;font:700 12px Arial}
+#soundReview .missed::after{content:"×";font-size:15px}
+#soundReview button:is(:hover,:active){border-color:white;color:white}
+#sound.finished #soundMessage{font:14px/1.35 Arial;margin:10px 0 16px;min-height:0}
+#sound.finished #soundActions{display:flex;justify-content:center;align-items:center;gap:12px}
+#sound.finished #soundNext{margin:0;padding:10px clamp(13px,5vw,28px);font-size:16px}
+#soundAgain{border:1px solid #929582;background:#10110e;color:var(--acid);font:bold 15px Arial;min-height:48px;padding:8px 12px}
