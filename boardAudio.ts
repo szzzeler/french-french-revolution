@@ -2,7 +2,7 @@ import {renderBeat} from './audio'
 
 export function boardAudio(volume:()=>number,message:HTMLElement,onError:()=>void){
  let context:AudioContext|undefined
- let voice:AudioBufferSourceNode|undefined
+ const voices:AudioBufferSourceNode[]=[]
  let started=false
  let enabled=true
  let loop:AudioBufferSourceNode|undefined
@@ -48,23 +48,28 @@ export function boardAudio(volume:()=>number,message:HTMLElement,onError:()=>voi
  let request=0
  function stop(){
   request++
-  voice?.stop()
-  voice=undefined
+  for(const voice of voices.splice(0))voice.stop()
  }
- async function pronounce(clip:string){
+ async function pronounce(clip:string|string[]){
   stop()
   const token=request
   try{
    const ctx=context??=new AudioContext()
    await ctx.resume()
-   const buffer=await ctx.decodeAudioData(await (await fetch(clip)).arrayBuffer())
+   const clips=typeof clip==='string'?[clip]:clip
+   const buffers=await Promise.all(clips.map(async url=>ctx.decodeAudioData(await (await fetch(url)).arrayBuffer())))
    if(token!==request)return
    const gain=ctx.createGain()
    gain.gain.value=volume()
-   voice=ctx.createBufferSource()
-   voice.buffer=buffer
-   voice.connect(gain).connect(ctx.destination)
-   voice.start()
+   let time=ctx.currentTime
+   for(const buffer of buffers){
+    const voice=ctx.createBufferSource()
+    voices.push(voice)
+    voice.buffer=buffer
+    voice.connect(gain).connect(ctx.destination)
+    voice.start(time)
+    time+=Math.max(.85,buffer.duration+.18)
+   }
   }catch{if(token===request)onError()}
  }
  function start(){

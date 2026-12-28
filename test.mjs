@@ -7,7 +7,7 @@ function node(){return {words:[],children:[],playbackRate:{},value:75,click(){re
 class AudioContext{
  constructor(){audio=this;this.currentTime=0;this.sampleRate=44100}
  createBuffer(){return {getChannelData:()=>new Float32Array(5000)}}
- createGain=node;createBufferSource=node;createOscillator=node;createBiquadFilter=node
+ createGain=node;createBufferSource(){return node()}createOscillator=node;createBiquadFilter=node
  decodeAudioData(a){assert.equal(Buffer.from(a).toString('ascii',0,4),'RIFF');return {voice:true,duration:.5}}
  async resume(){} suspend(){} close(){}
 }
@@ -108,7 +108,7 @@ console.log('Title, levels, lessons, stages, exit and re-entry passed')
 
 nodes['#launch'].onclick()
 for(let depth=0;depth<2;depth++){
- assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?1:8)+" stages played"))
+ assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?1:9)+" stages played"))
  choices()[depth*2].onclick()
 }
 assert.ok(choices()[0].words.includes('Best 100%  ·  Last 50%'))
@@ -693,10 +693,67 @@ for(const correct of [10,6,0]){
  recap[0].click();await settle()
  assert.equal(spokenLetter,recap[0].textContent)
  assert.equal(loops,0)
- assert.equal(nodes['#soundNext'].textContent,'Next Level')
+ assert.equal(nodes['#soundNext'].textContent,'Next Stage')
 }
 assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.alphabet-sound-match')),{best:100,last:0})
 nodes['#soundNext'].click()
+assert.equal(keyboard.location.hash,'#alphabet-spell-it')
+console.log('Sound Match: 30 prompts, replay, corrections, scoring and next lesson passed')
+await settle()
+const scheduledLetters=[]
+AudioContext.prototype.decodeAudioData=function(a){
+ return {...decode.call(this,a),letter:letterAudio.get(Buffer.from(a).toString('base64'))}
+}
+AudioContext.prototype.createBufferSource=function(){
+ const source=node(),start=source.start,stop=source.stop
+ source.start=function(t){
+  if(this.buffer.letter)scheduledLetters.push({letter:this.buffer.letter,t,source:this})
+  start.call(this)
+ }
+ source.stop=function(){this.stopped=true;stop.call(this)}
+ return source
+}
+const typeLetter=key=>keyboard.onkeydown({key,code:key,target:nodes['#spellSlots'],preventDefault(){}})
+const spellKeys=nodes['#spellKeys'].children
+assert.equal(spellKeys.length,26)
+const tapLetter=key=>spellKeys.find(t=>t.textContent===key).click()
+const currentName=()=>scheduledLetters.filter(x=>!x.source.stopped).map(x=>x.letter).join('')
+for(const perfect of [true,false]){
+ nodes['#soundRestart'].click();await settle()
+ const namesPlayed=[]
+ for(let i=0;i<10;i++){
+  const name=currentName()
+  namesPlayed.push(name)
+  assert.ok(i<9?name.length===3+Math.floor(i/3):[6,7].includes(name.length))
+  assert.equal(nodes['#spellSlots'].children.length,name.length)
+  assert.equal(nodes['#spellCheck'].disabled,true)
+  nodes['#soundReplay'].click();nodes['#soundReplay'].click();await settle()
+  assert.equal(currentName(),name)
+  const voices=scheduledLetters.filter(x=>!x.source.stopped)
+  assert.ok(voices.every((x,k)=>!k||x.t-voices[k-1].t>=.8))
+  tapLetter('A');nodes['#spellErase'].click()
+  typeLetter('z');typeLetter('Backspace')
+  if(!perfect&&i===0)nodes['#spellSkip'].click()
+  else{
+   for(const ch of !perfect&&i===1?'ZZZ':name)i%2?tapLetter(ch):typeLetter(ch.toLowerCase())
+   assert.equal(nodes['#spellCheck'].disabled,false)
+   if(i%2)nodes['#spellCheck'].click()
+   else typeLetter('Enter')
+  }
+  await settle()
+  assert.equal(nodes['#spellSlots'].words.join(''),name)
+  assert.equal(nodes['#soundNext'].hidden,false)
+  assert.equal(currentName(),name)
+  nodes['#soundNext'].click();await settle()
+ }
+ assert.equal(new Set(namesPlayed).size,10)
+ assert.equal(nodes['#soundResult'].textContent,perfect?'100%':'80%')
+ assert.equal(nodes['#soundNext'].textContent,'Next Level')
+ nodes['#soundReview'].children[1].click();await settle()
+ assert.equal(currentName(),namesPlayed[1])
+}
+assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.alphabet-spell-it')),{best:100,last:80})
+nodes['#soundNext'].click()
 assert.equal(keyboard.location.hash,'#numbers-listen')
 assert.equal(nodes['#sound'].hidden,true)
-console.log('Sound Match: 30 prompts, replay, corrections, scoring and next lesson passed')
+console.log('Spell It: 20 names, letter scheduling, keyboard, touch, skip, review and navigation passed')

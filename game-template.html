@@ -24,13 +24,19 @@
 </div>
 <button id="start">▶ &nbsp; Start track</button></section>
 <section id="sound" hidden aria-label="Sound Match">
-<div class="tag">L’alphabet · Stage 02</div>
-<div class="connect-head"><strong role="heading" aria-level="1">Sound Match</strong><button id="soundRestart" class="restart">Restart</button></div>
+<div class="tag" id="soundTag">L’alphabet · Stage 02</div>
+<div class="connect-head"><strong role="heading" aria-level="1" id="soundTitle">Sound Match</strong><button id="soundRestart" class="restart">Restart</button></div>
 <p id="soundRule">Listen and tap the letter you hear.</p>
 <div class="bingo-bar"><div><span id="soundRound"></span><span id="soundScore"></span></div>
 <button id="soundReplay" class="audio-replay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button>
 </div>
 <div id="soundGrid" role="group" aria-label="Choose a letter"></div>
+<div id="spellPanel" hidden>
+<div id="spellSlots" role="group" tabindex="0" aria-live="polite"></div>
+<div id="spellControls">
+<div id="spellKeys" role="group" aria-label="Letter keyboard"></div>
+<div id="spellButtons"><button id="spellSkip">Skip</button><button id="spellErase">⌫ Delete</button><button id="spellCheck">Submit</button></div>
+</div></div>
 <div id="soundSummary" hidden>
 <div id="soundResult" tabindex="-1" role="heading" aria-level="2"></div>
 <div id="soundPraise"></div>

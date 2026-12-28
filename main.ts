@@ -398,6 +398,7 @@ musicButton.onclick=()=>{
 applyMusic()
 const {menuKey,finishAction}=createMenu({
  'alphabet-sound-match':sound,
+ 'alphabet-spell-it':sound.spell,
  'numbers-connect':connect,
  'numbers-checkout':checkout,
  'numbers-bingo':bingo,

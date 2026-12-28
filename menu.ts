@@ -2,7 +2,7 @@ import {lang,tr,select} from './languages'
 import {readScore,temporary} from './scores'
 import catalog from './catalog.json'
 type Entry={slug?:string,name:string,description?:string,game?:string,children?:Entry[]}
-type Mode={enter:()=>void,leave:()=>boolean,board?:string}
+type Mode={enter:()=>void,leave:()=>boolean,board?:string,keydown?:(e:KeyboardEvent)=>void}
 export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  const get=(id:string)=>document.querySelector<HTMLElement>('#'+id)!
  const menu=get('menu'),list=get('options'),launch=get('launch')
@@ -182,7 +182,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  return {finishAction,menuKey:(e:KeyboardEvent)=>{
  if(e.target===picker)return true
  if(e.code==='Escape'&&path.length){e.preventDefault();if(!e.repeat)goBack();return true}
- if(mode)return !!mode.board
+ if(mode){mode.keydown?.(e);return !!mode.board}
  if(e.code==='ArrowDown'||e.code==='ArrowUp'){
  e.preventDefault()
  const items=Array.from(list.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'))

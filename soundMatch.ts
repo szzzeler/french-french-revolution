@@ -1,3 +1,4 @@
+import {nameDeck,spellingInput} from './spell'
 import letters from './alphabet.json'
 import {shuffled} from './shuffle'
 import {boardAudio} from './boardAudio'
@@ -15,40 +16,60 @@ export function soundMatch(next:()=>{label:string,run:()=>void},volume:()=>numbe
  })
  let deck:string[]=[],round=0,hits=0,answered=false
  const results:boolean[]=[]
+ let spelling=false
+ const panel=document.querySelector<HTMLElement>('#spellPanel')!
+ function pronounce(text:string){
+  audio.pronounce([...text].map(letter=>'./audio/letter-'+letter+'.wav'))
+ }
+ const input=spellingInput(guess=>{
+  const target=deck[round]
+  const correct=guess===target
+  if(!correct)play()
+  message.textContent=correct?'Correct! '+target:(guess?'You typed '+guess+'. ':'Skipped. ')+'The name is '+target+'.'
+  record(correct)
+ })
+ function record(correct:boolean){
+  answered=true
+  results.push(correct)
+  if(correct)hits++
+  get('Score').textContent=hits+' correct'
+  advance.textContent=round===rounds-1?'See score':'Next round'
+  advance.hidden=false
+  advance.focus({preventScroll:true})
+ }
  function play(){
-  audio.pronounce('./audio/letter-'+deck[round]+'.wav')
+  pronounce(deck[round])
  }
  function ask(){
   answered=false
   const target=deck[round]
-  const group=groups.find(pair=>pair.includes(target))
-  const options=group?[...group]:[target]
-  options.push(...shuffled(alphabet.filter(ch=>!options.includes(ch))).slice(0,4-options.length))
   get('Round').textContent='Round '+(round+1)+' of '+rounds
   get('Score').textContent=hits+' correct'
   message.textContent='Replay as often as you like.'
   advance.hidden=true
+  if(spelling){
+   input.ask(target)
+   play()
+   return
+  }
+  const group=groups.find(pair=>pair.includes(target))
+  const options=group?[...group]:[target]
+  options.push(...shuffled(alphabet.filter(ch=>!options.includes(ch))).slice(0,4-options.length))
   grid.replaceChildren()
   const tiles=shuffled(options).map(letter=>{
    const tile=document.createElement('button')
    tile.textContent=letter
    tile.onclick=()=>{
     if(answered)return
-    answered=true
     const correct=letter===target
-    results.push(correct)
-    if(correct)hits++
-    else {tile.className='wrong';play()}
+    if(!correct) {tile.className='wrong';play()}
     for(const button of tiles){
      button.disabled=true
      if(button.textContent===target)button.className='marked'
     }
-    get('Score').textContent=hits+' correct'
     const ipa=letters.find(([ch])=>ch===target)![2]
     message.textContent=(correct?'Correct! ':'The answer is ')+target+' · /'+ipa+'/'
-    advance.textContent=round===rounds-1?'See score':'Next round'
-    advance.hidden=false
-    advance.focus({preventScroll:true})
+    record(correct)
    }
    grid.append(tile)
    return tile
@@ -61,41 +82,54 @@ export function soundMatch(next:()=>{label:string,run:()=>void},volume:()=>numbe
   if(++round<rounds){ask();return}
   audio.stop();audio.finish()
   const score=Math.round(hits*100/rounds)
-  saveScore('alphabet-sound-match',score)
+  saveScore(spelling?'alphabet-spell-it':'alphabet-sound-match',score)
+  panel.hidden=true
   grid.hidden=replay.hidden=get('Rule').hidden=true
   get('').className='finished'
   get('Summary').hidden=get('Again').hidden=false
   get('Result').textContent=score+'%'
   get('Praise').textContent=score===100?'Perfect ear!':score>=90?'Almost perfect!':score>=80?'Great listening!':score>=70?'Nice work!':'Keep practising!'
-  get('Total').textContent=hits+' of '+rounds+' letters correct'
+  get('Total').textContent=hits+' of '+rounds+(spelling?' names correct':' letters correct')
   const review=get('Review')
+  review.setAttribute('aria-label',spelling?'Replay names in round order':'Replay letters in round order')
   review.replaceChildren()
   deck.forEach((letter,i)=>{
    const tile=document.createElement('button')
    tile.className=results[i]?'hit':'missed'
    tile.textContent=letter
    tile.setAttribute('aria-label','Replay '+letter+(results[i]?', correct':', missed'))
-   tile.onclick=()=>audio.pronounce('./audio/letter-'+letter+'.wav')
+   tile.onclick=()=>pronounce(letter)
    review.append(tile)
   })
   message.textContent=score===100?'Tap any letter to hear it again.':'Tap a letter to listen again. × marks a miss.'
+  if(spelling)message.textContent='Tap a name to hear it spelled again.'
   get('Result').focus()
   const action=next()
   advance.textContent=action.label
   advance.onclick=action.run
  }
  function enter(){
-  deck=shuffled(alphabet).slice(0,rounds)
+  deck=spelling?nameDeck():shuffled(alphabet).slice(0,rounds)
+  const title=spelling?'Spell It':'Sound Match'
+  get('').setAttribute('aria-label',title)
+  get('Title').textContent=title
+  get('Tag').textContent='L’alphabet · Stage '+(spelling?'03':'02')
+  get('Rule').textContent=spelling?'Listen to the letters. Type or tap the name.':'Listen and tap the letter you hear.'
+  panel.hidden=!spelling
+  grid.hidden=spelling
+  get('Review').className=spelling?'names':''
   round=hits=0
   results.length=0
   get('').className=''
   get('Summary').hidden=get('Again').hidden=true
   advance.onclick=continueRound
-  grid.hidden=replay.hidden=get('Rule').hidden=false
+  replay.hidden=get('Rule').hidden=false
   audio.start()
   ask()
  }
  get('Again').onclick=get('Restart').onclick=enter
  replay.onclick=play
- return {board:'sound',enter,setMusic:audio.setMusic,leave(){audio.leave();return true}}
+ const shared={board:'sound',setMusic:audio.setMusic,leave(){audio.leave();return true}}
+ return {...shared,enter(){spelling=false;enter()},
+  spell:{...shared,keydown:input.keydown,enter(){spelling=true;enter()}}}
 }

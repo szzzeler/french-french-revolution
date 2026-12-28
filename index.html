@@ -321,6 +321,20 @@ button{border-radius:5px!important}
 #sound.finished #soundActions{display:flex;justify-content:center;align-items:center;gap:12px}
 #sound.finished #soundNext{margin:0;padding:10px clamp(13px,5vw,28px);font-size:16px}
 #soundAgain{border:1px solid #929582;background:#10110e;color:var(--acid);font:bold 15px Arial;min-height:48px;padding:8px 12px}
+#spellSlots,#spellKeys,#spellButtons{display:flex;justify-content:center;gap:clamp(4px,1vw,7px)}
+#spellSlots{margin:18px auto;outline-offset:4px}
+#spellSlots span{display:grid;place-items:center;width:12%;height:clamp(44px,8vh,72px);font:italic 900 clamp(24px,7vw,40px) Arial;background:#10110ef5;border-bottom:3px solid #797a70}
+#spellSlots :is(.current,.right){color:var(--acid);border-color:var(--acid)}
+#spellSlots .fix{color:#ffada7;border-color:#ffada7}
+#spellKeys{flex-wrap:wrap}
+#spellKeys button{width:13%;height:clamp(42px,6.5vh,60px);background:#131412fa;border:1px solid #717365;font:italic 900 clamp(18px,5vw,25px) Arial;padding:0}
+#spellButtons{margin:12px 0}
+#spellButtons button{flex:1;min-height:44px;font:bold 15px Arial;background:#121410;border:1px solid #86887c;padding:4px}
+#spellButtons #spellCheck,#spellKeys button:active{background:var(--acid);color:#090a09}
+#spellButtons button:disabled{opacity:.5}
+#soundReview.names{grid-template-columns:repeat(2,1fr)}
+#soundReview.names button{min-height:44px;font-size:clamp(16px,4vw,22px);padding:4px 17px}
+#spellSlots:focus{outline:none}#spellSlots:focus .current{box-shadow:inset 0 0 0 1px var(--acid)}#spellSlots:focus:not(:has(.current)) span{border-color:var(--acid)}
 </style></head>
 <body>
 <button id="beatSwitch" hidden aria-label="Mute background music" title="Mute background music">
@@ -347,13 +361,19 @@ button{border-radius:5px!important}
 </div>
 <button id="start">▶ &nbsp; Start track</button></section>
 <section id="sound" hidden aria-label="Sound Match">
-<div class="tag">L’alphabet · Stage 02</div>
-<div class="connect-head"><strong role="heading" aria-level="1">Sound Match</strong><button id="soundRestart" class="restart">Restart</button></div>
+<div class="tag" id="soundTag">L’alphabet · Stage 02</div>
+<div class="connect-head"><strong role="heading" aria-level="1" id="soundTitle">Sound Match</strong><button id="soundRestart" class="restart">Restart</button></div>
 <p id="soundRule">Listen and tap the letter you hear.</p>
 <div class="bingo-bar"><div><span id="soundRound"></span><span id="soundScore"></span></div>
 <button id="soundReplay" class="audio-replay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button>
 </div>
 <div id="soundGrid" role="group" aria-label="Choose a letter"></div>
+<div id="spellPanel" hidden>
+<div id="spellSlots" role="group" tabindex="0" aria-live="polite"></div>
+<div id="spellControls">
+<div id="spellKeys" role="group" aria-label="Letter keyboard"></div>
+<div id="spellButtons"><button id="spellSkip">Skip</button><button id="spellErase">⌫ Delete</button><button id="spellCheck">Submit</button></div>
+</div></div>
 <div id="soundSummary" hidden>
 <div id="soundResult" tabindex="-1" role="heading" aria-level="2"></div>
 <div id="soundPraise"></div>
@@ -1028,7 +1048,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       { slug: "beginner", name: "Beginner", description: "Start with the basics", children: [
         { slug: "alphabet", name: "L\u2019alphabet", description: "French alphabets \xB7 A to Z", children: [
           { name: "Listen & Repeat", description: "Practise each letter, then tap along", game: "alphabet-listen" },
-          { name: "Sound Match", description: "Hear a letter and pick its match \xB7 10 rounds", game: "alphabet-sound-match" }
+          { name: "Sound Match", description: "Hear a letter and pick its match \xB7 10 rounds", game: "alphabet-sound-match" },
+          { name: "Spell It", description: "Listen and spell 10 names \xB7 3 to 7 letters", game: "alphabet-spell-it" }
         ] },
         { slug: "numbers", name: "Les nombres", description: "Count from 0 to 20, then by tens to 100", children: [
           { name: "Listen & Repeat", description: "French then English \xB7 58 taps", game: "numbers-listen" },
@@ -1110,13 +1131,13 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       trail.replaceChildren();
       trail.hidden = !path.length;
       const numbered = (entry, depth) => String(selected[depth] + 1).padStart(2, "0") + " / " + tr(entry.name);
-      const names = path.map((entry, i) => i ? numbered(entry, i) : "Menu");
+      const names2 = path.map((entry, i) => i ? numbered(entry, i) : "Menu");
       if (path.length)
-        names.unshift("Home");
+        names2.unshift("Home");
       if (mode)
-        names.push(numbered(path[path.length - 1].children[selected[path.length]], path.length));
-      names.forEach((name, i) => {
-        const here = i === names.length - 1;
+        names2.push(numbered(path[path.length - 1].children[selected[path.length]], path.length));
+      names2.forEach((name, i) => {
+        const here = i === names2.length - 1;
         const part = document.createElement(here ? "span" : "button");
         part.textContent = name;
         if (i === 0)
@@ -1297,8 +1318,10 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
             goBack();
           return true;
         }
-        if (mode)
+        if (mode) {
+          mode.keydown?.(e);
           return !!mode.board;
+        }
         if (e.code === "ArrowDown" || e.code === "ArrowUp") {
           e.preventDefault();
           const items2 = Array.from(list.querySelectorAll("button:not(:disabled)"));
@@ -1322,10 +1345,92 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     return copy;
   }
 
+  // spell.ts
+  var names = [
+    ["LUC", "MIA", "EVA", "SAM", "TOM", "LOU", "MAX", "KIM"],
+    ["PAUL", "EMMA", "HUGO", "JADE", "LINA", "ANNA", "MARC", "NOAH"],
+    ["MARIE", "LOUIS", "ALICE", "SARAH", "JULES", "SIMON", "JULIE", "CLARA"],
+    ["MARTIN", "JULIEN", "CAMILLE", "GABRIEL", "ANTOINE", "CHARLES"]
+  ];
+  function nameDeck() {
+    return names.flatMap((group, i) => shuffled(group).slice(0, [3, 3, 3, 1][i]));
+  }
+  function spellingInput(submit) {
+    const get = (id) => document.querySelector("#spell" + id);
+    const keys2 = get("Keys"), slots = get("Slots"), check = get("Check"), erase = get("Erase");
+    let answer = "", guess = "", locked = true;
+    function draw2() {
+      slots.replaceChildren();
+      const text = locked ? answer : guess;
+      slots.setAttribute("aria-label", (locked ? "Answer: " : "Your spelling: ") + text.split("").join(" "));
+      for (let i = 0; i < answer.length; i++) {
+        const slot = document.createElement("span");
+        slot.textContent = text[i] || "";
+        slot.className = locked ? guess[i] === answer[i] ? "right" : "fix" : i === guess.length ? "current" : "";
+        slots.append(slot);
+      }
+      check.disabled = guess.length !== answer.length;
+      erase.disabled = !guess.length;
+    }
+    function finish(skip = false) {
+      if (locked || !skip && guess.length !== answer.length)
+        return;
+      locked = true;
+      if (skip)
+        guess = "";
+      get("Controls").hidden = true;
+      draw2();
+      submit(guess);
+    }
+    function type(key2) {
+      if (locked)
+        return;
+      if (key2 === "Backspace")
+        guess = guess.slice(0, -1);
+      else if (key2 === "Enter") {
+        finish();
+        return;
+      } else if (guess.length < answer.length)
+        guess += key2.toUpperCase();
+      draw2();
+    }
+    function keydown(e) {
+      if (locked || e.ctrlKey || e.altKey || e.metaKey)
+        return;
+      const key2 = e.key || "";
+      if (key2 === "Enter" && e.target !== slots && e.target !== document.body)
+        return;
+      if (!/^[a-z]$/i.test(key2) && key2 !== "Backspace" && key2 !== "Enter")
+        return;
+      e.preventDefault();
+      if (e.repeat && key2 !== "Backspace")
+        return;
+      slots.focus({ preventScroll: true });
+      type(key2);
+    }
+    for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+      const button = document.createElement("button");
+      button.textContent = letter;
+      button.onclick = () => type(letter);
+      keys2.append(button);
+    }
+    check.onclick = () => finish();
+    get("Skip").onclick = () => finish(true);
+    erase.onclick = () => type("Backspace");
+    return { keydown, ask(name) {
+      answer = name;
+      guess = "";
+      locked = false;
+      get("Controls").hidden = false;
+      draw2();
+      slots.focus({ preventScroll: true });
+    } };
+  }
+
   // boardAudio.ts
   function boardAudio(volume, message, onError) {
     let context;
-    let voice;
+    const voices = [];
     let started = false;
     let enabled = true;
     let loop;
@@ -1380,8 +1485,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     let request = 0;
     function stop() {
       request++;
-      voice?.stop();
-      voice = void 0;
+      for (const voice of voices.splice(0))
+        voice.stop();
     }
     async function pronounce(clip) {
       stop();
@@ -1389,15 +1494,21 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       try {
         const ctx2 = context ??= new AudioContext();
         await ctx2.resume();
-        const buffer = await ctx2.decodeAudioData(await (await getAudio(clip)).arrayBuffer());
+        const clips = typeof clip === "string" ? [clip] : clip;
+        const buffers = await Promise.all(clips.map(async (url) => ctx2.decodeAudioData(await (await getAudio(url)).arrayBuffer())));
         if (token !== request)
           return;
         const gain = ctx2.createGain();
         gain.gain.value = volume();
-        voice = ctx2.createBufferSource();
-        voice.buffer = buffer;
-        voice.connect(gain).connect(ctx2.destination);
-        voice.start();
+        let time = ctx2.currentTime;
+        for (const buffer of buffers) {
+          const voice = ctx2.createBufferSource();
+          voices.push(voice);
+          voice.buffer = buffer;
+          voice.connect(gain).connect(ctx2.destination);
+          voice.start(time);
+          time += Math.max(0.85, buffer.duration + 0.18);
+        }
       } catch {
         if (token === request)
           onError();
@@ -1453,19 +1564,47 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     });
     let deck = [], round = 0, hits = 0, answered = false;
     const results = [];
+    let spelling = false;
+    const panel = document.querySelector("#spellPanel");
+    function pronounce(text) {
+      audio.pronounce([...text].map((letter) => "./audio/letter-" + letter + ".wav"));
+    }
+    const input = spellingInput((guess) => {
+      const target = deck[round];
+      const correct = guess === target;
+      if (!correct)
+        play2();
+      message.textContent = correct ? "Correct! " + target : (guess ? "You typed " + guess + ". " : "Skipped. ") + "The name is " + target + ".";
+      record(correct);
+    });
+    function record(correct) {
+      answered = true;
+      results.push(correct);
+      if (correct)
+        hits++;
+      get("Score").textContent = hits + " correct";
+      advance.textContent = round === rounds - 1 ? "See score" : "Next round";
+      advance.hidden = false;
+      advance.focus({ preventScroll: true });
+    }
     function play2() {
-      audio.pronounce("./audio/letter-" + deck[round] + ".wav");
+      pronounce(deck[round]);
     }
     function ask() {
       answered = false;
       const target = deck[round];
-      const group = groups.find((pair) => pair.includes(target));
-      const options = group ? [...group] : [target];
-      options.push(...shuffled(alphabet2.filter((ch) => !options.includes(ch))).slice(0, 4 - options.length));
       get("Round").textContent = "Round " + (round + 1) + " of " + rounds;
       get("Score").textContent = hits + " correct";
       message.textContent = "Replay as often as you like.";
       advance.hidden = true;
+      if (spelling) {
+        input.ask(target);
+        play2();
+        return;
+      }
+      const group = groups.find((pair) => pair.includes(target));
+      const options = group ? [...group] : [target];
+      options.push(...shuffled(alphabet2.filter((ch) => !options.includes(ch))).slice(0, 4 - options.length));
       grid2.replaceChildren();
       const tiles = shuffled(options).map((letter) => {
         const tile = document.createElement("button");
@@ -1473,12 +1612,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         tile.onclick = () => {
           if (answered)
             return;
-          answered = true;
           const correct = letter === target;
-          results.push(correct);
-          if (correct)
-            hits++;
-          else {
+          if (!correct) {
             tile.className = "wrong";
             play2();
           }
@@ -1487,12 +1622,9 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
             if (button.textContent === target)
               button.className = "marked";
           }
-          get("Score").textContent = hits + " correct";
           const ipa = alphabet_default.find(([ch]) => ch === target)[2];
           message.textContent = (correct ? "Correct! " : "The answer is ") + target + " \xB7 /" + ipa + "/";
-          advance.textContent = round === rounds - 1 ? "See score" : "Next round";
-          advance.hidden = false;
-          advance.focus({ preventScroll: true });
+          record(correct);
         };
         grid2.append(tile);
         return tile;
@@ -1510,46 +1642,69 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       audio.stop();
       audio.finish();
       const score = Math.round(hits * 100 / rounds);
-      saveScore("alphabet-sound-match", score);
+      saveScore(spelling ? "alphabet-spell-it" : "alphabet-sound-match", score);
+      panel.hidden = true;
       grid2.hidden = replay.hidden = get("Rule").hidden = true;
       get("").className = "finished";
       get("Summary").hidden = get("Again").hidden = false;
       get("Result").textContent = score + "%";
       get("Praise").textContent = score === 100 ? "Perfect ear!" : score >= 90 ? "Almost perfect!" : score >= 80 ? "Great listening!" : score >= 70 ? "Nice work!" : "Keep practising!";
-      get("Total").textContent = hits + " of " + rounds + " letters correct";
+      get("Total").textContent = hits + " of " + rounds + (spelling ? " names correct" : " letters correct");
       const review = get("Review");
+      review.setAttribute("aria-label", spelling ? "Replay names in round order" : "Replay letters in round order");
       review.replaceChildren();
       deck.forEach((letter, i) => {
         const tile = document.createElement("button");
         tile.className = results[i] ? "hit" : "missed";
         tile.textContent = letter;
         tile.setAttribute("aria-label", "Replay " + letter + (results[i] ? ", correct" : ", missed"));
-        tile.onclick = () => audio.pronounce("./audio/letter-" + letter + ".wav");
+        tile.onclick = () => pronounce(letter);
         review.append(tile);
       });
       message.textContent = score === 100 ? "Tap any letter to hear it again." : "Tap a letter to listen again. \xD7 marks a miss.";
+      if (spelling)
+        message.textContent = "Tap a name to hear it spelled again.";
       get("Result").focus();
       const action = next();
       advance.textContent = action.label;
       advance.onclick = action.run;
     }
     function enter() {
-      deck = shuffled(alphabet2).slice(0, rounds);
+      deck = spelling ? nameDeck() : shuffled(alphabet2).slice(0, rounds);
+      const title2 = spelling ? "Spell It" : "Sound Match";
+      get("").setAttribute("aria-label", title2);
+      get("Title").textContent = title2;
+      get("Tag").textContent = "L\u2019alphabet \xB7 Stage " + (spelling ? "03" : "02");
+      get("Rule").textContent = spelling ? "Listen to the letters. Type or tap the name." : "Listen and tap the letter you hear.";
+      panel.hidden = !spelling;
+      grid2.hidden = spelling;
+      get("Review").className = spelling ? "names" : "";
       round = hits = 0;
       results.length = 0;
       get("").className = "";
       get("Summary").hidden = get("Again").hidden = true;
       advance.onclick = continueRound;
-      grid2.hidden = replay.hidden = get("Rule").hidden = false;
+      replay.hidden = get("Rule").hidden = false;
       audio.start();
       ask();
     }
     get("Again").onclick = get("Restart").onclick = enter;
     replay.onclick = play2;
-    return { board: "sound", enter, setMusic: audio.setMusic, leave() {
+    const shared = { board: "sound", setMusic: audio.setMusic, leave() {
       audio.leave();
       return true;
     } };
+    return {
+      ...shared,
+      enter() {
+        spelling = false;
+        enter();
+      },
+      spell: { ...shared, keydown: input.keydown, enter() {
+        spelling = true;
+        enter();
+      } }
+    };
   }
 
   // connect.ts
@@ -2870,6 +3025,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   applyMusic();
   var { menuKey, finishAction } = createMenu({
     "alphabet-sound-match": sound,
+    "alphabet-spell-it": sound.spell,
     "numbers-connect": connect,
     "numbers-checkout": checkout,
     "numbers-bingo": bingo,

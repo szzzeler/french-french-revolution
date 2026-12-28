@@ -4,7 +4,8 @@
   {"slug":"beginner","name":"Beginner","description":"Start with the basics","children":[
    {"slug":"alphabet","name":"L’alphabet","description":"French alphabets · A to Z","children":[
     {"name":"Listen & Repeat","description":"Practise each letter, then tap along","game":"alphabet-listen"},
-    {"name":"Sound Match","description":"Hear a letter and pick its match · 10 rounds","game":"alphabet-sound-match"}
+    {"name":"Sound Match","description":"Hear a letter and pick its match · 10 rounds","game":"alphabet-sound-match"},
+    {"name":"Spell It","description":"Listen and spell 10 names · 3 to 7 letters","game":"alphabet-spell-it"}
    ]},
    {"slug":"numbers","name":"Les nombres","description":"Count from 0 to 20, then by tens to 100","children":[
     {"name":"Listen & Repeat","description":"French then English · 58 taps","game":"numbers-listen"},
