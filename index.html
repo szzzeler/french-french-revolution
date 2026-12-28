@@ -296,7 +296,7 @@ button.restart::before{
 }
 
 /* Use the same corners on all interactive buttons, including game tiles. */
-button{border-radius:5px!important}
+button:not(.coin){border-radius:5px!important}
 #sound .connect-head strong{font-size:clamp(24px,7.6vw,48px)}
 #soundGrid{grid-template-columns:repeat(2,1fr)}
 #soundGrid button{min-height:clamp(88px,16vh,145px);font-size:clamp(56px,10vh,90px)}
