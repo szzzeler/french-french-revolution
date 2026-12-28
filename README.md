@@ -44,3 +44,6 @@ The live site uses #levels, #beginner, #alphabet, #numbers and #etre for selecti
 ### Numbers · Checkout
 Open #numbers-checkout for ten randomised rounds with one purchase each and no repeated prices. Prices are whole Canadian dollars, stored internally in cents. Replays, Undo and Clear are free. Only the first Pay submission for each purchase counts toward the percentage. An incorrect payment or Skip replays the price and shows the amount with its French spelling. Incorrect payments and skips earn no point. The learner reviews the answer and continues without paying again.
 Run python3 checkout_audio.py on macOS with the Amélie voice and ffmpeg to refresh checkout.json and the price WAV files. Keep the item names in checkout.ts aligned with the price groups.
+
+### Numbers · Bingo
+Open #numbers-bingo to play a single-player 4 × 4 game. The card draws 16 unique numbers from the Stage 1 vocabulary. The caller uses the French number clips in random order without replacement. Replays are free. A wrong guess gives a written hint and repeats the call until the learner marks the right tile. Any full row, column or diagonal ends the game. Accuracy is first-try matches divided by calls played.

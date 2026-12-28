@@ -105,7 +105,7 @@ console.log('Title, levels, lessons, stages, exit and re-entry passed')
 
 nodes['#launch'].onclick()
 for(let depth=0;depth<2;depth++){
- assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?1:5)+" stages played"))
+ assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?1:6)+" stages played"))
  choices()[depth*2].onclick()
 }
 assert.ok(choices()[0].words.includes('Best 100%  ·  Last 50%'))
@@ -533,9 +533,9 @@ for(let i=0;i<10;i++){
 }
 assert.equal(nodes['#cashScore'].textContent,'0%')
 assert.match(nodes['#cashFeedback'].textContent,/10 skipped/)
-assert.equal(pay.textContent,'Next Level')
+assert.equal(pay.textContent,'Next Stage')
 pay.click()
-assert.equal(keyboard.location.hash,'#etre-listen')
+assert.equal(keyboard.location.hash,'#numbers-bingo')
 assert.equal(nodes['#checkout'].hidden,true)
 keyboard.location.hash='#numbers-checkout';keyboard.onhashchange()
 for(let i=0;i<10;i++){
@@ -548,3 +548,64 @@ for(let i=0;i<10;i++){
 assert.equal(nodes['#cashScore'].textContent,'0%')
 assert.match(nodes['#cashFeedback'].textContent,/· 0 skipped/)
 console.log('Checkout: whole dollars, one attempt, automatic corrections, scores and navigation passed')
+
+const spokenNumbers=new Map(numbers.map(([n])=>[fs.readFileSync('public/audio/number-'+n+'.wav','base64'),n]))
+let called
+const decode=AudioContext.prototype.decodeAudioData
+AudioContext.prototype.decodeAudioData=function(a){
+ called=spokenNumbers.get(Buffer.from(a).toString('base64'))
+ return decode.call(this,a)
+}
+const settle=()=>new Promise(resolve=>setImmediate(resolve))
+keyboard.location.hash='#numbers-bingo';keyboard.onhashchange()
+assert.equal(nodes['#bingo'].hidden,false)
+assert.equal(nodes['#trail'].words.at(-1),'04 / Bingo')
+assert.equal(nodes['#beatSwitch'].hidden,false)
+assert.equal(nodes['#transport'].hidden,true)
+const cells=()=>nodes['#bingoGrid'].children
+const cardSet=()=>cells().map(t=>t.textContent).sort().join(',')
+const lineSets=[[0,5,10,15],[3,6,9,12]]
+for(let n=0;n<4;n++){
+ lineSets.push([0,1,2,3].map(i=>n*4+i),[0,1,2,3].map(i=>n+4*i))
+}
+let lastScore
+for(let run=0;run<12;run++){
+ const old=cardSet()
+ nodes['#bingoRestart'].click()
+ await settle()
+ assert.notEqual(cardSet(),old)
+ assert.equal(loops,1)
+ assert.equal(cells().length,16)
+ assert.equal(new Set(cells().map(t=>t.textContent)).size,16)
+ const seen=new Set()
+ for(let turn=1;turn<=16;turn++){
+  const digit=called
+  assert.ok(!seen.has(digit))
+  seen.add(digit)
+  const tile=cells().find(t=>t.textContent===digit)
+  assert.ok(tile&&!tile.disabled)
+  nodes['#bingoReplay'].click();await settle()
+  assert.equal(called,digit)
+  if(run%2&&turn===1){
+   cells().find(t=>t!==tile).click();await settle()
+   assert.equal(called,digit)
+   assert.match(nodes['#bingoMessage'].textContent,/Listen again/)
+  }
+  tile.click();await settle()
+  const wins=lineSets.filter(line=>line.every(i=>seen.has(cells()[i].textContent)))
+  assert.equal(nodes['#bingoNext'].hidden,!wins.length)
+  if(wins.length){
+   assert.equal(loops,0)
+   assert.equal(cells().filter(t=>t.className==='winning').length,new Set(wins.flat()).size)
+   lastScore=Math.round((turn-run%2)*100/turn)
+   assert.equal(nodes['#bingoCount'].textContent,lastScore+'% accuracy')
+   break
+  }
+ }
+}
+assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.numbers-bingo')),{best:100,last:lastScore})
+assert.equal(nodes['#bingoNext'].textContent,'Next Level')
+nodes['#bingoNext'].click()
+assert.equal(keyboard.location.hash,'#etre-listen')
+assert.equal(nodes['#bingo'].hidden,true)
+console.log('Bingo: 12 shuffled games, audio calls, retries, line detection, accuracy and progression passed')

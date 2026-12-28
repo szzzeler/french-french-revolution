@@ -261,6 +261,30 @@ body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
  #checkout #wallet .coin{font-size:15px}
  #wallet{padding-inline:2px;gap:10px 6px}
 }
+
+#bingo{width:min(92vw,510px);padding:16px 0;text-align:left}
+#bingoRule{max-width:none;margin:12px 0;color:#fafaf4;line-height:1.35}
+#bingoRestart,#bingoReplay{min-height:44px;padding:10px 14px;font:bold 15px Arial;border:1px solid #77796b;border-radius:5px;color:var(--acid);background:#10110e}
+.bingo-bar,.bingo-bar>div,#bingoReplay{display:flex;align-items:center;gap:10px}
+.bingo-bar{justify-content:space-between;background:#121410f5;padding:10px 12px;border-block:1px solid #484b3c}
+.bingo-bar>div{flex-wrap:wrap;gap:4px 14px}
+#bingoCall{text-transform:uppercase;font:italic 900 clamp(18px,5vw,25px) Arial;letter-spacing:-.04em;color:var(--acid)}
+#bingoCount{font-size:13px;white-space:nowrap}
+#bingoReplay{color:black;background:var(--acid);border:0}
+#bingoGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(5px,1vw,9px);margin:12px 0}
+#bingoGrid button{position:relative;background:#131412fa;border:1px solid #696c5f;border-radius:6px;min-height:clamp(54px,min(19vw,9vh),96px);font:italic 900 clamp(24px,7.5vw,43px)/1 Arial;letter-spacing:-.05em;padding:5px;touch-action:manipulation}
+#bingoGrid button:enabled:hover{border-color:var(--acid)}
+#bingo button:focus-visible{outline:2px solid white;outline-offset:1px}
+#bingoGrid button:disabled{opacity:1;cursor:default}
+#bingoGrid .wrong{background:#401917;border-color:#ff897f;color:#ffaca3}
+#bingoGrid :is(.marked,.winning){background:var(--acid);border-color:var(--acid);color:#090a09}
+#bingoGrid :is(.marked,.winning)::after{content:'✓';position:absolute;top:4px;right:6px;font:bold 13px Arial}
+#bingoGrid.complete button:not(.winning){background:#161713;color:#96998a;border-color:#515347}
+#bingoGrid .winning{box-shadow:0 0 15px #daff0044}
+#bingoMessage{min-height:2.6em;font:700 15px/1.3 Arial;text-align:center}
+#bingoMessage.retry{color:#ffb6aa}
+#bingoNext{display:block;margin:auto;min-height:48px;padding:10px 32px;transform:skew(-8deg);text-transform:uppercase;background:var(--acid);color:black;font:italic 900 18px Arial}
+@media(max-width:420px){.bingo-bar>div{flex-direction:column;align-items:flex-start}#bingo{padding:8px 0}#bingoRule{font-size:14px}}
 </style></head>
 <body>
 <button id="beatSwitch" hidden aria-label="Mute background music" title="Mute background music">
@@ -314,6 +338,18 @@ body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
 <div id="cashCaption" lang="fr-CA" aria-live="polite" hidden></div>
 <div id="cashFeedback" role="status"></div>
 <div id="cashActions"><button id="skipCash">Skip</button><button id="payCash">Pay</button></div>
+</section>
+<section id="bingo" hidden aria-label="Number bingo">
+<div class="tag">Les nombres · Stage 04</div>
+<div class="connect-head"><strong role="heading" aria-level="1">Bingo</strong><button id="bingoRestart">↻ Restart</button></div>
+<p id="bingoRule">Tap the number you hear. Complete a row, column or diagonal.</p>
+<div class="bingo-bar">
+<div><span id="bingoCall"></span><span id="bingoCount"></span></div>
+<button id="bingoReplay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button>
+</div>
+<div id="bingoGrid" role="group" aria-label="Bingo card"></div>
+<div id="bingoMessage" role="status"></div>
+<button id="bingoNext" hidden>Next Level</button>
 </section></main>
 <footer id="transport" hidden><div id="rhythm" hidden><div id="feedback"><div id="result"></div><div id="status"></div><div id="award"></div></div><div id="effects" aria-hidden="true"></div><div id="rail"><i></i><span id="n0"></span><span id="n1"></span><span id="n2"></span><span id="n3"></span></div><div id="pads"><button id="p0" aria-label="Left">←</button><button id="p1" aria-label="Down">↓</button><button id="p2" aria-label="Up">↑</button><button id="p3" aria-label="Right">→</button></div></div><div class="row"><span id="lessonTitle">02 / ÊTRE</span><div id="beats">▪ ▪ ▪ ▪</div><span>120 BPM</span></div>
 <input type="range" id="timeline" min="0" max="60" step="0.01" value="0" aria-label="Seek through track" aria-describedby="seekHint">
@@ -923,7 +959,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         { slug: "numbers", name: "Les nombres", description: "Count from 0 to 20, then by tens to 100", children: [
           { name: "Listen & Repeat", description: "French then English \xB7 58 taps", game: "numbers-listen" },
           { name: "Connect", description: "Match French words to numbers \xB7 5 rounds", game: "numbers-connect" },
-          { name: "Checkout", description: "Listen to the cashier and pay the exact amount \xB7 10 rounds", game: "numbers-checkout" }
+          { name: "Checkout", description: "Listen to the cashier and pay the exact amount \xB7 10 rounds", game: "numbers-checkout" },
+          { name: "Bingo", description: "Listen in French and mark four in a line", game: "numbers-bingo" }
         ] },
         { slug: "etre", name: "\xCAtre", description: "To be \xB7 Present tense", children: [
           { name: "Listen & Remember", description: "Tap each word on cue \xB7 0.5\xD7 / 1\xD7 / 2\xD7", game: "etre-listen" },
@@ -1066,6 +1103,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       get("beatSwitch").hidden = !mode;
       get("track").hidden = get("transport").hidden = !mode || !!mode.board;
       get("connect").hidden = mode?.board !== "connect";
+      get("bingo").hidden = mode?.board !== "bingo";
       get("checkout").hidden = mode?.board !== "checkout";
       breadcrumbs();
       get("cover").hidden = !!current;
@@ -1196,6 +1234,16 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     };
   }
 
+  // shuffle.ts
+  function shuffled(items2) {
+    const copy = items2.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
   // boardAudio.ts
   function boardAudio(volume, message, onError) {
     let context;
@@ -1238,7 +1286,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           return;
         bar2 = void 0;
         if (started)
-          message.textContent = "Beat unavailable. You can still match the cards.";
+          message.textContent = "Beat unavailable. You can still play.";
       } finally {
         if (pending === ctx2)
           pending = void 0;
@@ -1316,14 +1364,6 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   }
 
   // connect.ts
-  function shuffled(items2) {
-    const copy = items2.slice();
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy;
-  }
   function numberConnect(next, volume) {
     const pairs2 = numbers_default.map(([n, word]) => ({ left: word, right: n, clip: "./audio/number-" + n + ".wav" }));
     return matchingGame("numbers-connect", pairs2, [0, 4, 9, 15, 22], next, volume);
@@ -1941,6 +1981,132 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     } };
   }
 
+  // bingo.ts
+  var axis = [0, 1, 2, 3];
+  var lines = [
+    ...axis.map((row) => axis.map((col) => row * 4 + col)),
+    ...axis.map((col) => axis.map((row) => row * 4 + col)),
+    [0, 5, 10, 15],
+    [3, 6, 9, 12]
+  ];
+  function createBingo(next, volume) {
+    const get = (id) => document.querySelector("#" + id);
+    const grid2 = get("bingoGrid"), message = get("bingoMessage"), advance = get("bingoNext");
+    const replay = get("bingoReplay"), restart = get("bingoRestart");
+    const call = get("bingoCall"), count2 = get("bingoCount");
+    const audio = boardAudio(volume, message, () => {
+      message.textContent = "Audio unavailable. Find " + card[order[turn]][1] + ".";
+    });
+    let card = [], order = [];
+    let turn = 0, correct = 0, missed = false, won = false;
+    const marked = /* @__PURE__ */ new Set();
+    const tiles = [];
+    function speak() {
+      if (!won)
+        audio.pronounce("./audio/number-" + card[order[turn]][0] + ".wav");
+    }
+    function prompt() {
+      missed = false;
+      call.textContent = "Call " + String(turn + 1).padStart(2, "0");
+      count2.textContent = turn + " / 16 marked";
+      speak();
+    }
+    function win(winners) {
+      won = true;
+      audio.stop();
+      audio.finish();
+      audio.ring();
+      const score = Math.round(100 * correct / turn);
+      saveScore("numbers-bingo", score);
+      tiles.forEach((tile, i) => {
+        tile.disabled = true;
+        if (winners.some((line) => line.includes(i)))
+          tile.className = "winning";
+      });
+      grid2.className = "complete";
+      call.textContent = "Bingo!";
+      count2.textContent = score + "% accuracy";
+      message.className = "";
+      message.textContent = correct + " of " + turn + " calls correct on the first try.";
+      replay.hidden = true;
+      restart.textContent = "\u21BB Play again";
+      const action = next();
+      advance.textContent = action.label;
+      advance.onclick = action.run;
+      advance.hidden = false;
+      advance.focus();
+    }
+    function pick(i) {
+      if (won || marked.has(i))
+        return;
+      const target = order[turn];
+      const [digit, word] = card[target];
+      for (const tile2 of tiles)
+        if (tile2.className === "wrong")
+          tile2.className = "";
+      if (i !== target) {
+        missed = true;
+        tiles[i].className = "wrong";
+        message.className = "retry";
+        message.textContent = "Listen again. Find \u201C" + word + "\u201D.";
+        speak();
+        return;
+      }
+      if (!missed)
+        correct++;
+      marked.add(i);
+      const tile = tiles[i];
+      const focused = document.activeElement === tile;
+      tile.disabled = true;
+      tile.className = "marked";
+      tile.setAttribute("aria-label", digit + ", marked");
+      turn++;
+      const winners = lines.filter((line) => line.every((index) => marked.has(index)));
+      if (winners.length) {
+        win(winners);
+        return;
+      }
+      message.className = "";
+      message.textContent = "\u2713 " + digit + " \xB7 " + word + " \u2014 Listen for the next number.";
+      if (focused)
+        tiles.find((t) => !t.disabled)?.focus({ preventScroll: true });
+      prompt();
+    }
+    function enter() {
+      const deck = shuffled(numbers_default);
+      if (card.length && deck.slice(0, 16).every((row) => card.includes(row)))
+        deck.reverse();
+      card = deck.slice(0, 16);
+      order = shuffled(card.map((_, i) => i));
+      turn = correct = 0;
+      won = false;
+      marked.clear();
+      grid2.className = message.className = "";
+      grid2.replaceChildren();
+      tiles.length = 0;
+      card.forEach(([digit], i) => {
+        const tile = document.createElement("button");
+        tile.textContent = digit;
+        tile.onclick = () => pick(i);
+        tiles.push(tile);
+        grid2.append(tile);
+      });
+      message.textContent = "Replay as often as you like. Only your first guess counts.";
+      restart.textContent = "\u21BB Restart";
+      replay.hidden = false;
+      advance.hidden = true;
+      replay.focus();
+      audio.start();
+      prompt();
+    }
+    restart.onclick = enter;
+    replay.onclick = speak;
+    return { board: "bingo", enter, setMusic: audio.setMusic, leave() {
+      audio.leave();
+      return true;
+    } };
+  }
+
   // main.ts
   var el = (selector) => document.querySelector(selector);
   var start = el("#start");
@@ -2472,6 +2638,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   }
   var connect = numberConnect(() => finishAction(), () => Number(vol.value) / 100);
   var checkout = createCheckout(() => finishAction(), () => Number(vol.value) / 100);
+  var bingo = createBingo(() => finishAction(), () => Number(vol.value) / 100);
   var musicButton = el("#beatSwitch");
   var musicMuted = false;
   try {
@@ -2487,6 +2654,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       player.music.gain.value = musicMuted ? 0 : 1;
     connect.setMusic(!musicMuted);
     checkout.setMusic(!musicMuted);
+    bingo.setMusic(!musicMuted);
   }
   musicButton.onclick = () => {
     musicMuted = !musicMuted;
@@ -2500,6 +2668,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   var { menuKey, finishAction } = createMenu({
     "numbers-connect": connect,
     "numbers-checkout": checkout,
+    "numbers-bingo": bingo,
     "numbers-listen": lessonMode("numbers-listen"),
     "alphabet-listen": lessonMode("alphabet-listen"),
     "etre-listen": lessonMode("etre-listen")

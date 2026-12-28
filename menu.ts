@@ -108,6 +108,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  get('beatSwitch').hidden=!mode
  get('track').hidden=get('transport').hidden=!mode||!!mode.board
  get('connect').hidden=mode?.board!=='connect'
+ get('bingo').hidden=mode?.board!=='bingo'
  get('checkout').hidden=mode?.board!=='checkout'
  breadcrumbs()
  get('cover').hidden=!!current

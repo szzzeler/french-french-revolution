@@ -51,6 +51,18 @@
 <div id="cashCaption" lang="fr-CA" aria-live="polite" hidden></div>
 <div id="cashFeedback" role="status"></div>
 <div id="cashActions"><button id="skipCash">Skip</button><button id="payCash">Pay</button></div>
+</section>
+<section id="bingo" hidden aria-label="Number bingo">
+<div class="tag">Les nombres · Stage 04</div>
+<div class="connect-head"><strong role="heading" aria-level="1">Bingo</strong><button id="bingoRestart">↻ Restart</button></div>
+<p id="bingoRule">Tap the number you hear. Complete a row, column or diagonal.</p>
+<div class="bingo-bar">
+<div><span id="bingoCall"></span><span id="bingoCount"></span></div>
+<button id="bingoReplay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button>
+</div>
+<div id="bingoGrid" role="group" aria-label="Bingo card"></div>
+<div id="bingoMessage" role="status"></div>
+<button id="bingoNext" hidden>Next Level</button>
 </section></main>
 <footer id="transport" hidden><div id="rhythm" hidden><div id="feedback"><div id="result"></div><div id="status"></div><div id="award"></div></div><div id="effects" aria-hidden="true"></div><div id="rail"><i></i><span id="n0"></span><span id="n1"></span><span id="n2"></span><span id="n3"></span></div><div id="pads"><button id="p0" aria-label="Left">←</button><button id="p1" aria-label="Down">↓</button><button id="p2" aria-label="Up">↑</button><button id="p3" aria-label="Right">→</button></div></div><div class="row"><span id="lessonTitle">02 / ÊTRE</span><div id="beats">▪ ▪ ▪ ▪</div><span>120 BPM</span></div>
 <input type="range" id="timeline" min="0" max="60" step="0.01" value="0" aria-label="Seek through track" aria-describedby="seekHint">

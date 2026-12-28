@@ -37,7 +37,7 @@ export function boardAudio(volume:()=>number,message:HTMLElement,onError:()=>voi
   }catch{
    if(ctx!==context)return
    bar=undefined
-   if(started)message.textContent='Beat unavailable. You can still match the cards.'
+   if(started)message.textContent='Beat unavailable. You can still play.'
   }finally{if(pending===ctx)pending=undefined}
  }
  function setMusic(on:boolean){

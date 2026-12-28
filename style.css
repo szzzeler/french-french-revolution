@@ -261,3 +261,27 @@ body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
  #checkout #wallet .coin{font-size:15px}
  #wallet{padding-inline:2px;gap:10px 6px}
 }
+
+#bingo{width:min(92vw,510px);padding:16px 0;text-align:left}
+#bingoRule{max-width:none;margin:12px 0;color:#fafaf4;line-height:1.35}
+#bingoRestart,#bingoReplay{min-height:44px;padding:10px 14px;font:bold 15px Arial;border:1px solid #77796b;border-radius:5px;color:var(--acid);background:#10110e}
+.bingo-bar,.bingo-bar>div,#bingoReplay{display:flex;align-items:center;gap:10px}
+.bingo-bar{justify-content:space-between;background:#121410f5;padding:10px 12px;border-block:1px solid #484b3c}
+.bingo-bar>div{flex-wrap:wrap;gap:4px 14px}
+#bingoCall{text-transform:uppercase;font:italic 900 clamp(18px,5vw,25px) Arial;letter-spacing:-.04em;color:var(--acid)}
+#bingoCount{font-size:13px;white-space:nowrap}
+#bingoReplay{color:black;background:var(--acid);border:0}
+#bingoGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(5px,1vw,9px);margin:12px 0}
+#bingoGrid button{position:relative;background:#131412fa;border:1px solid #696c5f;border-radius:6px;min-height:clamp(54px,min(19vw,9vh),96px);font:italic 900 clamp(24px,7.5vw,43px)/1 Arial;letter-spacing:-.05em;padding:5px;touch-action:manipulation}
+#bingoGrid button:enabled:hover{border-color:var(--acid)}
+#bingo button:focus-visible{outline:2px solid white;outline-offset:1px}
+#bingoGrid button:disabled{opacity:1;cursor:default}
+#bingoGrid .wrong{background:#401917;border-color:#ff897f;color:#ffaca3}
+#bingoGrid :is(.marked,.winning){background:var(--acid);border-color:var(--acid);color:#090a09}
+#bingoGrid :is(.marked,.winning)::after{content:'✓';position:absolute;top:4px;right:6px;font:bold 13px Arial}
+#bingoGrid.complete button:not(.winning){background:#161713;color:#96998a;border-color:#515347}
+#bingoGrid .winning{box-shadow:0 0 15px #daff0044}
+#bingoMessage{min-height:2.6em;font:700 15px/1.3 Arial;text-align:center}
+#bingoMessage.retry{color:#ffb6aa}
+#bingoNext{display:block;margin:auto;min-height:48px;padding:10px 32px;transform:skew(-8deg);text-transform:uppercase;background:var(--acid);color:black;font:italic 900 18px Arial}
+@media(max-width:420px){.bingo-bar>div{flex-direction:column;align-items:flex-start}#bingo{padding:8px 0}#bingoRule{font-size:14px}}

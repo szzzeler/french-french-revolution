@@ -1,17 +1,10 @@
+import {shuffled} from './shuffle'
 import {boardAudio} from './boardAudio'
 import numbers from './numbers.json'
 import {saveScore} from './scores'
 
 type Pair={left:string,right:string,clip:string}
 type Action={label:string,run:()=>void}
-function shuffled<T>(items:T[]){
- const copy=items.slice()
- for(let i=copy.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1))
-  ;[copy[i],copy[j]]=[copy[j],copy[i]]
- }
- return copy
-}
 export function numberConnect(next:()=>Action,volume:()=>number){
  const pairs=numbers.map(([n,word])=>({left:word,right:n,clip:'./audio/number-'+n+'.wav'}))
  return matchingGame('numbers-connect',pairs,[0,4,9,15,22],next,volume)
