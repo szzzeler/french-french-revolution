@@ -14,6 +14,27 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
  const history:{target:string,shot:string}[]=[]
  let phase:Phase='off',deck:string[]=[],tiles:HTMLButtonElement[]=[]
  let lives=3,hits=0,points=0,streak=0,best=0,progress=0,last=0,frame=0
+ const runKey='ffr.invaders.lastRun'
+ let previous:string[]=[],previousOpening:string[]=[]
+ try{
+  const saved=JSON.parse(localStorage.getItem(runKey)||'null')
+  if(Array.isArray(saved?.order)&&saved.order.length===alphabet.length&&alphabet.every(ch=>saved.order.includes(ch)))previous=saved.order
+  if(Array.isArray(saved?.opening)&&saved.opening.length===3)previousOpening=saved.opening
+ }catch{/* Keep shuffling in memory when storage is unavailable. */}
+ function newDeck(){
+  // Include the unused 26th letter so the omitted letter changes too.
+  const order=shuffled(alphabet)
+  for(let i=0;i<order.length;i++){
+   if(order[i]!==previous[i])continue
+   const j=order.findIndex((ch,k)=>k!==i&&ch!==previous[i]&&order[i]!==previous[k])
+   ;[order[i],order[j]]=[order[j],order[i]]
+  }
+  if(previousOpening.includes(order[0])){
+   const j=order.findIndex((ch,k)=>!previousOpening.includes(ch)&&ch!==previous[0]&&order[0]!==previous[k])
+   ;[order[0],order[j]]=[order[j],order[0]]
+  }
+  return order
+ }
  const audio=boardAudio(volume,message,()=>{
   if(phase==='feedback')continueAfter(900)
   if(phase==='loading'){phase='paused';control.hidden=false;control.textContent='Retry audio'}
@@ -40,6 +61,11 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
   frame=requestAnimationFrame(tick)
  }
  function launch(){
+  if(phase==='ready'){
+   previousOpening=tiles.map(tile=>tile.textContent!)
+   previous=deck
+   try{localStorage.setItem(runKey,JSON.stringify({order:deck,opening:previousOpening}))}catch{/* In-memory fallback. */}
+  }
   phase='loading'
   control.hidden=true
   message.textContent='Listen…'
@@ -60,7 +86,7 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
   paint();stats()
   const target=deck[history.length]
   const count=history.length<8?3:history.length<17?4:5
-  const choices=shuffled([target,...shuffled(alphabet.filter(ch=>ch!==target)).slice(0,count-1)])
+  const choices=shuffled([target,...shuffled(alphabet.filter(ch=>ch!==target&&(history.length>0||!previousOpening.includes(ch)))).slice(0,count-1)])
   targets.replaceChildren()
   targets.style.setProperty('--lanes',String(count))
   tiles=choices.map(ch=>{
@@ -164,7 +190,7 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
   cancelAnimationFrame(frame)
   audio.stop();audio.finish()
   phase='ready'
-  deck=shuffled(alphabet).slice(0,waves)
+  deck=newDeck()
   lives=3;hits=streak=best=points=history.length=0
   get('sound').className='invaders'
   get('sound').setAttribute('aria-label','Alphabet Invaders')

@@ -1972,6 +1972,30 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     const history = [];
     let phase = "off", deck = [], tiles = [];
     let lives = 3, hits = 0, points = 0, streak = 0, best = 0, progress = 0, last2 = 0, frame2 = 0;
+    const runKey = "ffr.invaders.lastRun";
+    let previous3 = [], previousOpening = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(runKey) || "null");
+      if (Array.isArray(saved?.order) && saved.order.length === alphabet2.length && alphabet2.every((ch) => saved.order.includes(ch)))
+        previous3 = saved.order;
+      if (Array.isArray(saved?.opening) && saved.opening.length === 3)
+        previousOpening = saved.opening;
+    } catch {
+    }
+    function newDeck() {
+      const order = shuffled(alphabet2);
+      for (let i = 0; i < order.length; i++) {
+        if (order[i] !== previous3[i])
+          continue;
+        const j = order.findIndex((ch, k) => k !== i && ch !== previous3[i] && order[i] !== previous3[k]);
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      if (previousOpening.includes(order[0])) {
+        const j = order.findIndex((ch, k) => !previousOpening.includes(ch) && ch !== previous3[0] && order[0] !== previous3[k]);
+        [order[0], order[j]] = [order[j], order[0]];
+      }
+      return order;
+    }
     const audio = boardAudio(volume, message, () => {
       if (phase === "feedback")
         continueAfter(900);
@@ -2010,6 +2034,14 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       frame2 = requestAnimationFrame(tick2);
     }
     function launch() {
+      if (phase === "ready") {
+        previousOpening = tiles.map((tile) => tile.textContent);
+        previous3 = deck;
+        try {
+          localStorage.setItem(runKey, JSON.stringify({ order: deck, opening: previousOpening }));
+        } catch {
+        }
+      }
       phase = "loading";
       control.hidden = true;
       message.textContent = "Listen\u2026";
@@ -2032,7 +2064,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       stats();
       const target = deck[history.length];
       const count2 = history.length < 8 ? 3 : history.length < 17 ? 4 : 5;
-      const choices = shuffled([target, ...shuffled(alphabet2.filter((ch) => ch !== target)).slice(0, count2 - 1)]);
+      const choices = shuffled([target, ...shuffled(alphabet2.filter((ch) => ch !== target && (history.length > 0 || !previousOpening.includes(ch)))).slice(0, count2 - 1)]);
       targets.replaceChildren();
       targets.style.setProperty("--lanes", String(count2));
       tiles = choices.map((ch) => {
@@ -2157,7 +2189,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       audio.stop();
       audio.finish();
       phase = "ready";
-      deck = shuffled(alphabet2).slice(0, waves);
+      deck = newDeck();
       lives = 3;
       hits = streak = best = points = history.length = 0;
       get("sound").className = "invaders";

@@ -920,6 +920,7 @@ assert.equal(keyboard.location.hash,'#alphabet-invaders')
 assert.equal(nodes['#passport'].hidden,true)
 console.log('Passport Control: 30 inspections, decisions, corrections, reviews and routing passed')
 
+let priorTargets=[],priorOpening=[]
 for(const misses of [0,2,3]){
  nodes['#soundRestart'].click()
  nodes['#flight'].click()
@@ -928,8 +929,13 @@ for(const misses of [0,2,3]){
  const sequence=new Set()
  for(let i=0;i<waves;i++){
   const target=currentName(false)
+  assert.notEqual(target,priorTargets[i])
   sequence.add(target)
   const tiles=nodes['#targets'].children
+  if(i===0){
+   assert.ok(tiles.every(t=>!priorOpening.includes(t.textContent)))
+   priorOpening=tiles.map(t=>t.textContent)
+  }
   assert.equal(tiles.length,i<8?3:i<17?4:5)
   assert.equal(new Set(tiles.map(t=>t.textContent)).size,tiles.length)
   assert.ok(tiles.every(t=>t.disabled))
@@ -956,6 +962,8 @@ for(const misses of [0,2,3]){
   frame(7200);await settle()
  }
  assert.equal(sequence.size,waves)
+ if(waves===25&&priorTargets.length)assert.ok(priorTargets.some(ch=>!sequence.has(ch)))
+ priorTargets=[...sequence]
  assert.equal(nodes['#soundResult'].textContent,(waves-misses)*4+'%')
  assert.equal(nodes['#soundReview'].children.filter(t=>t.className==='missed').length,misses)
  if(!misses)assert.match(nodes['#soundTotal'].textContent,/8500 pts/)
