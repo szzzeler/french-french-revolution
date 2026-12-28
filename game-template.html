@@ -25,7 +25,7 @@
 <button id="start">▶ &nbsp; Start track</button></section>
 <section id="connect" hidden aria-label="Connect">
 <div class="tag">02 / LES NOMBRES</div>
-<div class="connect-head"><strong role="heading" aria-level="1">Connect</strong><button id="retryPairs">↻ Restart</button></div>
+<div class="connect-head"><strong role="heading" aria-level="1">Connect</strong><button id="retryPairs" class="restart">Restart</button></div>
 <div id="pairGame">
 <p>Drag a word to its number, or tap both cards.</p>
 <div class="pair-stats"><span id="roundNo"></span><span id="pairCount"></span></div>
@@ -37,7 +37,7 @@
 </section>
 <section id="checkout" hidden aria-label="Checkout">
 <div class="tag">LES NOMBRES · STAGE 03</div>
-<div class="connect-head"><strong role="heading" aria-level="1">Checkout</strong><button id="cashRestart">↻ Restart</button></div>
+<div class="connect-head"><strong role="heading" aria-level="1">Checkout</strong><button id="cashRestart" class="restart">Restart</button></div>
 <div id="till">
 <div class="pair-stats"><span id="cashRound"></span><span id="cashProgress"></span></div>
 <div class="counter"><div><small id="store"></small><div id="purchase"></div></div>
@@ -54,7 +54,7 @@
 </section>
 <section id="bingo" hidden aria-label="Number bingo">
 <div class="tag">Les nombres · Stage 04</div>
-<div class="connect-head"><strong role="heading" aria-level="1">Bingo</strong><button id="bingoRestart">↻ Restart</button></div>
+<div class="connect-head"><strong role="heading" aria-level="1">Bingo</strong><button id="bingoRestart" class="restart">Restart</button></div>
 <p id="bingoRule">Tap the number you hear. Complete a row, column or diagonal.</p>
 <div class="bingo-bar">
 <div><span id="bingoRound"></span><span id="bingoCall"></span><span id="bingoCount"></span></div>
@@ -67,7 +67,7 @@
 <footer id="transport" hidden><div id="rhythm" hidden><div id="feedback"><div id="result"></div><div id="status"></div><div id="award"></div></div><div id="effects" aria-hidden="true"></div><div id="rail"><i></i><span id="n0"></span><span id="n1"></span><span id="n2"></span><span id="n3"></span></div><div id="pads"><button id="p0" aria-label="Left">←</button><button id="p1" aria-label="Down">↓</button><button id="p2" aria-label="Up">↑</button><button id="p3" aria-label="Right">→</button></div></div><div class="row"><span id="lessonTitle">02 / ÊTRE</span><div id="beats">▪ ▪ ▪ ▪</div><span>120 BPM</span></div>
 <input type="range" id="timeline" min="0" max="60" step="0.01" value="0" aria-label="Seek through track" aria-describedby="seekHint">
 <div id="seekHint">Drag to practise · Restart for a scored run</div>
-<div class="row"><div><button id="play" aria-label="Play">▶</button><button id="reset" aria-label="Restart">↺ Restart</button><time>0:00 / 1:00</time></div><label><span id="volLabel">VOL</span> <input aria-label="Volume" id="volume" type="range" min="0" max="100" value="75"></label></div></footer>
+<div class="row"><div><button id="play" aria-label="Play">▶</button><button id="reset" aria-label="Restart" class="restart">Restart</button><time>0:00 / 1:00</time></div><label><span id="volLabel">VOL</span> <input aria-label="Volume" id="volume" type="range" min="0" max="100" value="75"></label></div></footer>
 <div id="navigation"><nav id="trail" aria-label="Game navigation" hidden></nav><button id="share" hidden>Copy exercise link</button></div>
 <header id="homeHeader"><strong><span id="brandSlot"><span id="brandIcon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 15C18 4 22 22 32 32S46 60 58 49M6 49C18 60 22 42 32 32S46 4 58 15" fill="none" stroke="#daff00" stroke-width="8" stroke-linecap="round"/></svg></span></span><span>French French Revolution</span></strong><select hidden id="language" aria-label="Language / 語言 / Idioma / زبان"><option value="en">English</option><option value="zh-HK">繁體中文（廣東話）</option><option value="pt-BR">Português (Brasil)</option><option value="fa">فارسی</option></select></header>
 <footer id="credits"><span>Created by <b>SZE</b></span><a href="https://linktr.ee/szzzeler" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2v10M3 10h18M5.5 4l13 13m0-13-13 13M12 16v6"/></svg><span class="address">linktr.ee/szzzeler</span><span class="short">Linktree</span></a><a href="mailto:szzzeler@gmail.com"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span class="address">szzzeler@gmail.com</span><span class="short">Email</span></a></footer>

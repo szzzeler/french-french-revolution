@@ -49,7 +49,7 @@ export function createBingo(next:()=>{label:string,run:()=>void},volume:()=>numb
   message.className=''
   message.textContent=correct+' of '+total+' calls correct on the first try '+(final?'across all three rounds.':'so far.')
   replay.hidden=true
-  if(final)restart.textContent='↻ Play again'
+  if(final)restart.textContent='Play again'
   const action=final?next():{label:'Next Round',run:startRound}
   advance.textContent=action.label
   advance.onclick=action.run
@@ -110,7 +110,7 @@ export function createBingo(next:()=>{label:string,run:()=>void},volume:()=>numb
    grid.append(tile)
   })
   message.textContent='Replay as often as you like. Only your first guess counts.'
-  restart.textContent='↻ Restart'
+  restart.textContent='Restart'
   replay.hidden=false
   advance.hidden=true
   replay.focus()
