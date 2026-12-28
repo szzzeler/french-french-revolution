@@ -1022,12 +1022,12 @@ for(const mistakes of [2,0]){
    chatVoice.onended()
   }
   assert.equal(chatDelay,i<mistakes?1500:200)
-  if(i<mistakes){
-   assert.ok(opts.every(x=>x.disabled))
-   assert.ok(opts.some(x=>x.className==='chatWrong'))
-   assert.equal(opts.find(x=>x.className==='chatRight').textContent,'✓ '+word)
-   assert.ok(nodes['#chatStatus'].textContent.includes(word))
-  }else assert.equal(nodes['#chatStatus'].className,'')
+  assert.ok(opts.every(x=>x.disabled))
+  assert.equal(opts.some(x=>x.className==='chatWrong'),i<mistakes)
+  assert.equal(opts.find(x=>x.className==='chatRight').textContent,'✓ '+word)
+  assert.ok(nodes['#chatStatus'].textContent.includes(word))
+  assert.equal(nodes['#chatStatus'].className,i<mistakes?'chatHint':'chatHint positive')
+  assert.equal(nodes['#chatStatus'].textContent.startsWith('Correct! '),i>=mistakes)
   const tick=chatTimer
   chatTimer=undefined
   tick()

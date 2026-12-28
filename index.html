@@ -480,8 +480,10 @@ button:not(.coin){border-radius:5px!important}
 #chatOptions button.chatWrong{background:#481f24;border-color:#ff898d;color:#ffb6b9}
 #chatOptions button.chatRight{background:var(--acid);color:#10110e;border-color:var(--acid)}
 #chatStatus.chatHint{border-left:3px solid #ff898d;padding:6px 10px;color:#fff;font-weight:bold}
+#chatStatus.chatHint.positive{border-color:var(--acid)}
 @media(max-width:390px){#chatOptions button:disabled{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){
+ #chatOptions .chatRight{animation:chatPop .18s ease-out}
  #chatOptions .chatWrong{animation:chatShake .28s ease-out}
 }
 @keyframes chatShake{25%,75%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
@@ -2373,14 +2375,9 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       bubble(true);
       speak();
       get("draft").textContent = q.reply;
-      if (correct) {
-        options.replaceChildren();
-        status.textContent = "Correct!";
-        return;
-      }
       for (const btn of Array.from(options.children)) {
         btn.disabled = true;
-        if (btn.textContent === choice) {
+        if (!correct && btn.textContent === choice) {
           btn.className = "chatWrong";
           btn.textContent = "\u2715 " + choice;
         } else if (btn.textContent === q.form) {
@@ -2388,8 +2385,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           btn.textContent = "\u2713 " + q.form;
         }
       }
-      status.className = "chatHint";
-      status.textContent = "Not quite! You chose \u201C" + choice + "\u201D. " + hint(q);
+      status.className = correct ? "chatHint positive" : "chatHint";
+      status.textContent = (correct ? "Correct! " : "Not quite! You chose \u201C" + choice + "\u201D. ") + hint(q);
     }
     function finish() {
       locked = false;

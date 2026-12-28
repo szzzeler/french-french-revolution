@@ -134,14 +134,9 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
   bubble(true)
   speak()
   get('draft').textContent=q.reply
-  if(correct){
-   options.replaceChildren()
-   status.textContent='Correct!'
-   return
-  }
   for(const btn of Array.from(options.children) as HTMLButtonElement[]){
    btn.disabled=true
-   if(btn.textContent===choice){
+   if(!correct&&btn.textContent===choice){
     btn.className='chatWrong'
     btn.textContent='✕ '+choice
    }else if(btn.textContent===q.form){
@@ -149,8 +144,8 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
     btn.textContent='✓ '+q.form
    }
   }
-  status.className='chatHint'
-  status.textContent='Not quite! You chose “'+choice+'”. '+hint(q)
+  status.className=correct?'chatHint positive':'chatHint'
+  status.textContent=(correct?'Correct! ':'Not quite! You chose “'+choice+'”. ')+hint(q)
  }
  function finish(){
   locked=false
