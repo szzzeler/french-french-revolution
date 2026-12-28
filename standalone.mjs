@@ -10,6 +10,7 @@ for(const [number] of JSON.parse(read('numbers.json')))urls.push('./audio/number
 for(const url of urls.slice())for(const speed of [.5,2])urls.push(url.replace('./audio/','./audio/'+speed+'/'))
 for(const name of JSON.parse(read('names.json')).flat())urls.push('./audio/name-'+name+'.wav')
 for(const [price] of JSON.parse(read('checkout.json')).flat())urls.push('./audio/price-'+price+'.wav')
+JSON.parse(read('chat.json')).forEach((scene,i)=>scene.forEach((_,j)=>urls.push('./audio/chat-'+i+'-'+j+'-0.wav','./audio/chat-'+i+'-'+j+'-1.wav')))
 if(data.instrumental)urls.push(data.instrumental)
 const files=Object.fromEntries(urls.map(u=>[u,fs.readFileSync('public/'+u).toString('base64')]))
 const result=await build({entryPoints:['main.ts'],bundle:true,write:false,format:'iife',define:{__FFR_PLATFORM__:JSON.stringify('web'),fetch:'getAudio'}})

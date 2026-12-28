@@ -377,6 +377,8 @@ function refreshBackground(){
  draw(waveTime)
 }
 import {passportControl} from './passport'
+import {textMe} from './textMe'
+const chat=textMe(()=>finishAction(),()=>Number(vol.value)/100)
 const passport=passportControl(()=>finishAction(),()=>Number(vol.value)/100)
 import {invaders} from './invaders'
 const arcade=invaders(()=>finishAction(),()=>Number(vol.value)/100)
@@ -401,6 +403,7 @@ function applyMusic(){
  if(player)player.music.gain.value=musicMuted?0:1
  connect.setMusic(!musicMuted)
  checkout.setMusic(!musicMuted)
+ chat.setMusic(!musicMuted)
  passport.setMusic(!musicMuted)
  arcade.setMusic(!musicMuted)
  secret.setMusic(!musicMuted)
@@ -425,6 +428,7 @@ const {menuKey,finishAction}=createMenu({
  'numbers-listen':lessonMode('numbers-listen'),
  'alphabet-listen':lessonMode('alphabet-listen'),
  'avoir-listen':lessonMode('avoir-listen'),
+ 'etre-text-me':chat,
  'etre-listen':lessonMode('etre-listen')
 },refreshBackground)
 window.onkeydown=e=>{

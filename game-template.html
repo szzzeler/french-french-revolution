@@ -23,6 +23,23 @@
 <button id="speed0">0.5×</button><button id="speed1" aria-pressed="true">1×</button><button id="speed2">2×</button>
 </div>
 <button id="start">▶ &nbsp; Start track</button></section>
+<section id="chat" hidden aria-label="Text Me">
+<div class="tag">Être · Stage 02</div>
+<div class="connect-head"><strong role="heading" aria-level="1">Text Me</strong><button id="chatRestart" class="restart">Restart</button></div>
+<div id="chatBox">
+<div class="chatTop"><div><b>Les nouveaux</b><small>5 members · Group chat</small></div>
+<button id="translate" aria-pressed="true">English</button></div>
+<div id="thread" role="log" tabindex="0" aria-label="Group messages"></div>
+<div id="composer">
+<div class="chatTop"><b id="chatCount"></b><button id="chatReplay" class="audio-replay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button>
+</div>
+<div id="draft" lang="fr"></div><div id="gloss"></div>
+<div id="chatOptions"></div>
+<p id="chatStatus" role="status"></p>
+</div></div>
+<div id="chatResults" hidden><strong id="chatPercent" tabindex="-1"></strong><h2 id="chatPraise"></h2><p id="chatTotal"></p><div id="chatReview"></div></div>
+<button id="chatNext" hidden></button>
+</section>
 <section id="sound" hidden aria-label="Sound Match">
 <div class="tag" id="soundTag">L’alphabet · Stage 02</div>
 <div class="connect-head"><strong role="heading" aria-level="1" id="soundTitle">Sound Match</strong><button id="soundRestart" class="restart">Restart</button></div>
