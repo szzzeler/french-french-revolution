@@ -14,6 +14,7 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
  let phase:Phase='off',deck:string[]=[],tiles:HTMLButtonElement[]=[]
  let lives=3,hits=0,points=0,streak=0,best=0,progress=0,last=0,frame=0
  const audio=boardAudio(volume,message,()=>{
+  if(phase==='feedback')continueAfter(900)
   if(phase==='loading'){phase='paused';control.hidden=false;control.textContent='Retry audio'}
   message.textContent='Audio unavailable. Try again.'
  })
@@ -72,7 +73,10 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
   advance.hidden=true
  }
  function pause(){
-  if(phase!=='falling'&&phase!=='loading')return
+  if(phase==='feedback'){
+   if(!lives||history.length===10){finish();return}
+   prepare()
+  }else if(phase!=='falling'&&phase!=='loading')return
   phase='paused'
   cancelAnimationFrame(frame)
   audio.stop();audio.finish()
@@ -104,11 +108,23 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
   audio.zap(correct)
   stats()
   get('soundRound').textContent='Wave '+history.length+' / 10'
-  const end=!lives||history.length===10
-  if(!correct)audio.pronounce(clip(target))
-  advance.hidden=false
-  advance.textContent=end?'See score':'Next wave'
-  advance.focus({preventScroll:true})
+  if(correct)continueAfter(400)
+  else repeatTarget()
+ }
+ function repeatTarget(){
+  cancelAnimationFrame(frame)
+  audio.pronounce(clip(history[history.length-1].target),undefined,()=>continueAfter(450))
+ }
+ function continueAfter(delay:number){
+  let start:number|undefined
+  function transition(now:number){
+   if(phase!=='feedback')return
+   start??=now
+   if(now-start<delay){frame=requestAnimationFrame(transition);return}
+   if(!lives||history.length===10){finish();return}
+   prepare();launch()
+  }
+  frame=requestAnimationFrame(transition)
  }
  function finish(){
   phase='results'
@@ -139,6 +155,7 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
   message.textContent='Tap a letter to hear the correct target.'
   get('soundResult').focus()
   const action=next()
+  advance.hidden=false
   advance.textContent=action.label
   advance.onclick=action.run
  }
@@ -160,15 +177,11 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
   get('soundRestart').onclick=get('soundAgain').onclick=enter
   replay.onclick=()=>{
    if(phase==='falling')audio.pronounce(clip(deck[history.length]))
-   else if(phase==='feedback')audio.pronounce(clip(history[history.length-1].target))
+   else if(phase==='feedback')repeatTarget()
    else if(phase==='ready'||phase==='paused')launch()
   }
   control.onclick=()=>phase==='falling'?pause():launch()
-  advance.onclick=()=>{
-   if(phase!=='feedback')return
-   if(!lives||history.length===10){finish();return}
-   prepare();launch()
-  }
+  advance.onclick=null
   prepare()
   control.focus({preventScroll:true})
   window.addEventListener?.('blur',pause)

@@ -1972,6 +1972,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     let phase = "off", deck = [], tiles = [];
     let lives = 3, hits = 0, points = 0, streak = 0, best = 0, progress = 0, last2 = 0, frame2 = 0;
     const audio = boardAudio(volume, message, () => {
+      if (phase === "feedback")
+        continueAfter(900);
       if (phase === "loading") {
         phase = "paused";
         control.hidden = false;
@@ -2043,7 +2045,13 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       advance.hidden = true;
     }
     function pause() {
-      if (phase !== "falling" && phase !== "loading")
+      if (phase === "feedback") {
+        if (!lives || history.length === 10) {
+          finish();
+          return;
+        }
+        prepare();
+      } else if (phase !== "falling" && phase !== "loading")
         return;
       phase = "paused";
       cancelAnimationFrame(frame2);
@@ -2081,12 +2089,33 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       audio.zap(correct);
       stats();
       get("soundRound").textContent = "Wave " + history.length + " / 10";
-      const end2 = !lives || history.length === 10;
-      if (!correct)
-        audio.pronounce(clip(target));
-      advance.hidden = false;
-      advance.textContent = end2 ? "See score" : "Next wave";
-      advance.focus({ preventScroll: true });
+      if (correct)
+        continueAfter(400);
+      else
+        repeatTarget();
+    }
+    function repeatTarget() {
+      cancelAnimationFrame(frame2);
+      audio.pronounce(clip(history[history.length - 1].target), void 0, () => continueAfter(450));
+    }
+    function continueAfter(delay) {
+      let start2;
+      function transition(now) {
+        if (phase !== "feedback")
+          return;
+        start2 ??= now;
+        if (now - start2 < delay) {
+          frame2 = requestAnimationFrame(transition);
+          return;
+        }
+        if (!lives || history.length === 10) {
+          finish();
+          return;
+        }
+        prepare();
+        launch();
+      }
+      frame2 = requestAnimationFrame(transition);
     }
     function finish() {
       phase = "results";
@@ -2118,6 +2147,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       message.textContent = "Tap a letter to hear the correct target.";
       get("soundResult").focus();
       const action = next();
+      advance.hidden = false;
       advance.textContent = action.label;
       advance.onclick = action.run;
     }
@@ -2143,21 +2173,12 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         if (phase === "falling")
           audio.pronounce(clip(deck[history.length]));
         else if (phase === "feedback")
-          audio.pronounce(clip(history[history.length - 1].target));
+          repeatTarget();
         else if (phase === "ready" || phase === "paused")
           launch();
       };
       control.onclick = () => phase === "falling" ? pause() : launch();
-      advance.onclick = () => {
-        if (phase !== "feedback")
-          return;
-        if (!lives || history.length === 10) {
-          finish();
-          return;
-        }
-        prepare();
-        launch();
-      };
+      advance.onclick = null;
       prepare();
       control.focus({ preventScroll: true });
       window.addEventListener?.("blur", pause);

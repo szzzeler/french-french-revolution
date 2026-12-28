@@ -949,8 +949,9 @@ for(const misses of [0,2,3]){
   }else if(i%2)typeLetter(target)
   else tiles.find(t=>t.textContent===target).click()
   assert.equal(tiles.find(t=>t.textContent===target).className,'hit')
-  assert.equal(nodes['#soundNext'].textContent,i===waves-1?'See score':'Next wave')
-  nodes['#soundNext'].click();await settle()
+  assert.equal(nodes['#soundNext'].hidden,true)
+  if(i<misses){await settle();assert.equal(currentName(false),target);endCode()}
+  frame(7000);frame(7500);await settle()
  }
  assert.equal(sequence.size,waves)
  assert.equal(nodes['#soundResult'].textContent,(waves-misses)*10+'%')
