@@ -335,6 +335,8 @@ button{border-radius:5px!important}
 #soundReview.names{grid-template-columns:repeat(2,1fr)}
 #soundReview.names button{min-height:44px;font-size:clamp(16px,4vw,22px);padding:4px 17px}
 #spellSlots:focus{outline:none}#spellSlots:focus .current{box-shadow:inset 0 0 0 1px var(--acid)}#spellSlots:focus:not(:has(.current)) span{border-color:var(--acid)}
+#spellSlots span[data-speaking="true"],#soundReview.names span[data-speaking="true"]{background:var(--acid);color:#090a09;border-radius:4px;box-shadow:0 0 12px #dbff0040}
+#soundReview.names span[data-speaking="true"]{box-shadow:0 0 0 1px var(--acid)}
 </style></head>
 <body>
 <button id="beatSwitch" hidden aria-label="Mute background music" title="Mute background music">
@@ -1354,8 +1356,24 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   ];
 
   // spell.ts
+  var previousKey = "ffr.spell.previous";
+  var previous = [];
+  try {
+    previous = (localStorage.getItem(previousKey) || "").split(",");
+  } catch {
+  }
   function nameDeck() {
-    return names_default.flatMap((group, i) => shuffled(group).slice(0, [3, 3, 3, 1][i]));
+    const deck = names_default.flatMap((group, i) => {
+      const count2 = [3, 3, 3, 1][i];
+      const fresh = group.filter((name) => !previous.includes(name));
+      return shuffled(fresh.length >= count2 ? fresh : group).slice(0, count2);
+    });
+    previous = deck;
+    try {
+      localStorage.setItem(previousKey, deck.join(","));
+    } catch {
+    }
+    return deck;
   }
   function spellingInput(submit) {
     const get = (id) => document.querySelector("#spell" + id);
@@ -1484,13 +1502,16 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       else if (started)
         startBeat();
     }
+    let clearCue;
     let request = 0;
     function stop() {
       request++;
+      clearCue?.();
+      clearCue = void 0;
       for (const voice of voices.splice(0))
         voice.stop();
     }
-    async function pronounce(clip) {
+    async function pronounce(clip, cue) {
       stop();
       const token = request;
       try {
@@ -1502,14 +1523,38 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           return;
         const gain = ctx2.createGain();
         gain.gain.value = volume();
+        const starts = [];
         let time = ctx2.currentTime;
         for (const buffer of buffers) {
           const voice = ctx2.createBufferSource();
           voices.push(voice);
           voice.buffer = buffer;
           voice.connect(gain).connect(ctx2.destination);
+          starts.push(time);
           voice.start(time);
           time += Math.max(0.85, buffer.duration + 0.18);
+        }
+        if (cue) {
+          let sync = function() {
+            if (token !== request)
+              return;
+            const now = ctx2.currentTime - (ctx2.outputLatency || 0);
+            if (now >= end2) {
+              clearCue?.();
+              clearCue = void 0;
+              return;
+            }
+            const before = current;
+            while (current + 1 < starts.length && now >= starts[current + 1])
+              current++;
+            if (before !== current)
+              cue?.(current);
+            requestAnimationFrame(sync);
+          };
+          const end2 = starts[starts.length - 1] + buffers[buffers.length - 1].duration;
+          let current = -1;
+          clearCue = () => cue(-1);
+          sync();
         }
       } catch {
         if (token === request)
@@ -1568,19 +1613,24 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     const results = [];
     let spelling = false;
     const panel = document.querySelector("#spellPanel");
-    function pronounce(text) {
+    function pronounce(text, reviewTile) {
       const clips = [...text].map((letter) => "./audio/letter-" + letter + ".wav");
       if (spelling)
         clips.push("./audio/name-" + text + ".wav");
-      audio.pronounce(clips);
+      const container = reviewTile ?? document.querySelector("#spellSlots");
+      const highlight = (index) => {
+        Array.from(container.children).forEach((slot, i) => {
+          slot.setAttribute("data-speaking", String(index === i || index === text.length));
+        });
+      };
+      audio.pronounce(clips, spelling && (answered || reviewTile) ? highlight : void 0);
     }
     const input = spellingInput((guess) => {
       const target = deck[round];
       const correct = guess === target;
-      if (!correct)
-        play2();
       message.textContent = correct ? "Correct! " + target : (guess ? "You typed " + guess + ". " : "Skipped. ") + "The name is " + target + ".";
       record(correct);
+      play2();
     });
     function record(correct) {
       answered = true;
@@ -1661,9 +1711,16 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       deck.forEach((letter, i) => {
         const tile = document.createElement("button");
         tile.className = results[i] ? "hit" : "missed";
-        tile.textContent = letter;
+        if (spelling) {
+          for (const ch of letter) {
+            const span = document.createElement("span");
+            span.textContent = ch;
+            tile.append(span);
+          }
+        } else
+          tile.textContent = letter;
         tile.setAttribute("aria-label", "Replay " + letter + (results[i] ? ", correct" : ", missed"));
-        tile.onclick = () => pronounce(letter);
+        tile.onclick = () => pronounce(letter, tile);
         review.append(tile);
       });
       message.textContent = score === 100 ? "Tap any letter to hear it again." : "Tap a letter to listen again. \xD7 marks a miss.";
@@ -1774,22 +1831,22 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
             clear(other);
         if (card.word)
           audio.pronounce(card.pair.clip);
-        const previous2 = selected;
-        if (previous2)
-          clear(previous2);
+        const previous3 = selected;
+        if (previous3)
+          clear(previous3);
         selected = void 0;
-        if (previous2 === card) {
+        if (previous3 === card) {
           message.textContent = "Selection cleared.";
           return;
         }
-        if (!previous2 || previous2.word === card.word) {
+        if (!previous3 || previous3.word === card.word) {
           selected = card;
           card.button.className = "picked";
           card.button.setAttribute("aria-pressed", "true");
           message.textContent = card.word ? "Choose the matching number." : "Choose the French word.";
           return;
         }
-        const [left2, right2] = card.word ? [card, previous2] : [previous2, card];
+        const [left2, right2] = card.word ? [card, previous3] : [previous3, card];
         if (left2.pair !== right2.pair) {
           missed.add(left2.pair);
           left2.button.className = right2.button.className = "wrong";
@@ -2507,7 +2564,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   var busy = false;
   var frame = 0;
   var last = "";
-  var previous = -1;
+  var previous2 = -1;
   function updateVolume() {
     vol.style.setProperty("--level", vol.value + "%");
     vol.setAttribute("aria-valuetext", vol.value + "%");
@@ -2750,9 +2807,9 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     player.speak(t);
     paint(t);
     position(t);
-    if (Math.floor(t / beat) !== previous) {
-      previous = Math.floor(t / beat);
-      el("#beats").textContent = [0, 1, 2, 3].map((i) => i === previous % 4 ? "\u25A0" : "\u25AB").join(" ");
+    if (Math.floor(t / beat) !== previous2) {
+      previous2 = Math.floor(t / beat);
+      el("#beats").textContent = [0, 1, 2, 3].map((i) => i === previous2 % 4 ? "\u25A0" : "\u25AB").join(" ");
     }
     if (t >= end) {
       speeds.hide();
@@ -2940,7 +2997,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         translation.className = counting ? "number-name" : alphabet ? "phonetic" : "";
         translation.dir = hint.dir = lang === "fa" ? "rtl" : "ltr";
         last = "";
-        previous = -1;
+        previous2 = -1;
         scrubbing = false;
         queued = 0;
         setPractice(false);

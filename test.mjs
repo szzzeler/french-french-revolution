@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import vm from 'node:vm'
 let audio,frame,clips=0,clicks=0
 const nodes={}
-function node(){return {words:[],children:[],playbackRate:{},value:75,click(){return this.onclick()},focus(){},querySelectorAll(){return this.children||[]},style:{setProperty(){}},setAttribute(){},replaceChildren(){this.words=[];this.children=[]},append(s){this.words.push(s.textContent);this.children.push(s)},getContext(){return {clearRect(){},beginPath(){},lineTo(){},stroke(){}}},gain:{setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}},frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}},connect(){return this},start(){if(this.loop)loops++;if(!this.buffer)clicks++;if(this.buffer?.voice)clips++},stop(){if(this.loop)loops--}}}
+function node(){return {words:[],children:[],playbackRate:{},value:75,click(){return this.onclick()},focus(){},querySelectorAll(){return this.children||[]},style:{setProperty(){}},setAttribute(key,value){this[key]=value},replaceChildren(){this.words=[];this.children=[]},append(s){this.words.push(s.textContent);this.children.push(s)},getContext(){return {clearRect(){},beginPath(){},lineTo(){},stroke(){}}},gain:{setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}},frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}},connect(){return this},start(){if(this.loop)loops++;if(!this.buffer)clicks++;if(this.buffer?.voice)clips++},stop(){if(this.loop)loops--}}}
 class AudioContext{
  constructor(){audio=this;this.currentTime=0;this.sampleRate=44100}
  createBuffer(){return {getChannelData:()=>new Float32Array(5000)}}
@@ -718,6 +718,16 @@ AudioContext.prototype.createBufferSource=function(){
  source.stop=function(){this.stopped=true;stop.call(this)}
  return source
 }
+function checkHighlights(container,name){
+ const start=audio.currentTime
+ for(let i=0;i<=name.length;i++){
+  audio.currentTime=start+i*.85+.03
+  frame()
+  assert.deepEqual(container.children.map(c=>c['data-speaking']),[...name].map((_,k)=>String(i===k||i===name.length)))
+ }
+ audio.currentTime+=1;frame()
+ assert.ok(container.children.every(c=>c['data-speaking']==='false'))
+}
 const typeLetter=key=>keyboard.onkeydown({key,code:key,target:nodes['#spellSlots'],preventDefault(){}})
 const spellKeys=nodes['#spellKeys'].children
 assert.equal(spellKeys.length,26)
@@ -728,11 +738,13 @@ const currentName=()=>{
  assert.equal(spoken,sequence.join(''))
  return spoken
 }
+let lastDeck=[]
 for(const perfect of [true,false]){
  nodes['#soundRestart'].click();await settle()
  const namesPlayed=[]
  for(let i=0;i<10;i++){
   const name=currentName()
+  assert.ok(!lastDeck.includes(name))
   namesPlayed.push(name)
   assert.ok(i<9?name.length===3+Math.floor(i/3):[6,7].includes(name.length))
   assert.equal(nodes['#spellSlots'].children.length,name.length)
@@ -751,16 +763,20 @@ for(const perfect of [true,false]){
    else typeLetter('Enter')
   }
   await settle()
+  checkHighlights(nodes['#spellSlots'],name)
+  assert.ok(voices.every(v=>v.source.stopped))
   assert.equal(nodes['#spellSlots'].words.join(''),name)
   assert.equal(nodes['#soundNext'].hidden,false)
   assert.equal(currentName(),name)
   nodes['#soundNext'].click();await settle()
  }
+ lastDeck=namesPlayed
  assert.equal(new Set(namesPlayed).size,10)
  assert.equal(nodes['#soundResult'].textContent,perfect?'100%':'80%')
  assert.equal(nodes['#soundNext'].textContent,'Next Level')
  nodes['#soundReview'].children[1].click();await settle()
  assert.equal(currentName(),namesPlayed[1])
+ checkHighlights(nodes['#soundReview'].children[1],namesPlayed[1])
 }
 assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.alphabet-spell-it')),{best:100,last:80})
 nodes['#soundNext'].click()

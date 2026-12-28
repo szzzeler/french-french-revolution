@@ -335,3 +335,5 @@ button{border-radius:5px!important}
 #soundReview.names{grid-template-columns:repeat(2,1fr)}
 #soundReview.names button{min-height:44px;font-size:clamp(16px,4vw,22px);padding:4px 17px}
 #spellSlots:focus{outline:none}#spellSlots:focus .current{box-shadow:inset 0 0 0 1px var(--acid)}#spellSlots:focus:not(:has(.current)) span{border-color:var(--acid)}
+#spellSlots span[data-speaking="true"],#soundReview.names span[data-speaking="true"]{background:var(--acid);color:#090a09;border-radius:4px;box-shadow:0 0 12px #dbff0040}
+#soundReview.names span[data-speaking="true"]{box-shadow:0 0 0 1px var(--acid)}

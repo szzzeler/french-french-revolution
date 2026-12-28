@@ -45,12 +45,14 @@ export function boardAudio(volume:()=>number,message:HTMLElement,onError:()=>voi
   if(!enabled)stopBeat()
   else if(started)startBeat()
  }
+ let clearCue:(()=>void)|undefined
  let request=0
  function stop(){
   request++
+  clearCue?.();clearCue=undefined
   for(const voice of voices.splice(0))voice.stop()
  }
- async function pronounce(clip:string|string[]){
+ async function pronounce(clip:string|string[],cue?:(index:number)=>void){
   stop()
   const token=request
   try{
@@ -61,14 +63,31 @@ export function boardAudio(volume:()=>number,message:HTMLElement,onError:()=>voi
    if(token!==request)return
    const gain=ctx.createGain()
    gain.gain.value=volume()
+   const starts:number[]=[]
    let time=ctx.currentTime
    for(const buffer of buffers){
     const voice=ctx.createBufferSource()
     voices.push(voice)
     voice.buffer=buffer
     voice.connect(gain).connect(ctx.destination)
+    starts.push(time)
     voice.start(time)
     time+=Math.max(.85,buffer.duration+.18)
+   }
+   if(cue){
+    const end=starts[starts.length-1]+buffers[buffers.length-1].duration
+    let current=-1
+    clearCue=()=>cue(-1)
+    function sync(){
+     if(token!==request)return
+     const now=ctx.currentTime-(ctx.outputLatency||0)
+     if(now>=end){clearCue?.();clearCue=undefined;return}
+     const before=current
+     while(current+1<starts.length&&now>=starts[current+1])current++
+     if(before!==current)cue?.(current)
+     requestAnimationFrame(sync)
+    }
+    sync()
    }
   }catch{if(token===request)onError()}
  }

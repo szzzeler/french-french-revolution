@@ -18,17 +18,23 @@ export function soundMatch(next:()=>{label:string,run:()=>void},volume:()=>numbe
  const results:boolean[]=[]
  let spelling=false
  const panel=document.querySelector<HTMLElement>('#spellPanel')!
- function pronounce(text:string){
+ function pronounce(text:string,reviewTile?:HTMLElement){
   const clips=[...text].map(letter=>'./audio/letter-'+letter+'.wav')
   if(spelling)clips.push('./audio/name-'+text+'.wav')
-  audio.pronounce(clips)
+  const container=reviewTile??document.querySelector<HTMLElement>('#spellSlots')!
+  const highlight=(index:number)=>{
+   Array.from(container.children).forEach((slot,i)=>{
+    slot.setAttribute('data-speaking',String(index===i||index===text.length))
+   })
+  }
+  audio.pronounce(clips,spelling&&(answered||reviewTile)?highlight:undefined)
  }
  const input=spellingInput(guess=>{
   const target=deck[round]
   const correct=guess===target
-  if(!correct)play()
   message.textContent=correct?'Correct! '+target:(guess?'You typed '+guess+'. ':'Skipped. ')+'The name is '+target+'.'
   record(correct)
+  play()
  })
  function record(correct:boolean){
   answered=true
@@ -98,9 +104,15 @@ export function soundMatch(next:()=>{label:string,run:()=>void},volume:()=>numbe
   deck.forEach((letter,i)=>{
    const tile=document.createElement('button')
    tile.className=results[i]?'hit':'missed'
-   tile.textContent=letter
+   if(spelling){
+    for(const ch of letter){
+     const span=document.createElement('span')
+     span.textContent=ch
+     tile.append(span)
+    }
+   }else tile.textContent=letter
    tile.setAttribute('aria-label','Replay '+letter+(results[i]?', correct':', missed'))
-   tile.onclick=()=>pronounce(letter)
+   tile.onclick=()=>pronounce(letter,tile)
    review.append(tile)
   })
   message.textContent=score===100?'Tap any letter to hear it again.':'Tap a letter to listen again. × marks a miss.'
