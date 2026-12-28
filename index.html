@@ -232,7 +232,7 @@ body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
 #checkout .counter,.cashSum{display:flex;gap:10px;align-items:center;background:#10120ff7;border:1px solid #494c40;padding:14px;border-radius:6px}
 #checkout .counter>div,.cashSum>div{flex:1}
 #purchase{font:bold clamp(19px,4vw,28px) Arial;letter-spacing:-.04em;margin-top:4px}
-#checkout #listenPrice,#cashRestart{color:var(--acid)}
+#cashRestart{color:var(--acid)}
 #cashCaption,#checkout p{margin:12px 0;max-width:100%;font:16px/1.35 Arial;color:white;text-shadow:0 1px 4px black}
 #cashCaption{font:bold clamp(18px,4vw,24px)/1.25 Arial;text-align:center;color:var(--acid);background:#121510;border:1px solid #616850;border-radius:6px;padding:12px}
 #cashActions{display:flex;gap:10px}
@@ -262,15 +262,16 @@ body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
  #wallet{padding-inline:2px;gap:10px 6px}
 }
 
+#bingoRound{display:block;margin-top:6px}
 #bingo{width:min(92vw,510px);padding:16px 0;text-align:left}
 #bingoRule{max-width:none;margin:12px 0;color:#fafaf4;line-height:1.35}
-#bingoRestart,#bingoReplay{min-height:44px;padding:10px 14px;font:bold 15px Arial;border:1px solid #77796b;border-radius:5px;color:var(--acid);background:#10110e}
-.bingo-bar,.bingo-bar>div,#bingoReplay{display:flex;align-items:center;gap:10px}
+#bingoRestart,:is(#checkout,#bingo) .audio-replay{min-height:44px;padding:10px 14px;font:bold 15px Arial;border:1px solid #77796b;border-radius:5px;color:var(--acid);background:#10110e}
+.bingo-bar,.bingo-bar>div,:is(#checkout,#bingo) .audio-replay{display:flex;align-items:center;gap:10px}
 .bingo-bar{justify-content:space-between;background:#121410f5;padding:10px 12px;border-block:1px solid #484b3c}
 .bingo-bar>div{flex-wrap:wrap;gap:4px 14px}
 #bingoCall{text-transform:uppercase;font:italic 900 clamp(18px,5vw,25px) Arial;letter-spacing:-.04em;color:var(--acid)}
 #bingoCount{font-size:13px;white-space:nowrap}
-#bingoReplay{color:black;background:var(--acid);border:0}
+:is(#checkout,#bingo) .audio-replay{color:black;background:var(--acid);border:0}
 #bingoGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(5px,1vw,9px);margin:12px 0}
 #bingoGrid button{position:relative;background:#131412fa;border:1px solid #696c5f;border-radius:6px;min-height:clamp(54px,min(19vw,9vh),96px);font:italic 900 clamp(24px,7.5vw,43px)/1 Arial;letter-spacing:-.05em;padding:5px;touch-action:manipulation}
 #bingoGrid button:enabled:hover{border-color:var(--acid)}
@@ -328,7 +329,7 @@ body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
 <div id="till">
 <div class="pair-stats"><span id="cashRound"></span><span id="cashProgress"></span></div>
 <div class="counter"><div><small id="store"></small><div id="purchase"></div></div>
-<button id="listenPrice">▶ Replay price</button></div>
+<button id="listenPrice" class="audio-replay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button></div>
 <p id="cashHint">Listen to the cashier. Tap cash to pay the exact amount.</p>
 <div id="wallet" role="group" aria-label="Canadian cash"></div>
 <div class="cashSum"><div><small id="sumTitle">Your payment</small><div id="sum">$0</div></div>
@@ -340,12 +341,12 @@ body:has(#homeHeader[hidden]){grid-template-rows:1fr auto auto auto}
 <div id="cashActions"><button id="skipCash">Skip</button><button id="payCash">Pay</button></div>
 </section>
 <section id="bingo" hidden aria-label="Number bingo">
-<div class="tag">Les nombres · Stage 04</div>
+<div class="tag">Les nombres · Stage 04 <span id="bingoRound"></span></div>
 <div class="connect-head"><strong role="heading" aria-level="1">Bingo</strong><button id="bingoRestart">↻ Restart</button></div>
 <p id="bingoRule">Tap the number you hear. Complete a row, column or diagonal.</p>
 <div class="bingo-bar">
 <div><span id="bingoCall"></span><span id="bingoCount"></span></div>
-<button id="bingoReplay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button>
+<button id="bingoReplay" class="audio-replay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button>
 </div>
 <div id="bingoGrid" role="group" aria-label="Bingo card"></div>
 <div id="bingoMessage" role="status"></div>
@@ -960,7 +961,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           { name: "Listen & Repeat", description: "French then English \xB7 58 taps", game: "numbers-listen" },
           { name: "Connect", description: "Match French words to numbers \xB7 5 rounds", game: "numbers-connect" },
           { name: "Checkout", description: "Listen to the cashier and pay the exact amount \xB7 10 rounds", game: "numbers-checkout" },
-          { name: "Bingo", description: "Listen in French and mark four in a line", game: "numbers-bingo" }
+          { name: "Bingo", description: "Mark four in a line \xB7 3 rounds", game: "numbers-bingo" }
         ] },
         { slug: "etre", name: "\xCAtre", description: "To be \xB7 Present tense", children: [
           { name: "Listen & Remember", description: "Tap each word on cue \xB7 0.5\xD7 / 1\xD7 / 2\xD7", game: "etre-listen" },
@@ -1998,6 +1999,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       message.textContent = "Audio unavailable. Find " + card[order[turn]][1] + ".";
     });
     let card = [], order = [];
+    const rounds = 3;
+    let round = 0, total = 0;
     let turn = 0, correct = 0, missed = false, won = false;
     const marked = /* @__PURE__ */ new Set();
     const tiles = [];
@@ -2016,8 +2019,10 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       audio.stop();
       audio.finish();
       audio.ring();
-      const score = Math.round(100 * correct / turn);
-      saveScore("numbers-bingo", score);
+      const final = round === rounds;
+      const score = Math.round(100 * correct / total);
+      if (final)
+        saveScore("numbers-bingo", score);
       tiles.forEach((tile, i) => {
         tile.disabled = true;
         if (winners.some((line) => line.includes(i)))
@@ -2027,10 +2032,11 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       call.textContent = "Bingo!";
       count2.textContent = score + "% accuracy";
       message.className = "";
-      message.textContent = correct + " of " + turn + " calls correct on the first try.";
+      message.textContent = correct + " of " + total + " calls correct on the first try " + (final ? "across all three rounds." : "so far.");
       replay.hidden = true;
-      restart.textContent = "\u21BB Play again";
-      const action = next();
+      if (final)
+        restart.textContent = "\u21BB Play again";
+      const action = final ? next() : { label: "Next Round", run: startRound };
       advance.textContent = action.label;
       advance.onclick = action.run;
       advance.hidden = false;
@@ -2061,6 +2067,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       tile.className = "marked";
       tile.setAttribute("aria-label", digit + ", marked");
       turn++;
+      total++;
       const winners = lines.filter((line) => line.every((index) => marked.has(index)));
       if (winners.length) {
         win(winners);
@@ -2073,12 +2080,18 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       prompt();
     }
     function enter() {
+      round = total = correct = 0;
+      startRound();
+    }
+    function startRound() {
+      round++;
+      get("bingoRound").textContent = "Round " + round + " of " + rounds;
       const deck = shuffled(numbers_default);
       if (card.length && deck.slice(0, 16).every((row) => card.includes(row)))
         deck.reverse();
       card = deck.slice(0, 16);
       order = shuffled(card.map((_, i) => i));
-      turn = correct = 0;
+      turn = 0;
       won = false;
       marked.clear();
       grid2.className = message.className = "";

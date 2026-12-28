@@ -19,6 +19,8 @@ export function createBingo(next:()=>{label:string,run:()=>void},volume:()=>numb
   message.textContent='Audio unavailable. Find '+card[order[turn]][1]+'.'
  })
  let card:typeof numbers=[],order:number[]=[]
+ const rounds=3
+ let round=0,total=0
  let turn=0,correct=0,missed=false,won=false
  const marked=new Set<number>()
  const tiles:HTMLButtonElement[]=[]
@@ -34,8 +36,9 @@ export function createBingo(next:()=>{label:string,run:()=>void},volume:()=>numb
  function win(winners:number[][]){
   won=true
   audio.stop();audio.finish();audio.ring()
-  const score=Math.round(100*correct/turn)
-  saveScore('numbers-bingo',score)
+  const final=round===rounds
+  const score=Math.round(100*correct/total)
+  if(final)saveScore('numbers-bingo',score)
   tiles.forEach((tile,i)=>{
    tile.disabled=true
    if(winners.some(line=>line.includes(i)))tile.className='winning'
@@ -44,10 +47,10 @@ export function createBingo(next:()=>{label:string,run:()=>void},volume:()=>numb
   call.textContent='Bingo!'
   count.textContent=score+'% accuracy'
   message.className=''
-  message.textContent=correct+' of '+turn+' calls correct on the first try.'
+  message.textContent=correct+' of '+total+' calls correct on the first try '+(final?'across all three rounds.':'so far.')
   replay.hidden=true
-  restart.textContent='↻ Play again'
-  const action=next()
+  if(final)restart.textContent='↻ Play again'
+  const action=final?next():{label:'Next Round',run:startRound}
   advance.textContent=action.label
   advance.onclick=action.run
   advance.hidden=false
@@ -74,6 +77,7 @@ export function createBingo(next:()=>{label:string,run:()=>void},volume:()=>numb
   tile.className='marked'
   tile.setAttribute('aria-label',digit+', marked')
   turn++
+  total++
   const winners=lines.filter(line=>line.every(index=>marked.has(index)))
   if(winners.length){win(winners);return}
   message.className=''
@@ -82,11 +86,17 @@ export function createBingo(next:()=>{label:string,run:()=>void},volume:()=>numb
   prompt()
  }
  function enter(){
+  round=total=correct=0
+  startRound()
+ }
+ function startRound(){
+  round++
+  get('bingoRound').textContent='Round '+round+' of '+rounds
   const deck=shuffled(numbers)
   if(card.length&&deck.slice(0,16).every(row=>card.includes(row)))deck.reverse()
   card=deck.slice(0,16)
   order=shuffled(card.map((_,i)=>i))
-  turn=correct=0
+  turn=0
   won=false
   marked.clear()
   grid.className=message.className=''

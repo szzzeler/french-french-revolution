@@ -570,36 +570,46 @@ for(let n=0;n<4;n++){
 }
 let lastScore
 for(let run=0;run<12;run++){
- const old=cardSet()
- nodes['#bingoRestart'].click()
- await settle()
- assert.notEqual(cardSet(),old)
- assert.equal(loops,1)
- assert.equal(cells().length,16)
- assert.equal(new Set(cells().map(t=>t.textContent)).size,16)
- const seen=new Set()
- for(let turn=1;turn<=16;turn++){
-  const digit=called
-  assert.ok(!seen.has(digit))
-  seen.add(digit)
-  const tile=cells().find(t=>t.textContent===digit)
-  assert.ok(tile&&!tile.disabled)
-  nodes['#bingoReplay'].click();await settle()
-  assert.equal(called,digit)
-  if(run%2&&turn===1){
-   cells().find(t=>t!==tile).click();await settle()
+ let total=0
+ const previous=storage.get('ffr.score.v1.numbers-bingo')
+ for(let round=1;round<=3;round++){
+  const old=cardSet()
+  nodes[round===1?'#bingoRestart':'#bingoNext'].click()
+  assert.equal(nodes['#bingoRound'].textContent,'Round '+round+' of 3')
+  await settle()
+  assert.notEqual(cardSet(),old)
+  assert.equal(loops,1)
+  assert.equal(cells().length,16)
+  assert.equal(new Set(cells().map(t=>t.textContent)).size,16)
+  const seen=new Set()
+  for(let turn=1;turn<=16;turn++){
+   const digit=called
+   assert.ok(!seen.has(digit))
+   seen.add(digit)
+   const tile=cells().find(t=>t.textContent===digit)
+   assert.ok(tile&&!tile.disabled)
+   nodes['#bingoReplay'].click();await settle()
    assert.equal(called,digit)
-   assert.match(nodes['#bingoMessage'].textContent,/Listen again/)
-  }
-  tile.click();await settle()
-  const wins=lineSets.filter(line=>line.every(i=>seen.has(cells()[i].textContent)))
-  assert.equal(nodes['#bingoNext'].hidden,!wins.length)
-  if(wins.length){
-   assert.equal(loops,0)
-   assert.equal(cells().filter(t=>t.className==='winning').length,new Set(wins.flat()).size)
-   lastScore=Math.round((turn-run%2)*100/turn)
-   assert.equal(nodes['#bingoCount'].textContent,lastScore+'% accuracy')
-   break
+   if(run%2&&turn===1){
+    cells().find(t=>t!==tile).click();await settle()
+    assert.equal(called,digit)
+    assert.match(nodes['#bingoMessage'].textContent,/Listen again/)
+   }
+   tile.click();await settle()
+   const wins=lineSets.filter(line=>line.every(i=>seen.has(cells()[i].textContent)))
+   assert.equal(nodes['#bingoNext'].hidden,!wins.length)
+   if(wins.length){
+    assert.equal(loops,0)
+    assert.equal(cells().filter(t=>t.className==='winning').length,new Set(wins.flat()).size)
+    total+=turn
+    lastScore=Math.round((total-round*(run%2))*100/total)
+    if(round<3){
+     assert.equal(nodes['#bingoNext'].textContent,'Next Round')
+     assert.equal(storage.get('ffr.score.v1.numbers-bingo'),previous)
+    }
+    assert.equal(nodes['#bingoCount'].textContent,lastScore+'% accuracy')
+    break
+   }
   }
  }
 }

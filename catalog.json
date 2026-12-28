@@ -9,7 +9,7 @@
     {"name":"Listen & Repeat","description":"French then English · 58 taps","game":"numbers-listen"},
     {"name":"Connect","description":"Match French words to numbers · 5 rounds","game":"numbers-connect"},
     {"name":"Checkout","description":"Listen to the cashier and pay the exact amount · 10 rounds","game":"numbers-checkout"},
-    {"name":"Bingo","description":"Listen in French and mark four in a line","game":"numbers-bingo"}
+    {"name":"Bingo","description":"Mark four in a line · 3 rounds","game":"numbers-bingo"}
    ]},
    {"slug":"etre","name":"Être","description":"To be · Present tense","children":[
     {"name":"Listen & Remember","description":"Tap each word on cue · 0.5× / 1× / 2×","game":"etre-listen"},
