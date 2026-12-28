@@ -425,6 +425,28 @@ await new Promise(resolve=>setImmediate(resolve))
 assert.equal(loops,1)
 nodes['#retryPairs'].click()
 assert.equal(loops,1)
+async function checkReview(id,count,misses,detail){
+ const root=nodes['#'+id+'Review']
+ assert.equal(root.hidden,false)
+ const [header,,list]=root.children
+ assert.equal(list.children.length,misses||count)
+ const first=list.children[0]
+ assert.match(first.words[3],detail)
+ assert.equal(header.children.length,misses&&misses<count?2:1)
+ if(misses&&misses<count){
+  header.children[1].click()
+  assert.equal(list.children.length,count)
+  assert.equal(list.children.filter(t=>t.className==='missed').length,misses)
+  header.children[1].click()
+  assert.equal(list.children.length,misses)
+ }
+ await new Promise(resolve=>setImmediate(resolve))
+ const before=clips
+ list.children[0].click()
+ await new Promise(resolve=>setImmediate(resolve))
+ assert.equal(clips,before+1)
+ assert.equal(loops,0)
+}
 const opening=()=>nodes['#digits'].children.map(b=>b.textContent).sort().join(',')
 let lastOpening=opening()
 const values=new Map(numbers.map(([n,name])=>[name,n]))
@@ -451,6 +473,7 @@ for(const expected of [100,97]){
  }
  assert.equal(seen.size,29)
  assert.equal(nodes['#pairScore'].textContent,expected+'%')
+ await checkReview('pair',29,expected===100?0:1,expected===100?/First try/:/You chose/)
  assert.equal(loops,0)
 }
 assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.numbers-connect')),{best:100,last:97})
@@ -518,6 +541,7 @@ for(const expected of [100,90]){
  }
  assert.equal(seen.size,10)
  assert.equal(nodes['#cashScore'].textContent,expected+'%')
+ await checkReview('cash',10,expected===100?0:1,expected===100?/First try/:/You paid \$150/)
 }
 assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.numbers-checkout')),{best:100,last:90})
 nodes['#cashRestart'].click()
@@ -536,6 +560,7 @@ for(let i=0;i<10;i++){
 }
 assert.equal(nodes['#cashScore'].textContent,'0%')
 assert.match(nodes['#cashFeedback'].textContent,/10 skipped/)
+await checkReview('cash',10,10,/Skipped/)
 assert.equal(pay.textContent,'Next Stage')
 pay.click()
 assert.equal(keyboard.location.hash,'#numbers-bingo')
@@ -611,6 +636,10 @@ for(let run=0;run<12;run++){
      assert.equal(storage.get('ffr.score.v1.numbers-bingo'),previous)
     }
     assert.equal(nodes['#bingoCount'].textContent,lastScore+'% accuracy')
+    if(round===3){
+     await checkReview('bingo',total,3*(run%2),run%2?/You chose/:/First try/)
+     assert.equal(called,nodes['#bingoReview'].children[2].children[0].words[1])
+    }else assert.equal(nodes['#bingoReview'].hidden,true)
     break
    }
   }

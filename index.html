@@ -337,6 +337,26 @@ button{border-radius:5px!important}
 #spellSlots:focus{outline:none}#spellSlots .current{box-shadow:inset 0 0 0 1px var(--acid)}#spellSlots:not(:has(.current)) button{border-color:var(--acid)}
 #spellSlots span[data-speaking="true"],#soundReview.names span[data-speaking="true"]{background:var(--acid);color:#090a09;border-radius:4px;box-shadow:0 0 12px #dbff0040}
 #soundReview.names span[data-speaking="true"]{box-shadow:0 0 0 1px var(--acid)}
+
+/* Keep progression in reach above the optional review. */
+:is(#pairScore,#cashScore,#bingoScore){text-align:center;font:italic 900 min(30vw,16vh,130px)/1.1 Arial;letter-spacing:-.035em;color:var(--acid);outline:none}
+#bingo:has(#bingoScore:not([hidden])) .bingo-bar{display:none}
+.numberReview{margin-top:22px;border-top:1px solid #66695b;padding:14px 0;text-align:left}
+.reviewHeading{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.reviewHeading strong{font:italic 900 clamp(18px,5vw,24px) Arial;letter-spacing:-.04em;text-transform:uppercase}
+.numberReview .reviewHeading button,#checkout .reviewHeading button{font:bold 14px Arial;color:var(--acid);border:1px solid #717365;background:#10110e;padding:8px 10px;min-height:42px}
+.reviewHint{font:14px/1.4 Arial;margin:6px 0 12px;color:#eee}
+.reviewGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.numberReview .reviewGrid button,#checkout .reviewGrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#11130efa;color:#fafaf4;border:1px solid #818e38;padding:10px 5px;font:700 15px/1.2 Arial;overflow-wrap:anywhere}
+.numberReview .reviewGrid .missed,#checkout .reviewGrid .missed{background:#261512fa;border-color:#c57c76}
+.reviewGrid strong{font:italic 900 34px/1 Arial;color:var(--acid)}
+.reviewGrid button small,#checkout .reviewGrid button small{font:700 11px/1.3 monospace;letter-spacing:.02em;color:#ddd;text-transform:uppercase}
+.reviewGrid span{max-width:100%}
+.reviewGrid .reviewDetail{font:bold 13px Arial;margin-top:4px;color:var(--acid)}
+.reviewGrid .missed .reviewDetail{color:#ffada7}
+.numberReview button:is(:focus-visible,:hover){outline:2px solid white;outline-offset:1px}
+.numberReview button:active{transform:translateY(2px)}
+@media(min-width:650px){#pairReview .reviewGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head>
 <body>
 <button id="beatSwitch" hidden aria-label="Mute background music" title="Mute background music">
@@ -394,9 +414,10 @@ button{border-radius:5px!important}
 <div class="pair-stats"><span id="roundNo"></span><span id="pairCount"></span></div>
 <div id="pairBoard"><div id="words" lang="fr-CA"></div><svg id="wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="digits"></div></div>
 </div>
-<div id="pairScore" hidden></div>
+<div id="pairScore" tabindex="-1" hidden></div>
 <p id="pairMessage" role="status"></p>
 <button id="advancePairs" hidden></button>
+<div class="numberReview" id="pairReview" hidden></div>
 </section>
 <section id="checkout" hidden aria-label="Checkout">
 <div class="tag">LES NOMBRES · STAGE 03</div>
@@ -410,10 +431,11 @@ button{border-radius:5px!important}
 <div class="cashSum"><div><small id="sumTitle">Your payment</small><div id="sum">$0</div></div>
 <button id="undoCash">Undo</button><button id="clearCash">Clear</button></div>
 </div>
-<div id="cashScore" hidden></div>
+<div id="cashScore" tabindex="-1" hidden></div>
 <div id="cashCaption" lang="fr-CA" aria-live="polite" hidden></div>
 <div id="cashFeedback" role="status"></div>
 <div id="cashActions"><button id="skipCash">Skip</button><button id="payCash">Pay</button></div>
+<div class="numberReview" id="cashReview" hidden></div>
 </section>
 <section id="bingo" hidden aria-label="Number bingo">
 <div class="tag">Les nombres · Stage 04</div>
@@ -423,9 +445,11 @@ button{border-radius:5px!important}
 <div><span id="bingoRound"></span><span id="bingoCall"></span><span id="bingoCount"></span></div>
 <button id="bingoReplay" class="audio-replay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button>
 </div>
+<div id="bingoScore" tabindex="-1" hidden></div>
 <div id="bingoGrid" role="group" aria-label="Bingo card"></div>
 <div id="bingoMessage" role="status"></div>
 <button id="bingoNext" hidden>Next Level</button>
+<div class="numberReview" id="bingoReview" hidden></div>
 </section></main>
 <footer id="transport" hidden><div id="rhythm" hidden><div id="feedback"><div id="result"></div><div id="status"></div><div id="award"></div></div><div id="effects" aria-hidden="true"></div><div id="rail"><i></i><span id="n0"></span><span id="n1"></span><span id="n2"></span><span id="n3"></span></div><div id="pads"><button id="p0" aria-label="Left">←</button><button id="p1" aria-label="Down">↓</button><button id="p2" aria-label="Up">↑</button><button id="p3" aria-label="Right">→</button></div></div><div class="row"><span id="lessonTitle">02 / ÊTRE</span><div id="beats">▪ ▪ ▪ ▪</div><span>120 BPM</span></div>
 <input type="range" id="timeline" min="0" max="60" step="0.01" value="0" aria-label="Seek through track" aria-describedby="seekHint">
@@ -1807,6 +1831,73 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     };
   }
 
+  // numberReview.ts
+  function numberReview(id, play2) {
+    const root = document.querySelector("#" + id);
+    const attempts = [];
+    function hide() {
+      root.hidden = true;
+      root.replaceChildren();
+    }
+    function show2() {
+      const misses = attempts.filter((a) => a.mistake);
+      let all = misses.length === 0;
+      root.hidden = false;
+      root.replaceChildren();
+      const header = document.createElement("div");
+      const title2 = document.createElement("strong");
+      const toggle2 = document.createElement("button");
+      const grid2 = document.createElement("div");
+      header.className = "reviewHeading";
+      grid2.className = "reviewGrid";
+      header.append(title2);
+      if (misses.length && misses.length < attempts.length)
+        header.append(toggle2);
+      const hint2 = document.createElement("div");
+      hint2.className = "reviewHint";
+      hint2.textContent = "Tap a card to hear the correct answer.";
+      root.append(header);
+      root.append(hint2);
+      root.append(grid2);
+      function render() {
+        title2.textContent = all ? "All answers (" + attempts.length + ")" : "To practise (" + misses.length + ")";
+        toggle2.textContent = all ? "Show missed" : "Show all";
+        grid2.replaceChildren();
+        for (const entry of all ? attempts : misses) {
+          const tile = document.createElement("button");
+          tile.className = entry.mistake ? "missed" : "hit";
+          const context = document.createElement("small");
+          context.textContent = entry.context;
+          const answer = document.createElement("strong");
+          answer.textContent = entry.answer;
+          const word = document.createElement("span");
+          word.lang = "fr-CA";
+          word.textContent = entry.word;
+          const detail = document.createElement("span");
+          detail.className = "reviewDetail";
+          detail.textContent = entry.mistake ? "\xD7 " + entry.mistake : "\u2713 First try";
+          tile.append(context);
+          tile.append(answer);
+          tile.append(word);
+          tile.append(detail);
+          tile.onclick = () => play2(entry.clip);
+          grid2.append(tile);
+        }
+      }
+      toggle2.onclick = () => {
+        all = !all;
+        render();
+      };
+      render();
+    }
+    return { add(entry) {
+      attempts.push(entry);
+    }, hide, show: show2, reset() {
+      attempts.length = 0;
+      hide();
+    } };
+  }
+
   // connect.ts
   function numberConnect(next, volume) {
     const pairs2 = numbers_default.map(([n, word]) => ({ left: word, right: n, clip: "./audio/number-" + n + ".wav" }));
@@ -1821,7 +1912,9 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     const audio = boardAudio(volume, message, () => {
       message.textContent = "Audio unavailable. You can still match the cards.";
     });
+    const review = numberReview("pairReview", audio.pronounce);
     function finish() {
+      review.show();
       audio.finish();
       const score = Math.round(100 * firstTry / total);
       saveScore(id, score);
@@ -1833,7 +1926,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       const action = next();
       advance.textContent = action.label;
       advance.onclick = action.run;
-      advance.focus();
+      result.focus();
     }
     function deal() {
       audio.stop();
@@ -1847,7 +1940,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       wires.replaceChildren();
       get("roundNo").textContent = "Round " + (round + 1) + " / " + rounds2.length;
       message.textContent = "Select a word to hear it. Match on the first try for a point.";
-      const missed = /* @__PURE__ */ new Set();
+      const missed = /* @__PURE__ */ new Map();
       let matches = 0;
       function progress() {
         get("pairCount").textContent = matches + " / " + n + " matched";
@@ -1886,13 +1979,22 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         }
         const [left2, right2] = card.word ? [card, previous3] : [previous3, card];
         if (left2.pair !== right2.pair) {
-          missed.add(left2.pair);
+          if (!missed.has(left2.pair))
+            missed.set(left2.pair, right2.pair.right);
           left2.button.className = right2.button.className = "wrong";
           message.textContent = "Try again. " + left2.pair.left + " doesn\u2019t match " + right2.pair.right + ".";
           return;
         }
-        if (!missed.has(left2.pair))
+        const wrong = missed.get(left2.pair);
+        if (wrong === void 0)
           firstTry++;
+        review.add({
+          answer: left2.pair.right,
+          word: left2.pair.left,
+          clip: left2.pair.clip,
+          context: "Round " + (round + 1),
+          mistake: wrong === void 0 ? void 0 : "You chose " + wrong
+        });
         for (const c of [left2, right2]) {
           c.button.disabled = true;
           c.button.className = "locked";
@@ -2011,6 +2113,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       if (rounds2.length && deck.slice(0, starts[1]).every((p) => rounds2[0].includes(p)))
         deck.reverse();
       rounds2 = starts.map((start2, i) => deck.slice(start2, starts[i + 1]));
+      review.reset();
       round = firstTry = 0;
       deal();
       audio.start();
@@ -2276,6 +2379,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       caption.hidden = false;
       feedback.textContent = "Audio unavailable. Read the French price.";
     });
+    const review = numberReview("cashReview", audio.pronounce);
     let orders = [];
     let index = 0, correct = 0, skipped = 0, resolved = false;
     const cash = [];
@@ -2338,6 +2442,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       const score = Math.round(100 * correct / count);
       saveScore("numbers-checkout", score);
       get("till").hidden = true;
+      caption.hidden = true;
+      review.show();
       const result = get("cashScore");
       result.hidden = false;
       result.textContent = score + "%";
@@ -2347,7 +2453,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       const action = next();
       pay.textContent = action.label;
       pay.onclick = action.run;
-      pay.focus();
+      result.focus();
     }
     function submit() {
       if (!cash.length || resolved)
@@ -2383,6 +2489,14 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       complete("skipped");
     };
     function complete(outcome) {
+      const order = orders[index];
+      review.add({
+        answer: money(order.cents),
+        word: order.phrase + (order.cents === 100 ? " dollar" : " dollars"),
+        clip: "./audio/price-" + order.cents + ".wav",
+        context: order.item,
+        mistake: outcome === "skipped" ? "Skipped" : outcome === "wrong" ? "You paid " + money(total()) : void 0
+      });
       resolved = true;
       skip.hidden = true;
       update();
@@ -2413,6 +2527,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       update();
     };
     function enter() {
+      review.reset();
       orders = makeOrders(orders[0]?.cents);
       index = correct = skipped = 0;
       audio.start();
@@ -2441,6 +2556,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     const audio = boardAudio(volume, message, () => {
       message.textContent = "Audio unavailable. Find " + card[order[turn]][1] + ".";
     });
+    const review = numberReview("bingoReview", audio.pronounce);
+    let firstWrong = "";
     let card = [], order = [];
     const rounds2 = 3;
     let round = 0, total = 0;
@@ -2452,6 +2569,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         audio.pronounce("./audio/number-" + card[order[turn]][0] + ".wav");
     }
     function prompt() {
+      firstWrong = "";
       missed = false;
       call.textContent = "Call " + String(turn + 1).padStart(2, "0");
       count2.textContent = turn + " / 16 marked";
@@ -2477,13 +2595,21 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       message.className = "";
       message.textContent = correct + " of " + total + " calls correct on the first try " + (final ? "across all three rounds." : "so far.");
       replay.hidden = true;
-      if (final)
+      if (final) {
         restart.textContent = "Play again";
+        grid2.hidden = get("bingoRule").hidden = true;
+        get("bingoScore").hidden = false;
+        get("bingoScore").textContent = score + "%";
+        review.show();
+      }
       const action = final ? next() : { label: "Next Round", run: startRound };
       advance.textContent = action.label;
       advance.onclick = action.run;
       advance.hidden = false;
-      advance.focus();
+      if (final)
+        get("bingoScore").focus();
+      else
+        advance.focus();
     }
     function pick(i) {
       if (won || marked.has(i))
@@ -2494,6 +2620,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         if (tile2.className === "wrong")
           tile2.className = "";
       if (i !== target) {
+        if (!missed)
+          firstWrong = card[i][0];
         missed = true;
         tiles[i].className = "wrong";
         message.className = "retry";
@@ -2501,6 +2629,13 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         speak();
         return;
       }
+      review.add({
+        answer: digit,
+        word,
+        clip: "./audio/number-" + digit + ".wav",
+        context: "Round " + round + " \xB7 Call " + (turn + 1),
+        mistake: missed ? "You chose " + firstWrong : void 0
+      });
       if (!missed)
         correct++;
       marked.add(i);
@@ -2523,10 +2658,14 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       prompt();
     }
     function enter() {
+      review.reset();
       round = total = correct = 0;
       startRound();
     }
     function startRound() {
+      review.hide();
+      get("bingoScore").hidden = true;
+      grid2.hidden = get("bingoRule").hidden = false;
       round++;
       get("bingoRound").textContent = "Round " + round + " of " + rounds2;
       const deck = shuffled(numbers_default);

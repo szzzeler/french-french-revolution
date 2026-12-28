@@ -1,3 +1,4 @@
+import {numberReview} from './numberReview'
 import numbers from './numbers.json'
 import {shuffled} from './shuffle'
 import {saveScore} from './scores'
@@ -18,6 +19,8 @@ export function createBingo(next:()=>{label:string,run:()=>void},volume:()=>numb
  const audio=boardAudio(volume,message,()=>{
   message.textContent='Audio unavailable. Find '+card[order[turn]][1]+'.'
  })
+ const review=numberReview('bingoReview',audio.pronounce)
+ let firstWrong=''
  let card:typeof numbers=[],order:number[]=[]
  const rounds=3
  let round=0,total=0
@@ -28,6 +31,7 @@ export function createBingo(next:()=>{label:string,run:()=>void},volume:()=>numb
   if(!won)audio.pronounce('./audio/number-'+card[order[turn]][0]+'.wav')
  }
  function prompt(){
+  firstWrong=''
   missed=false
   call.textContent='Call '+String(turn+1).padStart(2,'0')
   count.textContent=turn+' / 16 marked'
@@ -49,12 +53,19 @@ export function createBingo(next:()=>{label:string,run:()=>void},volume:()=>numb
   message.className=''
   message.textContent=correct+' of '+total+' calls correct on the first try '+(final?'across all three rounds.':'so far.')
   replay.hidden=true
-  if(final)restart.textContent='Play again'
+  if(final){
+   restart.textContent='Play again'
+   grid.hidden=get('bingoRule').hidden=true
+   get('bingoScore').hidden=false
+   get('bingoScore').textContent=score+'%'
+   review.show()
+  }
   const action=final?next():{label:'Next Round',run:startRound}
   advance.textContent=action.label
   advance.onclick=action.run
   advance.hidden=false
-  advance.focus()
+  if(final)get('bingoScore').focus()
+  else advance.focus()
  }
  function pick(i:number){
   if(won||marked.has(i))return
@@ -62,6 +73,7 @@ export function createBingo(next:()=>{label:string,run:()=>void},volume:()=>numb
   const [digit,word]=card[target]
   for(const tile of tiles)if(tile.className==='wrong')tile.className=''
   if(i!==target){
+   if(!missed)firstWrong=card[i][0]
    missed=true
    tiles[i].className='wrong'
    message.className='retry'
@@ -69,6 +81,8 @@ export function createBingo(next:()=>{label:string,run:()=>void},volume:()=>numb
    speak()
    return
   }
+  review.add({answer:digit,word,clip:'./audio/number-'+digit+'.wav',
+   context:'Round '+round+' · Call '+(turn+1),mistake:missed?'You chose '+firstWrong:undefined})
   if(!missed)correct++
   marked.add(i)
   const tile=tiles[i]
@@ -86,10 +100,14 @@ export function createBingo(next:()=>{label:string,run:()=>void},volume:()=>numb
   prompt()
  }
  function enter(){
+  review.reset()
   round=total=correct=0
   startRound()
  }
  function startRound(){
+  review.hide()
+  get('bingoScore').hidden=true
+  grid.hidden=get('bingoRule').hidden=false
   round++
   get('bingoRound').textContent='Round '+round+' of '+rounds
   const deck=shuffled(numbers)

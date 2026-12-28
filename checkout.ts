@@ -1,3 +1,4 @@
+import {numberReview} from './numberReview'
 import prices from './checkout.json'
 import {saveScore} from './scores'
 import {boardAudio} from './boardAudio'
@@ -41,6 +42,7 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
   caption.hidden=false
   feedback.textContent='Audio unavailable. Read the French price.'
  })
+ const review=numberReview('cashReview',audio.pronounce)
  let orders:ReturnType<typeof makeOrders>=[]
  let index=0,correct=0,skipped=0,resolved=false
  const cash:number[]=[]
@@ -97,6 +99,8 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
   const score=Math.round(100*correct/count)
   saveScore('numbers-checkout',score)
   get('till').hidden=true
+  caption.hidden=true
+  review.show()
   const result=get('cashScore')
   result.hidden=false
   result.textContent=score+'%'
@@ -106,7 +110,7 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
   const action=next()
   pay.textContent=action.label
   pay.onclick=action.run
-  pay.focus()
+  result.focus()
  }
  function submit(){
   if(!cash.length||resolved)return
@@ -139,6 +143,10 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
   complete('skipped')
  }
  function complete(outcome:'correct'|'wrong'|'skipped'){
+  const order=orders[index]
+  review.add({answer:money(order.cents),word:order.phrase+(order.cents===100?' dollar':' dollars'),
+   clip:'./audio/price-'+order.cents+'.wav',context:order.item,
+   mistake:outcome==='skipped'?'Skipped':outcome==='wrong'?'You paid '+money(total()):undefined})
   resolved=true
   skip.hidden=true
   update()
@@ -157,6 +165,7 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
  undo.onclick=()=>{cash.pop();update()}
  clear.onclick=()=>{cash.length=0;update()}
  function enter(){
+  review.reset()
   orders=makeOrders(orders[0]?.cents)
   index=correct=skipped=0
   audio.start()

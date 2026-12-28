@@ -337,3 +337,23 @@ button{border-radius:5px!important}
 #spellSlots:focus{outline:none}#spellSlots .current{box-shadow:inset 0 0 0 1px var(--acid)}#spellSlots:not(:has(.current)) button{border-color:var(--acid)}
 #spellSlots span[data-speaking="true"],#soundReview.names span[data-speaking="true"]{background:var(--acid);color:#090a09;border-radius:4px;box-shadow:0 0 12px #dbff0040}
 #soundReview.names span[data-speaking="true"]{box-shadow:0 0 0 1px var(--acid)}
+
+/* Keep progression in reach above the optional review. */
+:is(#pairScore,#cashScore,#bingoScore){text-align:center;font:italic 900 min(30vw,16vh,130px)/1.1 Arial;letter-spacing:-.035em;color:var(--acid);outline:none}
+#bingo:has(#bingoScore:not([hidden])) .bingo-bar{display:none}
+.numberReview{margin-top:22px;border-top:1px solid #66695b;padding:14px 0;text-align:left}
+.reviewHeading{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.reviewHeading strong{font:italic 900 clamp(18px,5vw,24px) Arial;letter-spacing:-.04em;text-transform:uppercase}
+.numberReview .reviewHeading button,#checkout .reviewHeading button{font:bold 14px Arial;color:var(--acid);border:1px solid #717365;background:#10110e;padding:8px 10px;min-height:42px}
+.reviewHint{font:14px/1.4 Arial;margin:6px 0 12px;color:#eee}
+.reviewGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.numberReview .reviewGrid button,#checkout .reviewGrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#11130efa;color:#fafaf4;border:1px solid #818e38;padding:10px 5px;font:700 15px/1.2 Arial;overflow-wrap:anywhere}
+.numberReview .reviewGrid .missed,#checkout .reviewGrid .missed{background:#261512fa;border-color:#c57c76}
+.reviewGrid strong{font:italic 900 34px/1 Arial;color:var(--acid)}
+.reviewGrid button small,#checkout .reviewGrid button small{font:700 11px/1.3 monospace;letter-spacing:.02em;color:#ddd;text-transform:uppercase}
+.reviewGrid span{max-width:100%}
+.reviewGrid .reviewDetail{font:bold 13px Arial;margin-top:4px;color:var(--acid)}
+.reviewGrid .missed .reviewDetail{color:#ffada7}
+.numberReview button:is(:focus-visible,:hover){outline:2px solid white;outline-offset:1px}
+.numberReview button:active{transform:translateY(2px)}
+@media(min-width:650px){#pairReview .reviewGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}

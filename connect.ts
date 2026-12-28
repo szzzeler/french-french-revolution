@@ -1,3 +1,4 @@
+import {numberReview} from './numberReview'
 import {shuffled} from './shuffle'
 import {boardAudio} from './boardAudio'
 import numbers from './numbers.json'
@@ -17,7 +18,9 @@ function matchingGame(id:string,pool:Pair[],starts:number[],next:()=>Action,volu
  let rounds:Pair[][]=[]
  let round=0,firstTry=0
  const audio=boardAudio(volume,message,()=>{message.textContent='Audio unavailable. You can still match the cards.'})
+ const review=numberReview('pairReview',audio.pronounce)
  function finish(){
+  review.show()
   audio.finish()
   const score=Math.round(100*firstTry/total)
   saveScore(id,score)
@@ -29,7 +32,7 @@ function matchingGame(id:string,pool:Pair[],starts:number[],next:()=>Action,volu
   const action=next()
   advance.textContent=action.label
   advance.onclick=action.run
-  advance.focus()
+  result.focus()
  }
  function deal(){
   audio.stop()
@@ -41,7 +44,7 @@ function matchingGame(id:string,pool:Pair[],starts:number[],next:()=>Action,volu
   words.replaceChildren();digits.replaceChildren();wires.replaceChildren()
   get('roundNo').textContent='Round '+(round+1)+' / '+rounds.length
   message.textContent='Select a word to hear it. Match on the first try for a point.'
-  const missed=new Set<Pair>()
+  const missed=new Map<Pair,string>()
   let matches=0
   function progress(){get('pairCount').textContent=matches+' / '+n+' matched'}
   progress()
@@ -71,12 +74,15 @@ function matchingGame(id:string,pool:Pair[],starts:number[],next:()=>Action,volu
    }
    const [left,right]=card.word?[card,previous]:[previous,card]
    if(left.pair!==right.pair){
-    missed.add(left.pair)
+    if(!missed.has(left.pair))missed.set(left.pair,right.pair.right)
     left.button.className=right.button.className='wrong'
     message.textContent='Try again. '+left.pair.left+' doesn’t match '+right.pair.right+'.'
     return
    }
-   if(!missed.has(left.pair))firstTry++
+   const wrong=missed.get(left.pair)
+   if(wrong===undefined)firstTry++
+   review.add({answer:left.pair.right,word:left.pair.left,clip:left.pair.clip,context:'Round '+(round+1),
+    mistake:wrong===undefined?undefined:'You chose '+wrong})
    for(const c of [left,right]){
     c.button.disabled=true
     c.button.className='locked'
@@ -171,6 +177,7 @@ function matchingGame(id:string,pool:Pair[],starts:number[],next:()=>Action,volu
   // Even if the shuffle repeats the opening set, give the player a fresh round.
   if(rounds.length&&deck.slice(0,starts[1]).every(p=>rounds[0].includes(p)))deck.reverse()
   rounds=starts.map((start,i)=>deck.slice(start,starts[i+1]))
+  review.reset()
   round=firstTry=0
   deal()
   audio.start()
