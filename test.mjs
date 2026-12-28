@@ -732,8 +732,12 @@ const typeLetter=key=>keyboard.onkeydown({key,code:key,target:nodes['#spellSlots
 const spellKeys=nodes['#spellKeys'].children
 assert.equal(spellKeys.length,26)
 const tapLetter=key=>spellKeys.find(t=>t.textContent===key).click()
-const currentName=()=>{
+const currentName=(reveal=true)=>{
  const sequence=scheduledLetters.filter(x=>!x.source.stopped).map(x=>x.letter)
+ if(!reveal){
+  assert.ok(sequence.every(ch=>ch.length===1),'Prompts must contain only individual letters')
+  return sequence.join('')
+ }
  const spoken=sequence.pop()
  assert.equal(spoken,sequence.join(''))
  return spoken
@@ -743,14 +747,14 @@ for(const perfect of [true,false]){
  nodes['#soundRestart'].click();await settle()
  const namesPlayed=[]
  for(let i=0;i<10;i++){
-  const name=currentName()
+  const name=currentName(false)
   assert.ok(!lastDeck.includes(name))
   namesPlayed.push(name)
   assert.ok(i<9?name.length===3+Math.floor(i/3):[6,7].includes(name.length))
   assert.equal(nodes['#spellSlots'].children.length,name.length)
   assert.equal(nodes['#spellCheck'].disabled,true)
   nodes['#soundReplay'].click();nodes['#soundReplay'].click();await settle()
-  assert.equal(currentName(),name)
+  assert.equal(currentName(false),name)
   const voices=scheduledLetters.filter(x=>!x.source.stopped)
   assert.ok(voices.every((x,k)=>!k||x.t-voices[k-1].t>=.8))
   tapLetter('A');nodes['#spellErase'].click()

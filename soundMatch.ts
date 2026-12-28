@@ -20,14 +20,15 @@ export function soundMatch(next:()=>{label:string,run:()=>void},volume:()=>numbe
  const panel=document.querySelector<HTMLElement>('#spellPanel')!
  function pronounce(text:string,reviewTile?:HTMLElement){
   const clips=[...text].map(letter=>'./audio/letter-'+letter+'.wav')
-  if(spelling)clips.push('./audio/name-'+text+'.wav')
+  const reveal=spelling&&(answered||!!reviewTile)
+  if(reveal)clips.push('./audio/name-'+text+'.wav')
   const container=reviewTile??document.querySelector<HTMLElement>('#spellSlots')!
   const highlight=(index:number)=>{
    Array.from(container.children).forEach((slot,i)=>{
     slot.setAttribute('data-speaking',String(index===i||index===text.length))
    })
   }
-  audio.pronounce(clips,spelling&&(answered||reviewTile)?highlight:undefined)
+  audio.pronounce(clips,reveal?highlight:undefined)
  }
  const input=spellingInput(guess=>{
   const target=deck[round]

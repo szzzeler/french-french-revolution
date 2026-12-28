@@ -1615,7 +1615,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     const panel = document.querySelector("#spellPanel");
     function pronounce(text, reviewTile) {
       const clips = [...text].map((letter) => "./audio/letter-" + letter + ".wav");
-      if (spelling)
+      const reveal = spelling && (answered || !!reviewTile);
+      if (reveal)
         clips.push("./audio/name-" + text + ".wav");
       const container = reviewTile ?? document.querySelector("#spellSlots");
       const highlight = (index) => {
@@ -1623,7 +1624,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           slot.setAttribute("data-speaking", String(index === i || index === text.length));
         });
       };
-      audio.pronounce(clips, spelling && (answered || reviewTile) ? highlight : void 0);
+      audio.pronounce(clips, reveal ? highlight : void 0);
     }
     const input = spellingInput((guess) => {
       const target = deck[round];
