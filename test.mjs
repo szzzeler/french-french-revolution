@@ -924,13 +924,13 @@ for(const misses of [0,2,3]){
  nodes['#soundRestart'].click()
  nodes['#flight'].click()
  await settle()
- const waves=misses===3?3:10
+ const waves=misses===3?3:25
  const sequence=new Set()
  for(let i=0;i<waves;i++){
   const target=currentName(false)
   sequence.add(target)
   const tiles=nodes['#targets'].children
-  assert.equal(tiles.length,i<3?3:i<7?4:5)
+  assert.equal(tiles.length,i<8?3:i<17?4:5)
   assert.equal(new Set(tiles.map(t=>t.textContent)).size,tiles.length)
   assert.ok(tiles.every(t=>t.disabled))
   endCode()
@@ -951,12 +951,14 @@ for(const misses of [0,2,3]){
   assert.equal(tiles.find(t=>t.textContent===target).className,'hit')
   assert.equal(nodes['#soundNext'].hidden,true)
   if(i<misses){await settle();assert.equal(currentName(false),target);endCode()}
-  frame(7000);frame(7500);await settle()
+  frame(7000);frame(7199)
+  assert.equal(nodes['#soundRound'].textContent,'Wave '+(i+1)+' / 25')
+  frame(7200);await settle()
  }
  assert.equal(sequence.size,waves)
- assert.equal(nodes['#soundResult'].textContent,(waves-misses)*10+'%')
+ assert.equal(nodes['#soundResult'].textContent,(waves-misses)*4+'%')
  assert.equal(nodes['#soundReview'].children.filter(t=>t.className==='missed').length,misses)
- if(!misses)assert.match(nodes['#soundTotal'].textContent,/2500 pts/)
+ if(!misses)assert.match(nodes['#soundTotal'].textContent,/8500 pts/)
  nodes['#soundReview'].children[0].click();await settle()
  assert.equal(currentName(false),[...sequence][0])
 }

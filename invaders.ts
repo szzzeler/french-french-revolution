@@ -3,6 +3,7 @@ import {boardAudio} from './boardAudio'
 import {shuffled} from './shuffle'
 import {saveScore} from './scores'
 
+const waves=25
 const alphabet=letters.map(row=>row[0])
 const clip=(ch:string)=>'./audio/letter-'+ch+'.wav'
 type Phase='ready'|'loading'|'falling'|'paused'|'feedback'|'results'|'off'
@@ -19,7 +20,7 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
   message.textContent='Audio unavailable. Try again.'
  })
  function stats(){
-  get('soundRound').textContent='Wave '+Math.min(history.length+1,10)+' / 10'
+  get('soundRound').textContent='Wave '+Math.min(history.length+1,waves)+' / '+waves
   get('soundScore').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives)
   get('soundScore').setAttribute('aria-label',lives+' lives left')
   get('flightPoints').textContent=points+' PTS'
@@ -32,7 +33,7 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
  }
  function tick(now:number){
   if(phase!=='falling')return
-  if(last)progress=Math.min(1,progress+(now-last)/(6000-history.length*350))
+  if(last)progress=Math.min(1,progress+(now-last)/(6000-3150*history.length/(waves-1)))
   last=now
   paint()
   if(progress>=1){shoot('');return}
@@ -58,7 +59,7 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
   progress=0
   paint();stats()
   const target=deck[history.length]
-  const count=history.length<3?3:history.length<7?4:5
+  const count=history.length<8?3:history.length<17?4:5
   const choices=shuffled([target,...shuffled(alphabet.filter(ch=>ch!==target)).slice(0,count-1)])
   targets.replaceChildren()
   targets.style.setProperty('--lanes',String(count))
@@ -74,7 +75,7 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
  }
  function pause(){
   if(phase==='feedback'){
-   if(!lives||history.length===10){finish();return}
+   if(!lives||history.length===waves){finish();return}
    prepare()
   }else if(phase!=='falling'&&phase!=='loading')return
   phase='paused'
@@ -107,13 +108,13 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
   }
   audio.zap(correct)
   stats()
-  get('soundRound').textContent='Wave '+history.length+' / 10'
-  if(correct)continueAfter(400)
+  get('soundRound').textContent='Wave '+history.length+' / '+waves
+  if(correct)continueAfter(200)
   else repeatTarget()
  }
  function repeatTarget(){
   cancelAnimationFrame(frame)
-  audio.pronounce(clip(history[history.length-1].target),undefined,()=>continueAfter(450))
+  audio.pronounce(clip(history[history.length-1].target),undefined,()=>continueAfter(200))
  }
  function continueAfter(delay:number){
   let start:number|undefined
@@ -121,7 +122,7 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
    if(phase!=='feedback')return
    start??=now
    if(now-start<delay){frame=requestAnimationFrame(transition);return}
-   if(!lives||history.length===10){finish();return}
+   if(!lives||history.length===waves){finish();return}
    prepare();launch()
   }
   frame=requestAnimationFrame(transition)
@@ -129,13 +130,13 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
  function finish(){
   phase='results'
   audio.stop();audio.finish()
-  saveScore('alphabet-invaders',hits*10)
+  saveScore('alphabet-invaders',hits*100/waves)
   panel.hidden=replay.hidden=get('soundRule').hidden=true
   get('sound').className='finished'
   get('soundSummary').hidden=get('soundAgain').hidden=false
-  get('soundResult').textContent=hits*10+'%'
-  get('soundPraise').textContent=!lives?'Out of lives':hits===10?'Perfect defence!':'Waves cleared!'
-  get('soundTotal').textContent=hits+' / 10 hit · '+points+' pts · Best combo '+best
+  get('soundResult').textContent=hits*100/waves+'%'
+  get('soundPraise').textContent=!lives?'Out of lives':hits===waves?'Perfect defence!':'Waves cleared!'
+  get('soundTotal').textContent=hits+' / '+waves+' hit · '+points+' pts · Best combo '+best
   const review=get('soundReview')
   review.className='invaderReview'
   review.setAttribute('aria-label','Replay targets in wave order')
@@ -163,7 +164,7 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
   cancelAnimationFrame(frame)
   audio.stop();audio.finish()
   phase='ready'
-  deck=shuffled(alphabet).slice(0,10)
+  deck=shuffled(alphabet).slice(0,waves)
   lives=3;hits=streak=best=points=history.length=0
   get('sound').className='invaders'
   get('sound').setAttribute('aria-label','Alphabet Invaders')
@@ -173,7 +174,7 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
   get('soundGrid').hidden=get('spellPanel').hidden=get('soundSummary').hidden=get('soundAgain').hidden=true
   panel.hidden=get('soundRule').hidden=replay.hidden=control.hidden=false
   control.textContent='Start'
-  message.textContent='10 waves · 3 lives · Tap or type to shoot.'
+  message.textContent=waves+' waves · 3 lives · Tap or type to shoot.'
   get('soundRestart').onclick=get('soundAgain').onclick=enter
   replay.onclick=()=>{
    if(phase==='falling')audio.pronounce(clip(deck[history.length]))

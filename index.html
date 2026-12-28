@@ -1159,7 +1159,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           { name: "Listen & Repeat", description: "Practise each letter, then tap along", game: "alphabet-listen" },
           { name: "Sound Match", description: "Hear a letter and pick its match \xB7 10 rounds", game: "alphabet-sound-match" },
           { name: "Passport Control", description: "Listen and verify 10 travellers\u2019 names", game: "alphabet-passport-control" },
-          { name: "Alphabet Invaders", description: "Shoot the letter you hear \xB7 10 waves \xB7 3 lives", game: "alphabet-invaders" }
+          { name: "Alphabet Invaders", description: "Shoot the letter you hear \xB7 25 waves \xB7 3 lives", game: "alphabet-invaders" }
         ] },
         { slug: "numbers", name: "Les nombres", description: "Count from 0 to 20, then by tens to 100", children: [
           { name: "Listen & Repeat", description: "French then English \xB7 58 taps", game: "numbers-listen" },
@@ -1962,6 +1962,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   }
 
   // invaders.ts
+  var waves = 25;
   var alphabet2 = alphabet_default.map((row) => row[0]);
   var clip = (ch) => "./audio/letter-" + ch + ".wav";
   function invaders(next, volume) {
@@ -1982,7 +1983,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       message.textContent = "Audio unavailable. Try again.";
     });
     function stats() {
-      get("soundRound").textContent = "Wave " + Math.min(history.length + 1, 10) + " / 10";
+      get("soundRound").textContent = "Wave " + Math.min(history.length + 1, waves) + " / " + waves;
       get("soundScore").textContent = "\u2665".repeat(lives) + "\u2661".repeat(3 - lives);
       get("soundScore").setAttribute("aria-label", lives + " lives left");
       get("flightPoints").textContent = points + " PTS";
@@ -1999,7 +2000,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       if (phase !== "falling")
         return;
       if (last2)
-        progress = Math.min(1, progress + (now - last2) / (6e3 - history.length * 350));
+        progress = Math.min(1, progress + (now - last2) / (6e3 - 3150 * history.length / (waves - 1)));
       last2 = now;
       paint2();
       if (progress >= 1) {
@@ -2030,7 +2031,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       paint2();
       stats();
       const target = deck[history.length];
-      const count2 = history.length < 3 ? 3 : history.length < 7 ? 4 : 5;
+      const count2 = history.length < 8 ? 3 : history.length < 17 ? 4 : 5;
       const choices = shuffled([target, ...shuffled(alphabet2.filter((ch) => ch !== target)).slice(0, count2 - 1)]);
       targets.replaceChildren();
       targets.style.setProperty("--lanes", String(count2));
@@ -2046,7 +2047,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     }
     function pause() {
       if (phase === "feedback") {
-        if (!lives || history.length === 10) {
+        if (!lives || history.length === waves) {
           finish();
           return;
         }
@@ -2088,15 +2089,15 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       }
       audio.zap(correct);
       stats();
-      get("soundRound").textContent = "Wave " + history.length + " / 10";
+      get("soundRound").textContent = "Wave " + history.length + " / " + waves;
       if (correct)
-        continueAfter(400);
+        continueAfter(200);
       else
         repeatTarget();
     }
     function repeatTarget() {
       cancelAnimationFrame(frame2);
-      audio.pronounce(clip(history[history.length - 1].target), void 0, () => continueAfter(450));
+      audio.pronounce(clip(history[history.length - 1].target), void 0, () => continueAfter(200));
     }
     function continueAfter(delay) {
       let start2;
@@ -2108,7 +2109,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           frame2 = requestAnimationFrame(transition);
           return;
         }
-        if (!lives || history.length === 10) {
+        if (!lives || history.length === waves) {
           finish();
           return;
         }
@@ -2121,13 +2122,13 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       phase = "results";
       audio.stop();
       audio.finish();
-      saveScore("alphabet-invaders", hits * 10);
+      saveScore("alphabet-invaders", hits * 100 / waves);
       panel.hidden = replay.hidden = get("soundRule").hidden = true;
       get("sound").className = "finished";
       get("soundSummary").hidden = get("soundAgain").hidden = false;
-      get("soundResult").textContent = hits * 10 + "%";
-      get("soundPraise").textContent = !lives ? "Out of lives" : hits === 10 ? "Perfect defence!" : "Waves cleared!";
-      get("soundTotal").textContent = hits + " / 10 hit \xB7 " + points + " pts \xB7 Best combo " + best;
+      get("soundResult").textContent = hits * 100 / waves + "%";
+      get("soundPraise").textContent = !lives ? "Out of lives" : hits === waves ? "Perfect defence!" : "Waves cleared!";
+      get("soundTotal").textContent = hits + " / " + waves + " hit \xB7 " + points + " pts \xB7 Best combo " + best;
       const review = get("soundReview");
       review.className = "invaderReview";
       review.setAttribute("aria-label", "Replay targets in wave order");
@@ -2156,7 +2157,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       audio.stop();
       audio.finish();
       phase = "ready";
-      deck = shuffled(alphabet2).slice(0, 10);
+      deck = shuffled(alphabet2).slice(0, waves);
       lives = 3;
       hits = streak = best = points = history.length = 0;
       get("sound").className = "invaders";
@@ -2167,7 +2168,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       get("soundGrid").hidden = get("spellPanel").hidden = get("soundSummary").hidden = get("soundAgain").hidden = true;
       panel.hidden = get("soundRule").hidden = replay.hidden = control.hidden = false;
       control.textContent = "Start";
-      message.textContent = "10 waves \xB7 3 lives \xB7 Tap or type to shoot.";
+      message.textContent = waves + " waves \xB7 3 lives \xB7 Tap or type to shoot.";
       get("soundRestart").onclick = get("soundAgain").onclick = enter;
       replay.onclick = () => {
         if (phase === "falling")
