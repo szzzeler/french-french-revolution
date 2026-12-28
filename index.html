@@ -2024,7 +2024,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       if (phase !== "falling")
         return;
       if (last2)
-        progress = Math.min(1, progress + (now - last2) / (6e3 - 3150 * history.length / (waves - 1)));
+        progress = Math.min(1, progress + (now - last2) / (5250 - 2750 * history.length / (waves - 1)));
       last2 = now;
       paint2();
       if (progress >= 1) {

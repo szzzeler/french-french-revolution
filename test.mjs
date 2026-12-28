@@ -950,7 +950,7 @@ for(const misses of [0,2,3]){
   }
   frame(100)
   if(i<misses){
-   if(!i)frame(6200)
+   if(!i){frame(5349);assert.ok(tiles.every(t=>!t.disabled));frame(5350)}
    else tiles.find(t=>t.textContent!==target).click()
   }else if(i%2)typeLetter(target)
   else tiles.find(t=>t.textContent===target).click()

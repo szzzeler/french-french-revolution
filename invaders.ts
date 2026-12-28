@@ -54,7 +54,7 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
  }
  function tick(now:number){
   if(phase!=='falling')return
-  if(last)progress=Math.min(1,progress+(now-last)/(6000-3150*history.length/(waves-1)))
+  if(last)progress=Math.min(1,progress+(now-last)/(5250-2750*history.length/(waves-1)))
   last=now
   paint()
   if(progress>=1){shoot('');return}
