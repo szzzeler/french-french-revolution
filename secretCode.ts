@@ -1,3 +1,4 @@
+import {metrics} from './analytics'
 import letters from './alphabet.json'
 import {shuffled} from './shuffle'
 import {boardAudio} from './boardAudio'
@@ -53,6 +54,7 @@ export function secretCode(next:()=>{label:string,run:()=>void},volume:()=>numbe
   phase='answer'
   const correct=guess===code
   history.push({code,guess})
+  metrics.answer(correct)
   if(correct)hits++
   else lives--
   status()
@@ -110,7 +112,7 @@ export function secretCode(next:()=>{label:string,run:()=>void},volume:()=>numbe
     detail.textContent='You: '+guess
     tile.append(detail)
    }
-   tile.onclick=()=>audio.pronounce(clips(code))
+   tile.onclick=()=>{metrics.replay();audio.pronounce(clips(code))}
    review.append(tile)
   }
   message.textContent='Tap a code to hear the correct sequence.'
@@ -120,6 +122,7 @@ export function secretCode(next:()=>{label:string,run:()=>void},volume:()=>numbe
   advance.onclick=action.run
  }
  function enter(){
+  metrics.start()
   hits=history.length=0
   lives=3
   get('').className='secret'
@@ -130,8 +133,8 @@ export function secretCode(next:()=>{label:string,run:()=>void},volume:()=>numbe
   get('Summary').hidden=get('Again').hidden=document.querySelector<HTMLElement>('#spellPanel')!.hidden=true
   get('Rule').hidden=replay.hidden=grid.hidden=slots.hidden=false
   grid.setAttribute('aria-label','Code keypad')
-  get('Again').onclick=get('Restart').onclick=enter
-  replay.onclick=listen
+  get('Again').onclick=get('Restart').onclick=()=>{metrics.restart();enter()}
+  replay.onclick=()=>{metrics.replay();listen()}
   advance.onclick=()=>{if(phase==='answer')lives&&history.length<rounds?ask():finish()}
   audio.start()
   ask()

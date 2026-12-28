@@ -1,3 +1,4 @@
+import {metrics} from './analytics'
 type Attempt={answer:string,word:string,clip:string,context:string,mistake?:string}
 
 export function numberReview(id:string,play:(clip:string)=>void){
@@ -44,7 +45,7 @@ export function numberReview(id:string,play:(clip:string)=>void){
     detail.className='reviewDetail'
     detail.textContent=entry.mistake?'× '+entry.mistake:'✓ First try'
     tile.append(context);tile.append(answer);tile.append(word);tile.append(detail)
-    tile.onclick=()=>play(entry.clip)
+    tile.onclick=()=>{metrics.replay();play(entry.clip)}
     grid.append(tile)
    }
   }

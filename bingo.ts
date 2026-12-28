@@ -1,3 +1,4 @@
+import {metrics} from './analytics'
 import {numberReview} from './numberReview'
 import numbers from './numbers.json'
 import {shuffled} from './shuffle'
@@ -72,6 +73,7 @@ export function createBingo(next:()=>{label:string,run:()=>void},volume:()=>numb
   const target=order[turn]
   const [digit,word]=card[target]
   for(const tile of tiles)if(tile.className==='wrong')tile.className=''
+  metrics.answer(i===target)
   if(i!==target){
    if(!missed)firstWrong=card[i][0]
    missed=true
@@ -100,6 +102,7 @@ export function createBingo(next:()=>{label:string,run:()=>void},volume:()=>numb
   prompt()
  }
  function enter(){
+  metrics.start()
   review.reset()
   round=total=correct=0
   startRound()
@@ -135,7 +138,7 @@ export function createBingo(next:()=>{label:string,run:()=>void},volume:()=>numb
   audio.start()
   prompt()
  }
- restart.onclick=enter
- replay.onclick=speak
+ restart.onclick=()=>{metrics.restart();enter()}
+ replay.onclick=()=>{metrics.replay();speak()}
  return {board:'bingo',enter,setMusic:audio.setMusic,leave(){audio.leave();return true}}
 }

@@ -1,3 +1,4 @@
+import {metrics} from './analytics'
 import letters from './alphabet.json'
 import {boardAudio} from './boardAudio'
 import {shuffled} from './shuffle'
@@ -62,6 +63,7 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
  }
  function launch(){
   if(phase==='ready'){
+   metrics.start()
    previousOpening=tiles.map(tile=>tile.textContent!)
    previous=deck
    try{localStorage.setItem(runKey,JSON.stringify({order:deck,opening:previousOpening}))}catch{/* In-memory fallback. */}
@@ -132,6 +134,7 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
    lives--;streak=0
    message.textContent=(shot?'You hit '+shot+'.':'Time’s up!')+' The target was '+target+'.'
   }
+  metrics.answer(correct,shot?undefined:'timeout')
   audio.zap(correct)
   stats()
   get('soundRound').textContent='Wave '+history.length+' / '+waves
@@ -176,7 +179,7 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
     detail.textContent=shot?'Hit '+shot:'Late'
     tile.append(detail)
    }
-   tile.onclick=()=>audio.pronounce(clip(target))
+   tile.onclick=()=>{metrics.replay();audio.pronounce(clip(target))}
    review.append(tile)
   }
   message.textContent='Tap a letter to hear the correct target.'
@@ -201,8 +204,9 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
   panel.hidden=get('soundRule').hidden=replay.hidden=control.hidden=false
   control.textContent='Start'
   message.textContent=waves+' waves · 3 lives · Tap or type to shoot.'
-  get('soundRestart').onclick=get('soundAgain').onclick=enter
+  get('soundRestart').onclick=get('soundAgain').onclick=()=>{metrics.restart();enter()}
   replay.onclick=()=>{
+   if(phase==='falling'||phase==='feedback')metrics.replay()
    if(phase==='falling')audio.pronounce(clip(deck[history.length]))
    else if(phase==='feedback')repeatTarget()
    else if(phase==='ready'||phase==='paused')launch()

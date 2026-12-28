@@ -1,3 +1,4 @@
+import {metrics} from './analytics'
 import {lang,tr,select} from './languages'
 import {readScore,temporary} from './scores'
 import catalog from './catalog.json'
@@ -88,6 +89,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  const link='https://szzzeler.github.io/french-french-revolution/#'+key
  try{
  await navigator.clipboard.writeText(link)
+ metrics.copied(key)
  if(key!==route())return
  share.textContent='Copied!'
  clearTimeout(shareTimer)
@@ -95,6 +97,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  }catch{window.prompt('Copy exercise link',link)}
  }
  function render(){
+ metrics.view(route())
  syncLink()
  picker.hidden=!multilingual||!!mode
  document.querySelector('html')!.lang=lang
@@ -187,7 +190,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  const next=ids[ids.indexOf(activeStage(route()))+1]
  if(!next)return {label:'Back to Menu',run:goBack}
  const sameLesson=playable(path[path.length-1]).includes(next)
- return {label:sameLesson?'Next Stage':'Next Level',run:()=>readLink(next)}
+ return {label:sameLesson?'Next Stage':'Next Level',run:()=>{metrics.next(next);readLink(next)}}
  }
  return {finishAction,menuKey:(e:KeyboardEvent)=>{
  if(e.target===picker)return true

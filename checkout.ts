@@ -1,3 +1,4 @@
+import {metrics} from './analytics'
 import {numberReview} from './numberReview'
 import prices from './checkout.json'
 import {saveScore} from './scores'
@@ -143,6 +144,7 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
   complete('skipped')
  }
  function complete(outcome:'correct'|'wrong'|'skipped'){
+  metrics.answer(outcome==='correct',outcome==='skipped'?'skipped':undefined)
   const order=orders[index]
   review.add({answer:money(order.cents),word:order.phrase+(order.cents===100?' dollar':' dollars'),
    clip:'./audio/price-'+order.cents+'.wav',context:order.item,
@@ -161,16 +163,17 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
   pay.onclick=()=>{index++;show()}
   pay.focus()
  }
- listen.onclick=replay
+ listen.onclick=()=>{metrics.replay();replay()}
  undo.onclick=()=>{cash.pop();update()}
  clear.onclick=()=>{cash.length=0;update()}
  function enter(){
+  metrics.start()
   review.reset()
   orders=makeOrders(orders[0]?.cents)
   index=correct=skipped=0
   audio.start()
   show()
  }
- btn('cashRestart').onclick=enter
+ btn('cashRestart').onclick=()=>{metrics.restart();enter()}
  return {board:'checkout',enter,setMusic:audio.setMusic,leave(){audio.leave();return true}}
 }

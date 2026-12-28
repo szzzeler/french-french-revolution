@@ -1,3 +1,4 @@
+import {metrics} from './analytics'
 import numbers from './numbers.json'
 import {counting,speech} from './audio'
 import letters from './alphabet.json'
@@ -133,7 +134,9 @@ function previewLetter(t:number){
 function press(lane:number){
  if(!running||!player||busy||scrubbing)return
  const t=player.elapsed()
+ const previousHits=game.hits
  flash=lane;flashEnd=t+.13;if(game.tap(t,lane))player.perfect()
+ if(!practice)metrics.answer(game.hits>previousHits)
  paint(t)
  if(counting)previewNumber(t)
  else if(alphabet)previewLetter(t)
@@ -180,6 +183,7 @@ function renderPad(){
  button.textContent=ch
  button.setAttribute('aria-label','Hear '+ch)
  button.onclick=async()=>{
+ metrics.replay()
  if(grid.hidden)return
  stopPreview()
  const context=preview=new AudioContext()
@@ -239,6 +243,7 @@ function tick(){
  speeds.hide();strip.hidden=true;running=false;controls();finished=true;translation.className='score-label';start.textContent=finishAction().label;start.focus()
  verdict.textContent=practice?'Restart to play for a score.':scoreMessage(game.percentage)
  verdict.hidden=false
+ if(practice)metrics.complete(stageId)
  if(practice)show('Done','Practice complete','Your saved scores are unchanged.')
  else{
  saveScore(stageId,game.percentage)
@@ -311,7 +316,10 @@ async function toggle(reset=false){
  game=new Rhythm();rendered=-1;flash=-1;player=new Player(speed)
  player.music.gain.value=musicMuted?0:1
  player.master.gain.value=+vol.value/100
- await Promise.all([player.ctx.resume(),player.load()]);refreshNotes();resetCues(queued);player.run(practice?queued:undefined);queued=0;el('#speeds').hidden=false
+ await Promise.all([player.ctx.resume(),player.load()]);refreshNotes();resetCues(queued);player.run(practice?queued:undefined)
+ if(reset)metrics.restart()
+ metrics.start()
+ queued=0;el('#speeds').hidden=false
  }else if(running){
  player.silence();await player.ctx.suspend();running=false;cancelAnimationFrame(frame)
  start.textContent='▶  '+tr('Resume');controls();return

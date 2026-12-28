@@ -1,3 +1,4 @@
+import {metrics} from './analytics'
 import {nameDeck} from './spell'
 import {shuffled} from './shuffle'
 import {boardAudio} from './boardAudio'
@@ -83,6 +84,7 @@ export function passportControl(next:()=>{label:string,run:()=>void},volume:()=>
   const correct=choice===error
   const decision=choice===-1?'Approved':choice===-2?'Rejected':'Picked '+printed[choice]+' at '+(choice+1)
   decisions.push(correct?'':decision)
+  metrics.answer(correct)
   if(correct)hits++
   get('soundScore').textContent=hits+' correct'
   actions.hidden=true
@@ -134,7 +136,7 @@ export function passportControl(next:()=>{label:string,run:()=>void},volume:()=>
    const detail=document.createElement('small')
    detail.textContent='ID: '+printed+' · '+(decisions[i]||(name===printed?'Approved':'Rejected'))
    tile.append(detail)
-   tile.onclick=()=>speak(name,true,row)
+   tile.onclick=()=>{metrics.replay();speak(name,true,row)}
    review.append(tile)
   })
   message.textContent='Tap a name to hear its spelling and pronunciation.'
@@ -144,6 +146,7 @@ export function passportControl(next:()=>{label:string,run:()=>void},volume:()=>
   get('soundResult').focus()
  }
  function enter(){
+  metrics.start()
   const valid=shuffled([true,true,true,true,true,false,false,false,false,false])
   deck=nameDeck().map((name,i)=>issue(name,valid[i]))
   faces=shuffled(Array.from({length:20},(_,i)=>i))
@@ -155,8 +158,8 @@ export function passportControl(next:()=>{label:string,run:()=>void},volume:()=>
   get('soundRule').textContent='Listen to the spelling. Approve a match or reject it and tap the incorrect letter.'
   get('soundGrid').hidden=get('spellPanel').hidden=get('soundSummary').hidden=get('soundAgain').hidden=true
   panel.hidden=get('soundRule').hidden=get('soundReplay').hidden=false
-  get('soundAgain').onclick=get('soundRestart').onclick=enter
-  get('soundReplay').onclick=()=>speak(deck[index].name,phase==='answer',phase==='answer'?letters:undefined)
+  get('soundAgain').onclick=get('soundRestart').onclick=()=>{metrics.restart();enter()}
+  get('soundReplay').onclick=()=>{metrics.replay();speak(deck[index].name,phase==='answer',phase==='answer'?letters:undefined)}
   advance.onclick=()=>{if(phase==='answer')++index===10?finish():ask()}
   audio.start()
   ask()

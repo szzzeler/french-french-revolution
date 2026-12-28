@@ -12,6 +12,6 @@ for(const name of JSON.parse(read('names.json')).flat())urls.push('./audio/name-
 for(const [price] of JSON.parse(read('checkout.json')).flat())urls.push('./audio/price-'+price+'.wav')
 if(data.instrumental)urls.push(data.instrumental)
 const files=Object.fromEntries(urls.map(u=>[u,fs.readFileSync('public/'+u).toString('base64')]))
-const result=await build({entryPoints:['main.ts'],bundle:true,write:false,format:'iife',define:{fetch:'getAudio'}})
+const result=await build({entryPoints:['main.ts'],bundle:true,write:false,format:'iife',define:{__FFR_PLATFORM__:JSON.stringify('web'),fetch:'getAudio'}})
 const script='const files='+JSON.stringify(files)+';async function getAudio(url){return {arrayBuffer:async()=>Uint8Array.from(atob(files[url]),c=>c.charCodeAt(0)).buffer}};'+result.outputFiles[0].text
 fs.writeFileSync('FFR.html',read('game-template.html').replace(/<link rel="stylesheet"[^>]+>/,()=>'<style>'+read('style.css')+'</style>').replace(/<script.*?<\/script>/,()=>'<script>'+script+'</script>'))

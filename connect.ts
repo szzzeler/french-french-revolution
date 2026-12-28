@@ -1,3 +1,4 @@
+import {metrics} from './analytics'
 import {numberReview} from './numberReview'
 import {shuffled} from './shuffle'
 import {boardAudio} from './boardAudio'
@@ -73,6 +74,7 @@ function matchingGame(id:string,pool:Pair[],starts:number[],next:()=>Action,volu
     return
    }
    const [left,right]=card.word?[card,previous]:[previous,card]
+   metrics.answer(left.pair===right.pair)
    if(left.pair!==right.pair){
     if(!missed.has(left.pair))missed.set(left.pair,right.pair.right)
     left.button.className=right.button.className='wrong'
@@ -173,6 +175,7 @@ function matchingGame(id:string,pool:Pair[],starts:number[],next:()=>Action,volu
   cards[0].button.focus({preventScroll:true})
  }
  function enter(){
+  metrics.start()
   const deck=shuffled(pool)
   // Even if the shuffle repeats the opening set, give the player a fresh round.
   if(rounds.length&&deck.slice(0,starts[1]).every(p=>rounds[0].includes(p)))deck.reverse()
@@ -182,7 +185,7 @@ function matchingGame(id:string,pool:Pair[],starts:number[],next:()=>Action,volu
   deal()
   audio.start()
  }
- get('retryPairs').onclick=enter
+ get('retryPairs').onclick=()=>{metrics.restart();enter()}
  return {board:"connect",enter,setMusic:audio.setMusic,leave(){
   audio.leave()
   return true

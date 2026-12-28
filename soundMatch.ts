@@ -1,3 +1,4 @@
+import {metrics} from './analytics'
 import {nameDeck,spellingInput} from './spell'
 import letters from './alphabet.json'
 import {shuffled} from './shuffle'
@@ -34,6 +35,7 @@ export function soundMatch(next:()=>{label:string,run:()=>void},volume:()=>numbe
   const target=deck[round]
   const correct=guess===target
   message.textContent=correct?'Correct! '+target:(guess?'You typed '+guess+'. ':'Skipped. ')+'The name is '+target+'.'
+  metrics.answer(correct,guess?undefined:'skipped')
   record(correct)
   play()
  })
@@ -78,6 +80,7 @@ export function soundMatch(next:()=>{label:string,run:()=>void},volume:()=>numbe
     }
     const ipa=letters.find(([ch])=>ch===target)![2]
     message.textContent=(correct?'Correct! ':'The answer is ')+target+' · /'+ipa+'/'
+    metrics.answer(correct)
     record(correct)
    }
    grid.append(tile)
@@ -113,7 +116,7 @@ export function soundMatch(next:()=>{label:string,run:()=>void},volume:()=>numbe
     }
    }else tile.textContent=letter
    tile.setAttribute('aria-label','Replay '+letter+(results[i]?', correct':', missed'))
-   tile.onclick=()=>pronounce(letter,tile)
+   tile.onclick=()=>{metrics.replay();pronounce(letter,tile)}
    review.append(tile)
   })
   message.textContent=score===100?'Tap any letter to hear it again.':'Tap a letter to listen again. × marks a miss.'
@@ -124,8 +127,9 @@ export function soundMatch(next:()=>{label:string,run:()=>void},volume:()=>numbe
   advance.onclick=action.run
  }
  function enter(){
-  get('Again').onclick=get('Restart').onclick=enter
-  replay.onclick=play
+  metrics.start()
+  get('Again').onclick=get('Restart').onclick=()=>{metrics.restart();enter()}
+  replay.onclick=()=>{metrics.replay();play()}
   deck=spelling?nameDeck():shuffled(alphabet).slice(0,rounds)
   const title=spelling?'Spell It':'Sound Match'
   get('').setAttribute('aria-label',title)
