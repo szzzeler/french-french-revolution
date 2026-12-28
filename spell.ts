@@ -16,7 +16,7 @@ export function nameDeck(){
 }
 export function spellingInput(submit:(guess:string)=>void){
  const get=(id:string)=>document.querySelector<HTMLButtonElement>('#spell'+id)!
- const keys=get('Keys'),slots=get('Slots'),check=get('Check'),erase=get('Erase')
+ const keys=get('Keys'),slots=get('Slots'),check=get('Check'),clear=get('Clear')
  let answer='',guess='',locked=true
  function draw(){
   slots.replaceChildren()
@@ -29,7 +29,7 @@ export function spellingInput(submit:(guess:string)=>void){
    slots.append(slot)
   }
   check.disabled=guess.length!==answer.length
-  erase.disabled=!guess.length
+  clear.disabled=!guess.length
  }
  function finish(skip=false){
   if(locked||(!skip&&guess.length!==answer.length))return
@@ -64,7 +64,12 @@ export function spellingInput(submit:(guess:string)=>void){
  }
  check.onclick=()=>finish()
  get('Skip').onclick=()=>finish(true)
- erase.onclick=()=>type('Backspace')
+ clear.onclick=()=>{
+  if(locked)return
+  guess=''
+  draw()
+  slots.focus({preventScroll:true})
+ }
  return {keydown,ask(name:string){
   answer=name;guess='';locked=false
   get('Controls').hidden=false

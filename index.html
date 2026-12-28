@@ -374,7 +374,7 @@ button{border-radius:5px!important}
 <div id="spellSlots" role="group" tabindex="0" aria-live="polite"></div>
 <div id="spellControls">
 <div id="spellKeys" role="group" aria-label="Letter keyboard"></div>
-<div id="spellButtons"><button id="spellSkip">Skip</button><button id="spellErase">⌫ Delete</button><button id="spellCheck">Submit</button></div>
+<div id="spellButtons"><button id="spellSkip">Skip</button><button id="spellClear">Clear</button><button id="spellCheck">Submit</button></div>
 </div></div>
 <div id="soundSummary" hidden>
 <div id="soundResult" tabindex="-1" role="heading" aria-level="2"></div>
@@ -1377,7 +1377,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   }
   function spellingInput(submit) {
     const get = (id) => document.querySelector("#spell" + id);
-    const keys2 = get("Keys"), slots = get("Slots"), check = get("Check"), erase = get("Erase");
+    const keys2 = get("Keys"), slots = get("Slots"), check = get("Check"), clear = get("Clear");
     let answer = "", guess = "", locked = true;
     function draw2() {
       slots.replaceChildren();
@@ -1390,7 +1390,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         slots.append(slot);
       }
       check.disabled = guess.length !== answer.length;
-      erase.disabled = !guess.length;
+      clear.disabled = !guess.length;
     }
     function finish(skip = false) {
       if (locked || !skip && guess.length !== answer.length)
@@ -1436,7 +1436,13 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     }
     check.onclick = () => finish();
     get("Skip").onclick = () => finish(true);
-    erase.onclick = () => type("Backspace");
+    clear.onclick = () => {
+      if (locked)
+        return;
+      guess = "";
+      draw2();
+      slots.focus({ preventScroll: true });
+    };
     return { keydown, ask(name) {
       answer = name;
       guess = "";
