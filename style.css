@@ -471,3 +471,8 @@ button:not(.coin){border-radius:5px!important}
 @keyframes chatTyping{from{opacity:.9}to{opacity:0}}
 @keyframes chatPop{from{opacity:0;transform:translateY(6px)}}
 @media(max-width:400px){#composer,#chatBox>.chatTop{padding:9px}#chatOptions button{font-size:15px}#thread{padding-inline:9px}#chat .connect-head strong{font-size:32px}}
+#chatOptions.four{grid-template-columns:repeat(2,1fr)}
+#chatCount{font-size:clamp(11px,3vw,13px);letter-spacing:0}
+@media(prefers-reduced-motion:no-preference){
+ #thread .topic{animation:chatPop .35s backwards;color:var(--acid)}
+}

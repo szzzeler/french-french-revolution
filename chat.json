@@ -1,34 +1,58 @@
 [
  [
- ["Camille","On se retrouve où ?","Where are we meeting?","Nous [sommes] devant l’école.","We’re outside the school."],
- ["Lucas","Moi aussi ! Je ne vois personne.","Me too! I can’t see anyone.","Tu [es] à la mauvaise école !","You’re at the wrong school!"]
+  ["Camille", "On se retrouve où ?", "Where are we meeting?", "Nous [sommes] devant l’école.", "We’re outside the school."],
+  ["Lucas", "Moi aussi ! Je ne vois personne.", "Me too! I can’t see anyone.", "Tu [es] à la mauvaise école !", "You’re at the wrong school!"],
+  ["Camille", "Lucas, tu vois la bibliothèque ?", "Lucas, can you see the library?", "Elle [est] juste à côté de notre école.", "It’s right next to our school."],
+  ["Lucas", "Je vois deux portes !", "I see two doors!", "Je [suis] à la porte rouge.", "I’m at the red door."],
+  ["Hugo", "Je vois Lucas ! On arrive !", "I see Lucas! We’re coming!", "Vous [êtes] enfin là !", "You’re finally here!"]
  ],
  [
- ["Hugo","Qui veut une pizza ?","Who wants pizza?","Je [suis] partant !","I’m in!"],
- ["Léa","Et mes deux pizzas ?","What about my two pizzas?","Elles [sont] déjà dans le four.","They’re already in the oven."]
+  ["Hugo", "Qui veut une pizza ?", "Who wants pizza?", "Je [suis] partant !", "I’m in!"],
+  ["Léa", "Et mes deux pizzas ?", "What about my two pizzas?", "Elles [sont] déjà dans le four.", "They’re already in the oven."],
+  ["Camille", "Et pour nous ?", "What about us?", "Nous [sommes] les prochains !", "We’re next!"],
+  ["Lucas", "Hugo, tu partages ?", "Hugo, are you sharing?", "Tu [es] en retard, Lucas !", "You’re too late, Lucas!"],
+  ["Hugo", "Il reste une part !", "There’s one slice left!", "Elle [est] pour moi !", "It’s mine!"]
  ],
  [
- ["Léa","Le cours commence à neuf heures ?","Does class start at nine?","Oui, et il [est] neuf heures dix.","Yes, and it’s ten past nine."],
- ["Camille","Lucas et Hugo dorment encore ?","Are Lucas and Hugo still asleep?","Ils [sont] en route !","They’re on their way!"]
+  ["Léa", "Le cours commence à neuf heures ?", "Does class start at nine?", "Oui, et il [est] neuf heures dix.", "Yes, and it’s ten past nine."],
+  ["Camille", "Lucas et Hugo dorment encore ?", "Are Lucas and Hugo still asleep?", "Ils [sont] en route !", "They’re on their way!"],
+  ["Lucas", "On arrive dans deux minutes !", "We’ll be there in two minutes!", "Vous [êtes] déjà en retard !", "You’re already late!"],
+  ["Hugo", "Lucas court trop vite !", "Lucas is running too fast!", "Tu [es] presque arrivé, Hugo !", "You’re almost there, Hugo!"],
+  ["Camille", "Qui garde leurs places ?", "Who’s saving their seats?", "Je [suis] au fond avec deux places libres.", "I’m at the back with two empty seats."]
  ],
  [
- ["Lucas","On entre au festival par où ?","Where do we enter the festival?","L’entrée [est] à gauche.","The entrance is on the left."],
- ["Hugo","Lucas et moi, on voit juste des toilettes.","Lucas and I only see toilets.","Vous [êtes] de l’autre côté !","You’re on the other side!"]
+  ["Lucas", "On entre au festival par où ?", "Where do we enter the festival?", "L’entrée [est] à gauche.", "The entrance is on the left."],
+  ["Hugo", "Lucas et moi, on voit juste des toilettes.", "Lucas and I only see toilets.", "Vous [êtes] de l’autre côté !", "You’re on the other side!"],
+  ["Léa", "Et toi, tu vois la scène ?", "Can you see the stage?", "Je [suis] juste devant !", "I’m right in front of it!"],
+  ["Camille", "Je te vois ! Et les garçons ?", "I see you! What about the boys?", "Ils [sont] près des boissons.", "They’re near the drinks."],
+  ["Lucas", "On vous retrouve où ?", "Where should we meet you?", "Nous [sommes] sous le grand drapeau rouge.", "We’re under the big red flag."]
  ],
  [
- ["Camille","Qui a mon sac ?","Who has my bag?","Il [est] sous la table.","It’s under the table."],
- ["Léa","Et mes clés ?","What about my keys?","Elles [sont] dans le sac de Camille !","They’re in Camille’s bag!"]
+  ["Camille", "Qui a mon sac ?", "Who has my bag?", "Il [est] sous la table.", "It’s under the table."],
+  ["Léa", "Et mes clés ?", "What about my keys?", "Elles [sont] dans le sac de Camille !", "They’re in Camille’s bag!"],
+  ["Lucas", "Il manque aussi mon vélo !", "My bike is missing too!", "Tu [es] venu à pied, Lucas.", "You walked here, Lucas."],
+  ["Lucas", "Ah oui ! Et mon casque ?", "Oh right! What about my helmet?", "Je [suis] juste derrière toi. Regarde !", "I’m right behind you. Look!"],
+  ["Hugo", "Pourquoi tu portes son casque ?", "Why are you wearing his helmet?", "Nous [sommes] en pleine enquête !", "We’re in the middle of an investigation!"]
  ],
  [
- ["Hugo","On va où après le cours ?","Where are we going after class?","On [est] invités chez Léa.","We’re invited to Léa’s place."],
- ["Lucas","Hugo et moi, on apporte quoi ?","What should Hugo and I bring?","Vous [êtes] responsables du dessert !","You’re in charge of dessert!"]
+  ["Hugo", "On va où après le cours ?", "Where are we going after class?", "On [est] invités chez Léa.", "We’re invited to Léa’s place."],
+  ["Lucas", "Hugo et moi, on apporte quoi ?", "What should Hugo and I bring?", "Vous [êtes] responsables du dessert !", "You’re in charge of dessert!"],
+  ["Camille", "On apporte des assiettes ?", "Should we bring plates?", "Elles [sont] déjà sur la table.", "They’re already on the table."],
+  ["Léa", "Qui sonne à ma porte ?", "Who’s ringing my doorbell?", "Nous [sommes] devant chez toi !", "We’re outside your place!"],
+  ["Hugo", "Qui veut du gâteau ?", "Who wants cake?", "Je [suis] toujours prêt pour du gâteau !", "I’m always ready for cake!"]
  ],
  [
- ["Léa","Qui veut chanter ce soir ?","Who wants to sing tonight?","Je [suis] au karaoké avec Lucas.","I’m at karaoke with Lucas."],
- ["Camille","Vous chantez bien ?","Can you two sing well?","Nous [sommes] meilleurs en français !","We’re better at French!"]
+  ["Léa", "Qui veut chanter ce soir ?", "Who wants to sing tonight?", "Je [suis] au karaoké avec Lucas.", "I’m at karaoke with Lucas."],
+  ["Camille", "Vous chantez bien ?", "Can you two sing well?", "Nous [sommes] meilleurs en français !", "We’re better at French!"],
+  ["Hugo", "Il y a des micros pour nous ?", "Are there microphones for us?", "Ils [sont] sur la table.", "They’re on the table."],
+  ["Lucas", "Qui chante en premier ?", "Who’s singing first?", "Tu [es] le premier sur la liste !", "You’re first on the list!"],
+  ["Lucas", "Je peux partir ?", "Can I leave?", "Non, la musique [est] déjà en marche !", "No, the music’s already playing!"]
  ],
  [
- ["Lucas","Je peux venir avec mon chien ?","Can I bring my dog?","Tu [es] au cinéma, Lucas !","You’re at the cinema, Lucas!"],
- ["Hugo","Et le chien, il regarde le film ?","Is the dog watching the movie?","Non, il [est] déjà endormi.","No, he’s already asleep."]
+  ["Lucas", "Je peux venir avec mon chien ?", "Can I bring my dog?", "Tu [es] au cinéma, Lucas !", "You’re at the cinema, Lucas!"],
+  ["Hugo", "Et le chien, il regarde le film ?", "Is the dog watching the movie?", "Non, il [est] déjà endormi.", "No, he’s already asleep."],
+  ["Léa", "Et vous, vous aimez le film ?", "And you guys, do you like the movie?", "Nous [sommes] encore devant les pubs.", "We’re still watching the ads."],
+  ["Camille", "Vous avez des places pour nous ?", "Do you have seats for us?", "Elles [sont] au dernier rang.", "They’re in the back row."],
+  ["Hugo", "Camille et moi, on arrive !", "Camille and I are coming!", "Vous [êtes] juste à temps !", "You’re just in time!"]
  ]
 ]

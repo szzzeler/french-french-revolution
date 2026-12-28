@@ -998,15 +998,17 @@ for(const mistakes of [2,0]){
  assert.ok(lastTopics().some(x=>!prior.includes(x)))
  let firstLine
  const used=new Set()
- for(let i=0;i<10;i++){
+ for(let i=0;i<15;i++){
   const draft=nodes['#draft'].textContent
   const line=lines.find(row=>row[3].replace(/\[.*?\]/,'___')===draft)
   const word=line[3].match(/\[(.*?)\]/)[1]
-  if(i%2===0)firstLine=lines.indexOf(line)
-  else assert.equal(lines.indexOf(line),firstLine+1)
+  if(i%5===0)firstLine=lines.indexOf(line)
+  else assert.equal(lines.indexOf(line),firstLine+i%5)
+  assert.equal(nodes['#chatCount'].textContent,'Round '+(Math.floor(i/5)+1)+'/3 · Reply '+(i%5+1)+'/5')
+  assert.equal(lines.indexOf(line)%5,i%5)
   used.add(word)
   const opts=nodes['#chatOptions'].children
-  assert.equal(new Set(opts.map(x=>x.textContent)).size,3)
+  assert.equal(new Set(opts.map(x=>x.textContent)).size,[3,4,6][Math.floor(i/5)])
   opts.find(x=>(x.textContent===word)===(i>=mistakes)).click()
   assert.equal(nodes['#draft'].textContent,draft.replace('___',word))
   assert.equal(nodes['#chatNext'].hidden,true)
@@ -1024,12 +1026,12 @@ for(const mistakes of [2,0]){
   tick()
  }
  assert.equal(used.size,6)
- assert.equal(nodes['#chatPercent'].textContent,(100-mistakes*10)+'%')
- assert.equal(nodes['#chatReview'].children.length,mistakes||10)
+ assert.equal(nodes['#chatPercent'].textContent,Math.round(100*(15-mistakes)/15)+'%')
+ assert.equal(nodes['#chatReview'].children.length,mistakes||15)
  nodes['#chatReview'].children[0].click()
  await settle()
 }
 assert.equal(JSON.parse(storage.get('ffr.score.v1.etre-text-me')).best,100)
 nodes['#chatNext'].click()
 assert.equal(keyboard.location.hash,'#avoir-listen')
-console.log('Text Me: translations, 10 replies, six conjugations, review, scores and next lesson passed')
+console.log('Text Me: translations, 3 rounds of 5 replies, six conjugations, review, scores and next lesson passed')

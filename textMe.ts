@@ -12,12 +12,13 @@ const exchanges=scenes.map((scene,i)=>scene.map(([who,fr,en,line,meaning],j)=>{
  return {who,fr,en,form,meaning,topic:topics[i],clip:'./audio/chat-'+i+'-'+j+'-',
   draft:line.replace('['+form+']','___'),reply:line.replace(/[\[\]]/g,'')}
 }))
+const rounds=3,perRound=5
 function deal(previous:string[]){
  // Keep follow-ups together and include all six forms in every game.
  const order=shuffled(exchanges)
  const sets:typeof exchanges[]=[]
  function collect(from:number,picked:typeof exchanges){
-  if(picked.length===5){
+  if(picked.length===rounds){
    if(new Set(picked.flat().map(q=>q.form)).size===forms.length)sets.push(picked)
    return
   }
@@ -36,7 +37,7 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
  let previous:string[]=[],timer:number|undefined
  try{
   const saved=JSON.parse(localStorage.getItem(storageKey)||'null')
-  if(Array.isArray(saved)&&saved.length===5&&saved.every(x=>topics.includes(x)))previous=saved
+  if(Array.isArray(saved)&&[5,rounds].includes(saved.length)&&saved.every(x=>topics.includes(x)))previous=saved
  }catch{/* Keep the last selection in memory if storage is blocked. */}
  const audio=boardAudio(volume,status,()=>{
   if(locked)queueNext(1800)
@@ -84,14 +85,21 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
   const q=deck[answers.length]
   locked=false
   advance.hidden=true
-  if(answers.length%2===0)part(thread,'div',q.topic,'topic')
+  const round=Math.floor(answers.length/perRound)+1
+  const reply=answers.length%perRound+1
+  if(reply===1){
+   thread.replaceChildren()
+   part(thread,'div','Round '+round+' · '+q.topic,'topic')
+  }
   bubble(false)
   if(answers.length)audio.ring()
-  get('chatCount').textContent='Reply '+(answers.length+1)+' / 10'
+  get('chatCount').textContent='Round '+round+'/'+rounds+' · Reply '+reply+'/'+perRound
   get('draft').textContent=q.draft
   get('gloss').textContent=q.meaning
   options.replaceChildren()
-  const choices=shuffled([q.form,...shuffled(forms.filter(x=>x!==q.form)).slice(0,2)])
+  const count=[3,4,6][round-1]
+  options.className=count===4?'four':''
+  const choices=shuffled([q.form,...shuffled(forms.filter(x=>x!==q.form)).slice(0,count-1)])
   choices.forEach(choice=>{
    const btn=part(options,'button',choice)
    btn.lang='fr'
@@ -118,18 +126,20 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
   locked=false
   audio.stop();audio.finish()
   const missed=deck.filter((q,i)=>answers[i]!==q.form)
-  const score=100-missed.length*10
+  const hits=deck.length-missed.length
+  const score=Math.round(100*hits/deck.length)
   saveScore('etre-text-me',score)
   get('chatBox').hidden=true
   get('chatResults').hidden=false
   get('chatPercent').textContent=score+'%'
   get('chatPraise').textContent=score===100?'Perfect replies!':score>=70?'Nice work!':'Keep practising!'
-  get('chatTotal').textContent=score/10+' of 10 correct · Tap '+(missed.length?'a correction':'a reply')+' to listen.'
+  get('chatTotal').textContent=hits+' of '+deck.length+' correct · Tap '+(missed.length?'a correction':'a reply')+' to listen.'
   const review=get('chatReview')
   review.replaceChildren()
   for(const q of missed.length?missed:deck){
    const item=part(review,'button','')
-   if(missed.length)part(item,'small',answers[deck.indexOf(q)]+' → '+q.form)
+   const index=deck.indexOf(q)
+   part(item,'small','Round '+(Math.floor(index/perRound)+1)+' · '+q.topic+(missed.length?' · '+answers[index]+' → '+q.form:''))
    part(item,'span',q.reply).lang='fr'
    if(english)part(item,'small',q.meaning)
    item.onclick=()=>{metrics.replay();audio.pronounce(q.clip+'1.wav')}
@@ -143,7 +153,7 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
   metrics.start()
   audio.start()
   deck=deal(previous);answers=[]
-  previous=deck.filter((_,i)=>i%2===0).map(q=>q.topic)
+  previous=deck.filter((_,i)=>i%perRound===0).map(q=>q.topic)
   try{localStorage.setItem(storageKey,JSON.stringify(previous))}catch{/* Session only. */}
   advance.onclick=null
   get('chatBox').hidden=false;get('chatResults').hidden=true
