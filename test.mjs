@@ -976,7 +976,7 @@ assert.equal(nodes['#invasion'].hidden,true)
 console.log('Invaders: all waves, keyboard, touch, pause, timeout, lives, combo and review passed')
 await import('./analytics.test.mjs')
 const lines=JSON.parse(fs.readFileSync('chat.json')).flat()
-let chatVoice,chatTimer
+let chatVoice,chatTimer,chatDelay
 const makeVoice=AudioContext.prototype.createBufferSource
 AudioContext.prototype.createBufferSource=function(){
  const source=makeVoice.call(this)
@@ -984,7 +984,7 @@ AudioContext.prototype.createBufferSource=function(){
  source.start=function(t){if(!this.loop)chatVoice=this;start.call(this,t)}
  return source
 }
-keyboard.setTimeout=(fn,delay)=>{assert.equal(delay,200);chatTimer=fn;return 1}
+keyboard.setTimeout=(fn,delay)=>{chatDelay=delay;chatTimer=fn;return 1}
 keyboard.clearTimeout=()=>{chatTimer=undefined}
 keyboard.location.hash='#etre-text-me';keyboard.onhashchange()
 nodes['#translate'].click()
@@ -1021,6 +1021,13 @@ for(const mistakes of [2,0]){
    await settle()
    chatVoice.onended()
   }
+  assert.equal(chatDelay,i<mistakes?1500:200)
+  if(i<mistakes){
+   assert.ok(opts.every(x=>x.disabled))
+   assert.ok(opts.some(x=>x.className==='chatWrong'))
+   assert.equal(opts.find(x=>x.className==='chatRight').textContent,'✓ '+word)
+   assert.ok(nodes['#chatStatus'].textContent.includes(word))
+  }else assert.equal(nodes['#chatStatus'].className,'')
   const tick=chatTimer
   chatTimer=undefined
   tick()

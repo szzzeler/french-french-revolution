@@ -5,6 +5,20 @@ import {metrics} from './analytics'
 import {saveScore} from './scores'
 
 const forms=['suis','es','est','sommes','êtes','sont']
+const hints:Record<string,string>={
+ suis:'With je (I), use suis.',
+ es:'With tu (you), use es.',
+ est:'With il, elle or on, use est.',
+ sommes:'With nous (we), use sommes.',
+ êtes:'With vous (you), use êtes.',
+ sont:'With ils or elles (they), use sont.'
+}
+function hint(q:{form:string,reply:string}){
+ if(q.reply.startsWith('L’entrée'))return 'L’entrée is singular. Like elle, it takes est.'
+ if(q.reply.includes('la musique est'))return 'La musique is singular. Like elle, it takes est.'
+ if(q.reply.includes('il est neuf'))return 'To tell the time, say il est.'
+ return hints[q.form]
+}
 const people=['Camille','Lucas','Léa','Hugo']
 const topics=['Before class','Pizza night','Running late','Festival plans','Lost and found','Dinner at Léa’s','Karaoke','Movie night']
 const exchanges=scenes.map((scene,i)=>scene.map(([who,fr,en,line,meaning],j)=>{
@@ -79,7 +93,7 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
  function speak(){
   cancelNext()
   const clip=deck[answers.length-Number(locked)].clip+(locked?'1':'0')+'.wav'
-  audio.pronounce(clip,undefined,locked?()=>queueNext(200):undefined)
+  audio.pronounce(clip,undefined,locked?()=>queueNext(answers[answers.length-1]===deck[answers.length-1].form?200:1500):undefined)
  }
  function ask(){
   const q=deck[answers.length]
@@ -106,6 +120,7 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
    btn.onclick=()=>answer(choice)
   })
   if(answers.length)(options.children[0] as HTMLElement).focus()
+  status.className=''
   status.textContent='Choose the missing verb to send your reply.'
   speak()
  }
@@ -119,8 +134,23 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
   bubble(true)
   speak()
   get('draft').textContent=q.reply
-  options.replaceChildren()
-  status.textContent=correct?'Correct!':'You chose “'+choice+'”. Use “'+q.form+'” here.'
+  if(correct){
+   options.replaceChildren()
+   status.textContent='Correct!'
+   return
+  }
+  for(const btn of Array.from(options.children) as HTMLButtonElement[]){
+   btn.disabled=true
+   if(btn.textContent===choice){
+    btn.className='chatWrong'
+    btn.textContent='✕ '+choice
+   }else if(btn.textContent===q.form){
+    btn.className='chatRight'
+    btn.textContent='✓ '+q.form
+   }
+  }
+  status.className='chatHint'
+  status.textContent='Not quite! You chose “'+choice+'”. '+hint(q)
  }
  function finish(){
   locked=false

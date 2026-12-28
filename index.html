@@ -476,6 +476,15 @@ button:not(.coin){border-radius:5px!important}
 @media(prefers-reduced-motion:no-preference){
  #thread .topic{animation:chatPop .35s backwards;color:var(--acid)}
 }
+#chatOptions button:disabled{cursor:default;color:#96988f;opacity:1}
+#chatOptions button.chatWrong{background:#481f24;border-color:#ff898d;color:#ffb6b9}
+#chatOptions button.chatRight{background:var(--acid);color:#10110e;border-color:var(--acid)}
+#chatStatus.chatHint{border-left:3px solid #ff898d;padding:6px 10px;color:#fff;font-weight:bold}
+@media(max-width:390px){#chatOptions button:disabled{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){
+ #chatOptions .chatWrong{animation:chatShake .28s ease-out}
+}
+@keyframes chatShake{25%,75%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
 </style></head>
 <body>
 <button id="beatSwitch" hidden aria-label="Mute background music" title="Mute background music">
@@ -2205,6 +2214,23 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
 
   // textMe.ts
   var forms = ["suis", "es", "est", "sommes", "\xEAtes", "sont"];
+  var hints = {
+    suis: "With je (I), use suis.",
+    es: "With tu (you), use es.",
+    est: "With il, elle or on, use est.",
+    sommes: "With nous (we), use sommes.",
+    \u00EAtes: "With vous (you), use \xEAtes.",
+    sont: "With ils or elles (they), use sont."
+  };
+  function hint(q) {
+    if (q.reply.startsWith("L\u2019entr\xE9e"))
+      return "L\u2019entr\xE9e is singular. Like elle, it takes est.";
+    if (q.reply.includes("la musique est"))
+      return "La musique is singular. Like elle, it takes est.";
+    if (q.reply.includes("il est neuf"))
+      return "To tell the time, say il est.";
+    return hints[q.form];
+  }
   var people = ["Camille", "Lucas", "L\xE9a", "Hugo"];
   var topics = ["Before class", "Pizza night", "Running late", "Festival plans", "Lost and found", "Dinner at L\xE9a\u2019s", "Karaoke", "Movie night"];
   var exchanges = chat_default.map((scene, i) => scene.map(([who, fr, en, line, meaning], j) => {
@@ -2303,7 +2329,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     function speak() {
       cancelNext();
       const clip2 = deck[answers.length - Number(locked)].clip + (locked ? "1" : "0") + ".wav";
-      audio.pronounce(clip2, void 0, locked ? () => queueNext(200) : void 0);
+      audio.pronounce(clip2, void 0, locked ? () => queueNext(answers[answers.length - 1] === deck[answers.length - 1].form ? 200 : 1500) : void 0);
     }
     function ask() {
       const q = deck[answers.length];
@@ -2332,6 +2358,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       });
       if (answers.length)
         options.children[0].focus();
+      status.className = "";
       status.textContent = "Choose the missing verb to send your reply.";
       speak();
     }
@@ -2346,8 +2373,23 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       bubble(true);
       speak();
       get("draft").textContent = q.reply;
-      options.replaceChildren();
-      status.textContent = correct ? "Correct!" : "You chose \u201C" + choice + "\u201D. Use \u201C" + q.form + "\u201D here.";
+      if (correct) {
+        options.replaceChildren();
+        status.textContent = "Correct!";
+        return;
+      }
+      for (const btn of Array.from(options.children)) {
+        btn.disabled = true;
+        if (btn.textContent === choice) {
+          btn.className = "chatWrong";
+          btn.textContent = "\u2715 " + choice;
+        } else if (btn.textContent === q.form) {
+          btn.className = "chatRight";
+          btn.textContent = "\u2713 " + q.form;
+        }
+      }
+      status.className = "chatHint";
+      status.textContent = "Not quite! You chose \u201C" + choice + "\u201D. " + hint(q);
     }
     function finish() {
       locked = false;
@@ -3077,11 +3119,11 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       header.append(title2);
       if (misses.length && misses.length < attempts.length)
         header.append(toggle2);
-      const hint2 = document.createElement("div");
-      hint2.className = "reviewHint";
-      hint2.textContent = "Tap a card to hear the correct answer.";
+      const hint3 = document.createElement("div");
+      hint3.className = "reviewHint";
+      hint3.textContent = "Tap a card to hear the correct answer.";
       root.append(header);
-      root.append(hint2);
+      root.append(hint3);
       root.append(grid2);
       function render() {
         title2.textContent = all ? "All answers (" + attempts.length + ")" : "To practise (" + misses.length + ")";
@@ -3954,7 +3996,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   var el = (selector) => document.querySelector(selector);
   var start = el("#start");
   var play = el("#play");
-  var hint = el("#hint");
+  var hint2 = el("#hint");
   var title = el("h1");
   var translation = el("h2");
   var vol = el("#volume");
@@ -4004,7 +4046,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     if (last === key2)
       return;
     last = key2;
-    hint.textContent = note;
+    hint2.textContent = note;
     for (const [line, str, offset] of [[title, fr, 0], [translation, en, 2]]) {
       line.replaceChildren();
       (word < 0 ? [str] : str.split(" ")).forEach((s, i) => {
@@ -4188,7 +4230,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           }
         } catch {
           if (context === preview)
-            hint.textContent = "Could not play audio. Try again.";
+            hint2.textContent = "Could not play audio. Try again.";
         }
       };
       grid.append(button);
@@ -4407,7 +4449,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       grid.hidden = !alphabet && !counting;
       running = false;
       controls();
-      hint.textContent = tr("Audio unavailable. Check the audio files and try again.");
+      hint2.textContent = tr("Audio unavailable. Check the audio files and try again.");
       start.textContent = tr("Retry");
     } finally {
       busy = false;
@@ -4429,7 +4471,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         el("#stage").textContent = alphabet || counting || avoir ? "01 / Listen & Repeat" : "01 / Listen & Remember";
         grid.hidden = !alphabet && !counting;
         translation.className = counting ? "number-name" : alphabet ? "phonetic" : "";
-        translation.dir = hint.dir = lang === "fa" ? "rtl" : "ltr";
+        translation.dir = hint2.dir = lang === "fa" ? "rtl" : "ltr";
         last = "";
         previous2 = -1;
         scrubbing = false;
