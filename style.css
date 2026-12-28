@@ -370,3 +370,32 @@ button:not(.coin){border-radius:5px!important}
 .secret #soundGrid button:enabled:active{background:var(--acid);color:black}
 #soundReview.codes button{min-height:54px;letter-spacing:.08em}
 #soundReview.codes small{display:block;font:700 12px monospace;letter-spacing:0;margin-top:4px}
+
+#sound.inspection .connect-head strong{font-size:clamp(21px,6.3vw,40px);line-height:.95}
+#passCard{position:relative;overflow:hidden;background:repeating-radial-gradient(ellipse at 95% 35%,transparent 0 5px,#547a6818 6px 7px),linear-gradient(115deg,#f4f3cc,#c1dfd0);color:#152f30;border-radius:10px;padding:14px 5%;margin:14px 0;text-align:left;font:bold 13px monospace}
+.passHead,.passBio,#passDecisions,#passLetters{display:flex;align-items:center;gap:10px}
+.passHead{justify-content:space-between;border-bottom:1px solid #45605a;padding-bottom:8px;letter-spacing:.09em}
+.passBio{margin:12px 0;gap:6%}
+#passFace{width:23%;max-width:92px}
+#passFace svg{display:block;border:1px solid #536f69;width:100%}
+.passBio b{font:900 clamp(16px,4.6vw,24px) Arial}
+.passBio small,#passLabel{display:block;text-transform:uppercase;letter-spacing:.09em;font-size:11px}
+#passStamp{display:inline-block;border:3px double currentColor;padding:3px 9px;transform:rotate(-7deg);font:900 clamp(16px,5vw,24px) Arial;text-transform:uppercase;margin-top:6px}
+#passStamp.approved{color:#006142}
+#passStamp.rejected{color:#aa1d28}
+@media(prefers-reduced-motion:no-preference){#passStamp{animation:stampIn .24s ease-out}}
+@keyframes stampIn{from{opacity:0;transform:scale(1.6) rotate(-13deg)}}
+#passLetters{gap:4px;margin:5px 0 8px}
+#passLetters button{flex:1;min-width:0;max-width:58px;height:clamp(44px,8vh,62px);padding:0;font:900 clamp(22px,6vw,34px) monospace;color:#132929;background:#fff7;opacity:1;cursor:default}
+#passLetters button:enabled{background:#102528;color:white;cursor:pointer}
+#passLetters button:enabled:hover,#passLetters button[data-speaking=true]{background:var(--acid);color:black}
+#passLetters .corrected{border-bottom:4px solid #ac2735}
+.passStrip{white-space:nowrap;overflow:hidden;letter-spacing:3px;font-size:17px}
+#passDecisions button{flex:1;font:italic 900 clamp(16px,4vw,21px) Arial;text-transform:uppercase;padding:13px 0}
+#passNoBtn{background:#321719;border:1px solid #e98c87;color:#ffada7}
+#passYes{background:var(--acid);color:black}
+.inspection #soundMessage{margin-top:12px}
+#soundReview.passports button{padding:6px 12px;min-height:62px}
+#soundReview.passports small{display:block;font:12px Arial;margin-top:4px}
+#soundReview.passports strong{font-size:clamp(16px,4vw,21px)}
+#passCard b{color:#163f39}

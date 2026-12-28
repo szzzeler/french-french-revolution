@@ -370,6 +370,35 @@ button:not(.coin){border-radius:5px!important}
 .secret #soundGrid button:enabled:active{background:var(--acid);color:black}
 #soundReview.codes button{min-height:54px;letter-spacing:.08em}
 #soundReview.codes small{display:block;font:700 12px monospace;letter-spacing:0;margin-top:4px}
+
+#sound.inspection .connect-head strong{font-size:clamp(21px,6.3vw,40px);line-height:.95}
+#passCard{position:relative;overflow:hidden;background:repeating-radial-gradient(ellipse at 95% 35%,transparent 0 5px,#547a6818 6px 7px),linear-gradient(115deg,#f4f3cc,#c1dfd0);color:#152f30;border-radius:10px;padding:14px 5%;margin:14px 0;text-align:left;font:bold 13px monospace}
+.passHead,.passBio,#passDecisions,#passLetters{display:flex;align-items:center;gap:10px}
+.passHead{justify-content:space-between;border-bottom:1px solid #45605a;padding-bottom:8px;letter-spacing:.09em}
+.passBio{margin:12px 0;gap:6%}
+#passFace{width:23%;max-width:92px}
+#passFace svg{display:block;border:1px solid #536f69;width:100%}
+.passBio b{font:900 clamp(16px,4.6vw,24px) Arial}
+.passBio small,#passLabel{display:block;text-transform:uppercase;letter-spacing:.09em;font-size:11px}
+#passStamp{display:inline-block;border:3px double currentColor;padding:3px 9px;transform:rotate(-7deg);font:900 clamp(16px,5vw,24px) Arial;text-transform:uppercase;margin-top:6px}
+#passStamp.approved{color:#006142}
+#passStamp.rejected{color:#aa1d28}
+@media(prefers-reduced-motion:no-preference){#passStamp{animation:stampIn .24s ease-out}}
+@keyframes stampIn{from{opacity:0;transform:scale(1.6) rotate(-13deg)}}
+#passLetters{gap:4px;margin:5px 0 8px}
+#passLetters button{flex:1;min-width:0;max-width:58px;height:clamp(44px,8vh,62px);padding:0;font:900 clamp(22px,6vw,34px) monospace;color:#132929;background:#fff7;opacity:1;cursor:default}
+#passLetters button:enabled{background:#102528;color:white;cursor:pointer}
+#passLetters button:enabled:hover,#passLetters button[data-speaking=true]{background:var(--acid);color:black}
+#passLetters .corrected{border-bottom:4px solid #ac2735}
+.passStrip{white-space:nowrap;overflow:hidden;letter-spacing:3px;font-size:17px}
+#passDecisions button{flex:1;font:italic 900 clamp(16px,4vw,21px) Arial;text-transform:uppercase;padding:13px 0}
+#passNoBtn{background:#321719;border:1px solid #e98c87;color:#ffada7}
+#passYes{background:var(--acid);color:black}
+.inspection #soundMessage{margin-top:12px}
+#soundReview.passports button{padding:6px 12px;min-height:62px}
+#soundReview.passports small{display:block;font:12px Arial;margin-top:4px}
+#soundReview.passports strong{font-size:clamp(16px,4vw,21px)}
+#passCard b{color:#163f39}
 </style></head>
 <body>
 <button id="beatSwitch" hidden aria-label="Mute background music" title="Mute background music">
@@ -401,6 +430,16 @@ button:not(.coin){border-radius:5px!important}
 <p id="soundRule">Listen and tap the letter you hear.</p>
 <div class="bingo-bar"><div><span id="soundRound"></span><span id="soundScore"></span></div>
 <button id="soundReplay" class="audio-replay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button>
+</div>
+<div id="passport" hidden>
+<div id="passCard">
+<div class="passHead"><b>◎ PASSEPORT</b><span id="passNo"></span></div>
+<div class="passBio"><div id="passFace" aria-hidden="true"></div>
+<div><b>RÉPUBLIQUE FFR</b><small>DOCUMENT DE VOYAGE</small><span id="passStamp" hidden></span></div></div>
+<div id="passLabel"></div><div id="passLetters"></div>
+<div class="passStrip" aria-hidden="true">P‹FFR‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹</div>
+</div>
+<div id="passDecisions"><button id="passNoBtn">× Reject</button><button id="passYes">✓ Approve</button></div>
 </div>
 <div id="codeSlots" aria-live="polite" hidden></div>
 <div id="soundGrid" role="group" aria-label="Choose a letter"></div>
@@ -1089,7 +1128,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         { slug: "alphabet", name: "L\u2019alphabet", description: "French alphabets \xB7 A to Z", children: [
           { name: "Listen & Repeat", description: "Practise each letter, then tap along", game: "alphabet-listen" },
           { name: "Sound Match", description: "Hear a letter and pick its match \xB7 10 rounds", game: "alphabet-sound-match" },
-          { name: "Spell It", description: "Listen and spell 10 names \xB7 3 to 7 letters", game: "alphabet-spell-it" },
+          { name: "Passport Control", description: "Listen and verify 10 travellers\u2019 names", game: "alphabet-passport-control" },
           { name: "Secret Code", description: "Remember 2 to 6 letters \xB7 3 lives", game: "alphabet-secret-code" }
         ] },
         { slug: "numbers", name: "Les nombres", description: "Count from 0 to 20, then by tens to 100", children: [
@@ -1175,7 +1214,9 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       const names = path.map((entry, i) => i ? numbered(entry, i) : "Menu");
       if (path.length)
         names.unshift("Home");
-      if (mode)
+      if (mode === modes["alphabet-spell-it"])
+        names.push("Spell It");
+      else if (mode)
         names.push(numbered(path[path.length - 1].children[selected[path.length]], path.length));
       names.forEach((name, i) => {
         const here = i === names.length - 1;
@@ -1193,6 +1234,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     const share = get("share");
     let shareTimer;
     function route() {
+      if (mode === modes["alphabet-spell-it"])
+        return "alphabet-spell-it";
       if (mode)
         return path[path.length - 1].children[selected[path.length]].game;
       return path.length === 0 ? "" : path.length === 1 ? "levels" : path[path.length - 1].slug;
@@ -1318,7 +1361,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           break;
         }
         for (const [ji, lesson] of (level.children || []).entries()) {
-          const si = lesson.children.findIndex((stage) => "game" in stage && stage.game === target);
+          const stageId2 = target === "alphabet-spell-it" ? "alphabet-passport-control" : target;
+          const si = lesson.children.findIndex((stage) => "game" in stage && stage.game === stageId2);
           if (lesson.slug !== target && si < 0)
             continue;
           path.push(catalog_default, level, lesson);
@@ -1342,7 +1386,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     readLink();
     function finishAction2() {
       const ids = playable(catalog_default);
-      const next = ids[ids.indexOf(route()) + 1];
+      const next = ids[ids.indexOf(route() === "alphabet-spell-it" ? "alphabet-passport-control" : route()) + 1];
       if (!next)
         return { label: "Back to Menu", run: goBack };
       const sameLesson = playable(path[path.length - 1]).includes(next);
@@ -1384,6 +1428,143 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
     return copy;
+  }
+
+  // names.json
+  var names_default = [
+    ["LUC", "MIA", "EVA", "SAM", "TOM", "LOU", "MAX", "KIM"],
+    ["PAUL", "EMMA", "HUGO", "JADE", "LINA", "ANNA", "MARC", "NOAH"],
+    ["MARIE", "LOUIS", "ALICE", "SARAH", "JULES", "SIMON", "JULIE", "CLARA"],
+    ["MARTIN", "JULIEN", "CAMILLE", "GABRIEL", "ANTOINE", "CHARLES"]
+  ];
+
+  // spell.ts
+  var previousKey = "ffr.spell.previous";
+  var previous = [];
+  try {
+    previous = (localStorage.getItem(previousKey) || "").split(",");
+  } catch {
+  }
+  function nameDeck() {
+    const deck = names_default.flatMap((group, i) => {
+      const count2 = [3, 3, 3, 1][i];
+      const fresh = group.filter((name) => !previous.includes(name));
+      return shuffled(fresh.length >= count2 ? fresh : group).slice(0, count2);
+    });
+    previous = deck;
+    try {
+      localStorage.setItem(previousKey, deck.join(","));
+    } catch {
+    }
+    return deck;
+  }
+  function spellingInput(submit) {
+    const get = (id) => document.querySelector("#spell" + id);
+    const keys2 = get("Keys"), slots = get("Slots"), check = get("Check"), erase = get("Erase");
+    let answer = "", guess = [], locked = true, cursor = 0;
+    function select2(index) {
+      cursor = index;
+      Array.from(slots.children).forEach((slot, i) => {
+        slot.className = i === cursor ? "current" : "";
+        slot.setAttribute("aria-pressed", String(i === cursor));
+      });
+    }
+    function draw2() {
+      slots.replaceChildren();
+      const text = locked ? [...answer] : guess;
+      slots.setAttribute("aria-label", (locked ? "Answer: " : "Your spelling: ") + text.map((ch) => ch || "blank").join(" "));
+      text.forEach((letter, i) => {
+        const slot = document.createElement(locked ? "span" : "button");
+        slot.textContent = letter;
+        if (locked)
+          slot.className = guess[i] === answer[i] ? "right" : "fix";
+        else {
+          slot.setAttribute("aria-label", "Letter " + (i + 1) + " of " + answer.length + ", " + (letter || "blank"));
+          slot.onclick = () => select2(i);
+          slot.onfocus = () => select2(i);
+        }
+        slots.append(slot);
+      });
+      if (!locked)
+        select2(cursor);
+      check.disabled = guess.includes("");
+      erase.disabled = !guess.some(Boolean);
+    }
+    function finish(skip = false) {
+      if (locked || !skip && guess.includes(""))
+        return;
+      locked = true;
+      if (skip)
+        guess.fill("");
+      get("Controls").hidden = true;
+      draw2();
+      submit(guess.join(""));
+    }
+    function type(key2) {
+      if (locked)
+        return;
+      if (key2 === "Enter") {
+        finish();
+        return;
+      }
+      if (key2 === "Backspace" || key2 === "Delete") {
+        if (!guess[cursor]) {
+          const last2 = guess.slice(0, cursor).map(Boolean).lastIndexOf(true);
+          cursor = last2 >= 0 ? last2 : guess.map(Boolean).lastIndexOf(true);
+          if (cursor < 0) {
+            cursor = 0;
+            return;
+          }
+        }
+        guess[cursor] = "";
+      } else {
+        if (cursor === guess.length)
+          return;
+        guess[cursor] = key2.toUpperCase();
+        const next = guess.indexOf("", cursor + 1);
+        cursor = next >= 0 ? next : guess.includes("") ? guess.indexOf("") : guess.length;
+      }
+      draw2();
+    }
+    function keydown(e) {
+      if (locked || e.ctrlKey || e.altKey || e.metaKey)
+        return;
+      const key2 = e.key || "";
+      const inSlots = e.target === slots || Array.from(slots.children).some((slot) => slot === e.target);
+      if (inSlots && (key2 === "ArrowLeft" || key2 === "ArrowRight")) {
+        e.preventDefault();
+        const index = Math.max(0, Math.min(answer.length - 1, cursor + (key2 === "ArrowLeft" ? -1 : 1)));
+        slots.children[index].focus();
+        return;
+      }
+      if (key2 === "Enter" && !inSlots && e.target !== document.body)
+        return;
+      if (!/^[a-z]$/i.test(key2) && !["Backspace", "Delete", "Enter"].includes(key2))
+        return;
+      e.preventDefault();
+      if (e.repeat && key2 !== "Backspace")
+        return;
+      slots.focus({ preventScroll: true });
+      type(key2);
+    }
+    for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+      const button = document.createElement("button");
+      button.textContent = letter;
+      button.onclick = () => type(letter);
+      keys2.append(button);
+    }
+    check.onclick = () => finish();
+    get("Skip").onclick = () => finish(true);
+    erase.onclick = () => type("Backspace");
+    return { keydown, ask(name) {
+      answer = name;
+      guess = Array(name.length).fill("");
+      cursor = 0;
+      locked = false;
+      get("Controls").hidden = false;
+      draw2();
+      slots.focus({ preventScroll: true });
+    } };
   }
 
   // boardAudio.ts
@@ -1541,6 +1722,188 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       }
     }
     return { start: start2, finish, leave, pronounce, stop, ring, setMusic, unlock, startBeat };
+  }
+
+  // passport.ts
+  function issue(name, valid2) {
+    const error = valid2 ? -1 : Math.floor(Math.random() * name.length);
+    const chars = [...name];
+    if (!valid2) {
+      const original = chars[error];
+      const group = ["GJ", "EI", "UQ", "BP", "MN", "FV", "DT", "CS", "VW", "AO", "LR", "HK", "XYZ"].find((g) => g.includes(original));
+      chars[error] = shuffled([...group].filter((ch) => ch !== original))[0];
+    }
+    return { name, printed: chars.join(""), error };
+  }
+  function portrait(n) {
+    const skin = ["#edb589", "#bd7856", "#8e5845", "#ffd2ad", "#d2946b"][n % 5];
+    const hair = ["#28242d", "#52342c", "#151e28", "#89432d", "#c38642"][Math.floor(n / 2) % 5];
+    const top = ["#295865", "#933d50", "#474672", "#255e50", "#495729"][n % 5];
+    const styles = ["M16 43Q8 4 48 7Q86 3 80 46L69 35L55 24Q39 43 16 43", "M15 44Q2 31 15 23Q11 6 32 8Q45 -3 57 8Q80 4 80 22Q95 31 79 46L69 34Q45 40 24 32Z", "M15 49Q10 9 46 8Q85 5 80 55L71 42Q49 35 43 21Q40 35 15 49", "M15 43Q13 10 48 11Q82 9 81 44Q50 22 15 43"];
+    return `<svg viewBox="0 0 96 112" aria-hidden="true">
+ <rect width="96" height="112" fill="#a9c7b5"/><circle cx="48" cy="54" r="43" fill="#dce7bb"/>
+ ${n % 3 === 0 ? '<rect x="12" y="15" width="72" height="87" rx="32" fill="' + hair + '"/>' : ""}
+ <path fill="${top}" d="M3 112Q5 84 48 82Q91 84 93 112"/>
+ <rect x="37" y="68" width="22" height="26" rx="10" fill="${skin}"/>
+ <ellipse cx="48" cy="51" rx="30" ry="33" fill="${skin}"/>
+ <path fill="${hair}" d="${styles[n % 4]}"/>
+ <g fill="#201d23"><circle cx="36" cy="51" r="2.6"/><circle cx="60" cy="51" r="2.6"/></g>
+ <g fill="none" stroke="#211f25" stroke-width="2" stroke-linecap="round">
+ <path d="M30 44h10m16 0h10M41 68q7 6 14 0"/>
+ ${n % 2 ? '<circle cx="35" cy="51" r="9"/><circle cx="61" cy="51" r="9"/><path d="M44 51h8"/>' : ""}</g></svg>`;
+  }
+  function passportControl(next, volume) {
+    const get = (id) => document.querySelector("#" + id);
+    const panel = get("passport"), message = get("soundMessage"), advance = get("soundNext");
+    const letters = get("passLetters"), actions = get("passDecisions"), stamp = get("passStamp");
+    const audio = boardAudio(volume, message, () => {
+      message.textContent = "Audio unavailable. Try Replay.";
+    });
+    let deck = [], faces = [], index = 0, hits = 0;
+    let phase = "check";
+    const decisions = [];
+    function speak(name, reveal = false, box) {
+      const clips2 = [...name].map((ch) => "./audio/letter-" + ch + ".wav");
+      if (reveal)
+        clips2.push("./audio/name-" + name + ".wav");
+      audio.pronounce(clips2, box ? (i) => {
+        Array.from(box.children).forEach((el2, k) => el2.setAttribute("data-speaking", String(i === k || i === name.length)));
+      } : void 0);
+    }
+    function draw2(text) {
+      letters.replaceChildren();
+      [...text].forEach((ch, i) => {
+        const tile = document.createElement("button");
+        tile.textContent = ch;
+        tile.disabled = phase !== "locate";
+        tile.setAttribute("aria-label", "Letter " + (i + 1) + ", " + ch);
+        tile.onclick = () => {
+          if (phase === "locate")
+            resolve(i);
+        };
+        if (phase === "answer" && i === deck[index].error)
+          tile.className = "corrected";
+        letters.append(tile);
+      });
+    }
+    function ask() {
+      phase = "check";
+      const person = deck[index];
+      get("soundRound").textContent = "Round " + (index + 1) + " of 10";
+      get("soundScore").textContent = hits + " correct";
+      get("passNo").textContent = "FFR / " + String(index + 1).padStart(2, "0");
+      get("passFace").innerHTML = portrait(faces[index]);
+      get("passLabel").textContent = "Given name";
+      stamp.hidden = advance.hidden = true;
+      actions.hidden = false;
+      draw2(person.printed);
+      message.textContent = "Replay as often as you like.";
+      get("soundReplay").focus({ preventScroll: true });
+      speak(person.name);
+    }
+    function resolve(choice) {
+      if (phase === "answer" || phase === "results")
+        return;
+      phase = "answer";
+      const { name, printed, error } = deck[index];
+      const correct = choice === error;
+      const decision = choice === -1 ? "Approved" : choice === -2 ? "Rejected" : "Picked " + printed[choice] + " at " + (choice + 1);
+      decisions.push(correct ? "" : decision);
+      if (correct)
+        hits++;
+      get("soundScore").textContent = hits + " correct";
+      actions.hidden = true;
+      stamp.hidden = false;
+      stamp.className = error === -1 ? "approved" : "rejected";
+      stamp.textContent = error === -1 ? "Approved" : "Rejected";
+      get("passLabel").textContent = "Correct name";
+      draw2(name);
+      message.textContent = (correct ? "Correct! " : "Not quite. ") + (error === -1 ? "The name matched." : printed + " \u2192 " + name + " \xB7 Letter " + (error + 1) + " should be " + name[error] + ".");
+      speak(name, true, letters);
+      advance.textContent = index === 9 ? "See score" : "Next traveller";
+      advance.hidden = false;
+      advance.focus({ preventScroll: true });
+    }
+    get("passYes").onclick = () => {
+      if (phase === "check")
+        resolve(-1);
+    };
+    get("passNoBtn").onclick = () => {
+      if (phase !== "check")
+        return;
+      if (deck[index].error === -1) {
+        resolve(-2);
+        return;
+      }
+      phase = "locate";
+      actions.hidden = true;
+      draw2(deck[index].printed);
+      message.textContent = "Tap the incorrect letter on the passport.";
+      letters.children[0].focus({ preventScroll: true });
+    };
+    function finish() {
+      phase = "results";
+      audio.stop();
+      audio.finish();
+      saveScore("alphabet-passport-control", hits * 10);
+      panel.hidden = get("soundRule").hidden = true;
+      get("sound").className = "finished";
+      get("soundSummary").hidden = get("soundAgain").hidden = false;
+      get("soundResult").textContent = hits * 10 + "%";
+      get("soundPraise").textContent = hits === 10 ? "Perfect inspection!" : hits >= 8 ? "Sharp eyes!" : hits >= 6 ? "Good progress!" : "Keep practising!";
+      get("soundTotal").textContent = hits + " of 10 names verified";
+      const review = get("soundReview");
+      review.className = "names passports";
+      review.setAttribute("aria-label", "Replay correct names");
+      review.replaceChildren();
+      deck.forEach(({ name, printed }, i) => {
+        const tile = document.createElement("button");
+        tile.className = decisions[i] ? "missed" : "hit";
+        const row = document.createElement("strong");
+        for (const ch of name) {
+          const span = document.createElement("span");
+          span.textContent = ch;
+          row.append(span);
+        }
+        tile.append(row);
+        const detail = document.createElement("small");
+        detail.textContent = "ID: " + printed + " \xB7 " + (decisions[i] || (name === printed ? "Approved" : "Rejected"));
+        tile.append(detail);
+        tile.onclick = () => speak(name, true, row);
+        review.append(tile);
+      });
+      message.textContent = "Tap a name to hear its spelling and pronunciation.";
+      const action = next();
+      advance.textContent = action.label;
+      advance.onclick = action.run;
+      get("soundResult").focus();
+    }
+    function enter() {
+      const valid2 = shuffled([true, true, true, true, true, false, false, false, false, false]);
+      deck = nameDeck().map((name, i) => issue(name, valid2[i]));
+      faces = shuffled(Array.from({ length: 20 }, (_, i) => i));
+      decisions.length = index = hits = 0;
+      get("sound").className = "inspection";
+      get("sound").setAttribute("aria-label", "Passport Control");
+      get("soundTitle").textContent = "Passport Control";
+      get("soundTag").textContent = "L\u2019alphabet \xB7 Stage 03";
+      get("soundRule").textContent = "Listen to the spelling. Approve a match or reject it and tap the incorrect letter.";
+      get("soundGrid").hidden = get("spellPanel").hidden = get("soundSummary").hidden = get("soundAgain").hidden = true;
+      panel.hidden = get("soundRule").hidden = get("soundReplay").hidden = false;
+      get("soundAgain").onclick = get("soundRestart").onclick = enter;
+      get("soundReplay").onclick = () => speak(deck[index].name, phase === "answer", phase === "answer" ? letters : void 0);
+      advance.onclick = () => {
+        if (phase === "answer")
+          ++index === 10 ? finish() : ask();
+      };
+      audio.start();
+      ask();
+    }
+    return { board: "sound", enter, setMusic: audio.setMusic, leave() {
+      panel.hidden = true;
+      audio.leave();
+      return true;
+    } };
   }
 
   // secretCode.ts
@@ -1703,143 +2066,6 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       if (e.ctrlKey || e.altKey || e.metaKey || e.repeat || !e.key || !/^[a-z]$/i.test(e.key))
         return;
       pick(e.key.toUpperCase());
-    } };
-  }
-
-  // names.json
-  var names_default = [
-    ["LUC", "MIA", "EVA", "SAM", "TOM", "LOU", "MAX", "KIM"],
-    ["PAUL", "EMMA", "HUGO", "JADE", "LINA", "ANNA", "MARC", "NOAH"],
-    ["MARIE", "LOUIS", "ALICE", "SARAH", "JULES", "SIMON", "JULIE", "CLARA"],
-    ["MARTIN", "JULIEN", "CAMILLE", "GABRIEL", "ANTOINE", "CHARLES"]
-  ];
-
-  // spell.ts
-  var previousKey = "ffr.spell.previous";
-  var previous = [];
-  try {
-    previous = (localStorage.getItem(previousKey) || "").split(",");
-  } catch {
-  }
-  function nameDeck() {
-    const deck = names_default.flatMap((group, i) => {
-      const count2 = [3, 3, 3, 1][i];
-      const fresh = group.filter((name) => !previous.includes(name));
-      return shuffled(fresh.length >= count2 ? fresh : group).slice(0, count2);
-    });
-    previous = deck;
-    try {
-      localStorage.setItem(previousKey, deck.join(","));
-    } catch {
-    }
-    return deck;
-  }
-  function spellingInput(submit) {
-    const get = (id) => document.querySelector("#spell" + id);
-    const keys2 = get("Keys"), slots = get("Slots"), check = get("Check"), erase = get("Erase");
-    let answer = "", guess = [], locked = true, cursor = 0;
-    function select2(index) {
-      cursor = index;
-      Array.from(slots.children).forEach((slot, i) => {
-        slot.className = i === cursor ? "current" : "";
-        slot.setAttribute("aria-pressed", String(i === cursor));
-      });
-    }
-    function draw2() {
-      slots.replaceChildren();
-      const text = locked ? [...answer] : guess;
-      slots.setAttribute("aria-label", (locked ? "Answer: " : "Your spelling: ") + text.map((ch) => ch || "blank").join(" "));
-      text.forEach((letter, i) => {
-        const slot = document.createElement(locked ? "span" : "button");
-        slot.textContent = letter;
-        if (locked)
-          slot.className = guess[i] === answer[i] ? "right" : "fix";
-        else {
-          slot.setAttribute("aria-label", "Letter " + (i + 1) + " of " + answer.length + ", " + (letter || "blank"));
-          slot.onclick = () => select2(i);
-          slot.onfocus = () => select2(i);
-        }
-        slots.append(slot);
-      });
-      if (!locked)
-        select2(cursor);
-      check.disabled = guess.includes("");
-      erase.disabled = !guess.some(Boolean);
-    }
-    function finish(skip = false) {
-      if (locked || !skip && guess.includes(""))
-        return;
-      locked = true;
-      if (skip)
-        guess.fill("");
-      get("Controls").hidden = true;
-      draw2();
-      submit(guess.join(""));
-    }
-    function type(key2) {
-      if (locked)
-        return;
-      if (key2 === "Enter") {
-        finish();
-        return;
-      }
-      if (key2 === "Backspace" || key2 === "Delete") {
-        if (!guess[cursor]) {
-          const last2 = guess.slice(0, cursor).map(Boolean).lastIndexOf(true);
-          cursor = last2 >= 0 ? last2 : guess.map(Boolean).lastIndexOf(true);
-          if (cursor < 0) {
-            cursor = 0;
-            return;
-          }
-        }
-        guess[cursor] = "";
-      } else {
-        if (cursor === guess.length)
-          return;
-        guess[cursor] = key2.toUpperCase();
-        const next = guess.indexOf("", cursor + 1);
-        cursor = next >= 0 ? next : guess.includes("") ? guess.indexOf("") : guess.length;
-      }
-      draw2();
-    }
-    function keydown(e) {
-      if (locked || e.ctrlKey || e.altKey || e.metaKey)
-        return;
-      const key2 = e.key || "";
-      const inSlots = e.target === slots || Array.from(slots.children).some((slot) => slot === e.target);
-      if (inSlots && (key2 === "ArrowLeft" || key2 === "ArrowRight")) {
-        e.preventDefault();
-        const index = Math.max(0, Math.min(answer.length - 1, cursor + (key2 === "ArrowLeft" ? -1 : 1)));
-        slots.children[index].focus();
-        return;
-      }
-      if (key2 === "Enter" && !inSlots && e.target !== document.body)
-        return;
-      if (!/^[a-z]$/i.test(key2) && !["Backspace", "Delete", "Enter"].includes(key2))
-        return;
-      e.preventDefault();
-      if (e.repeat && key2 !== "Backspace")
-        return;
-      slots.focus({ preventScroll: true });
-      type(key2);
-    }
-    for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
-      const button = document.createElement("button");
-      button.textContent = letter;
-      button.onclick = () => type(letter);
-      keys2.append(button);
-    }
-    check.onclick = () => finish();
-    get("Skip").onclick = () => finish(true);
-    erase.onclick = () => type("Backspace");
-    return { keydown, ask(name) {
-      answer = name;
-      guess = Array(name.length).fill("");
-      cursor = 0;
-      locked = false;
-      get("Controls").hidden = false;
-      draw2();
-      slots.focus({ preventScroll: true });
     } };
   }
 
@@ -3414,6 +3640,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       waveFrame = requestAnimationFrame(animateWave);
     draw(waveTime);
   }
+  var passport = passportControl(() => finishAction(), () => Number(vol.value) / 100);
   var secret = secretCode(() => finishAction(), () => Number(vol.value) / 100);
   var sound = soundMatch(() => finishAction(), () => Number(vol.value) / 100);
   var connect = numberConnect(() => finishAction(), () => Number(vol.value) / 100);
@@ -3434,6 +3661,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       player.music.gain.value = musicMuted ? 0 : 1;
     connect.setMusic(!musicMuted);
     checkout.setMusic(!musicMuted);
+    passport.setMusic(!musicMuted);
     secret.setMusic(!musicMuted);
     sound.setMusic(!musicMuted);
     bingo.setMusic(!musicMuted);
@@ -3450,6 +3678,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   var { menuKey, finishAction } = createMenu({
     "alphabet-sound-match": sound,
     "alphabet-spell-it": sound.spell,
+    "alphabet-passport-control": passport,
     "alphabet-secret-code": secret,
     "numbers-connect": connect,
     "numbers-checkout": checkout,

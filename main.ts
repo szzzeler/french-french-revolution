@@ -368,6 +368,8 @@ function refreshBackground(){
  }else if(waveFrame===undefined)waveFrame=requestAnimationFrame(animateWave)
  draw(waveTime)
 }
+import {passportControl} from './passport'
+const passport=passportControl(()=>finishAction(),()=>Number(vol.value)/100)
 import {secretCode} from './secretCode'
 const secret=secretCode(()=>finishAction(),()=>Number(vol.value)/100)
 import {soundMatch} from './soundMatch'
@@ -389,6 +391,7 @@ function applyMusic(){
  if(player)player.music.gain.value=musicMuted?0:1
  connect.setMusic(!musicMuted)
  checkout.setMusic(!musicMuted)
+ passport.setMusic(!musicMuted)
  secret.setMusic(!musicMuted)
  sound.setMusic(!musicMuted)
  bingo.setMusic(!musicMuted)
@@ -402,6 +405,7 @@ applyMusic()
 const {menuKey,finishAction}=createMenu({
  'alphabet-sound-match':sound,
  'alphabet-spell-it':sound.spell,
+ 'alphabet-passport-control':passport,
  'alphabet-secret-code':secret,
  'numbers-connect':connect,
  'numbers-checkout':checkout,

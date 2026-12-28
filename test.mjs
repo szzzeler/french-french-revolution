@@ -726,7 +726,9 @@ for(const correct of [10,6,0]){
 }
 assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.alphabet-sound-match')),{best:100,last:0})
 nodes['#soundNext'].click()
-assert.equal(keyboard.location.hash,'#alphabet-spell-it')
+assert.equal(keyboard.location.hash,'#alphabet-passport-control')
+keyboard.location.hash='#alphabet-spell-it';keyboard.onhashchange()
+assert.equal(nodes['#soundTitle'].textContent,'Spell It')
 console.log('Sound Match: 30 prompts, replay, corrections, scoring and next lesson passed')
 await settle()
 for(const name of JSON.parse(fs.readFileSync('names.json')).flat()){
@@ -875,3 +877,44 @@ for(const route of ['alphabet-sound-match','alphabet-spell-it','alphabet-secret-
  assert.equal(nodes['#spellPanel'].hidden,route!=='alphabet-spell-it')
 }
 console.log('Secret Code: audio gate, replays, lengths, lives, scoring, review and routing passed')
+keyboard.location.hash='#alphabet-passport-control';keyboard.onhashchange()
+assert.equal(nodes['#trail'].words.at(-1),'03 / Passport Control')
+for(const score of [100,0,50]){
+ nodes['#soundRestart'].click();await settle()
+ const names=[]
+ let altered=0
+ for(let i=0;i<10;i++){
+  const name=currentName(false)
+  names.push(name)
+  const printed=nodes['#passLetters'].words.join('')
+  const errors=[...name].map((c,k)=>c===printed[k]?-1:k).filter(k=>k>=0)
+  assert.ok(errors.length<=1)
+  altered+=errors.length
+  nodes['#soundReplay'].click();await settle()
+  assert.equal(currentName(false),name)
+  if(!errors.length)nodes[score===0?'#passNoBtn':'#passYes'].click()
+  else if(score===50)nodes['#passYes'].click()
+  else{
+   nodes['#passNoBtn'].click()
+   assert.equal(nodes['#soundNext'].hidden,true)
+   nodes['#passLetters'].children[(errors[0]+Number(score===0))%name.length].click()
+  }
+  await settle()
+  assert.equal(currentName(),name)
+  assert.equal(nodes['#passLetters'].words.join(''),name)
+  assert.equal(nodes['#passStamp'].textContent,errors.length?'Rejected':'Approved')
+  assert.equal(nodes['#soundNext'].hidden,false)
+  nodes['#soundNext'].click();await settle()
+ }
+ assert.equal(altered,5)
+ assert.equal(new Set(names).size,10)
+ assert.equal(nodes['#soundResult'].textContent,score+'%')
+ assert.equal(nodes['#soundReview'].children.filter(c=>c.className==='missed').length,10-score/10)
+ nodes['#soundReview'].children[0].click();await settle()
+ assert.equal(currentName(),names[0])
+}
+assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.alphabet-passport-control')),{best:100,last:50})
+nodes['#soundNext'].click()
+assert.equal(keyboard.location.hash,'#alphabet-secret-code')
+assert.equal(nodes['#passport'].hidden,true)
+console.log('Passport Control: 30 inspections, decisions, corrections, reviews and routing passed')
