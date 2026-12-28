@@ -19,7 +19,9 @@ export function soundMatch(next:()=>{label:string,run:()=>void},volume:()=>numbe
  let spelling=false
  const panel=document.querySelector<HTMLElement>('#spellPanel')!
  function pronounce(text:string){
-  audio.pronounce([...text].map(letter=>'./audio/letter-'+letter+'.wav'))
+  const clips=[...text].map(letter=>'./audio/letter-'+letter+'.wav')
+  if(spelling)clips.push('./audio/name-'+text+'.wav')
+  audio.pronounce(clips)
  }
  const input=spellingInput(guess=>{
   const target=deck[round]
@@ -102,7 +104,7 @@ export function soundMatch(next:()=>{label:string,run:()=>void},volume:()=>numbe
    review.append(tile)
   })
   message.textContent=score===100?'Tap any letter to hear it again.':'Tap a letter to listen again. × marks a miss.'
-  if(spelling)message.textContent='Tap a name to hear it spelled again.'
+  if(spelling)message.textContent='Tap a name to hear its spelling and pronunciation.'
   get('Result').focus()
   const action=next()
   advance.textContent=action.label

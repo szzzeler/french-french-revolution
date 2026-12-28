@@ -1,11 +1,6 @@
 import {shuffled} from './shuffle'
 
-const names=[
- ['LUC','MIA','EVA','SAM','TOM','LOU','MAX','KIM'],
- ['PAUL','EMMA','HUGO','JADE','LINA','ANNA','MARC','NOAH'],
- ['MARIE','LOUIS','ALICE','SARAH','JULES','SIMON','JULIE','CLARA'],
- ['MARTIN','JULIEN','CAMILLE','GABRIEL','ANTOINE','CHARLES']
-]
+import names from './names.json'
 export function nameDeck(){
  return names.flatMap((group,i)=>shuffled(group).slice(0,[3,3,3,1][i]))
 }

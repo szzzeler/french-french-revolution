@@ -700,6 +700,11 @@ nodes['#soundNext'].click()
 assert.equal(keyboard.location.hash,'#alphabet-spell-it')
 console.log('Sound Match: 30 prompts, replay, corrections, scoring and next lesson passed')
 await settle()
+for(const name of JSON.parse(fs.readFileSync('names.json')).flat()){
+ const clip=fs.readFileSync('public/audio/name-'+name+'.wav','base64')
+ assert.ok(fs.readFileSync('FFR.html','utf8').includes(clip))
+ letterAudio.set(clip,name)
+}
 const scheduledLetters=[]
 AudioContext.prototype.decodeAudioData=function(a){
  return {...decode.call(this,a),letter:letterAudio.get(Buffer.from(a).toString('base64'))}
@@ -717,7 +722,12 @@ const typeLetter=key=>keyboard.onkeydown({key,code:key,target:nodes['#spellSlots
 const spellKeys=nodes['#spellKeys'].children
 assert.equal(spellKeys.length,26)
 const tapLetter=key=>spellKeys.find(t=>t.textContent===key).click()
-const currentName=()=>scheduledLetters.filter(x=>!x.source.stopped).map(x=>x.letter).join('')
+const currentName=()=>{
+ const sequence=scheduledLetters.filter(x=>!x.source.stopped).map(x=>x.letter)
+ const spoken=sequence.pop()
+ assert.equal(spoken,sequence.join(''))
+ return spoken
+}
 for(const perfect of [true,false]){
  nodes['#soundRestart'].click();await settle()
  const namesPlayed=[]

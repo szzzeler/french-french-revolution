@@ -8,6 +8,7 @@ for(const lang of ['zh-HK','pt-BR'])data.pairs.forEach((_,i)=>urls.push('./audio
 for(const [ch] of JSON.parse(read('alphabet.json')))urls.push('./audio/letter-'+ch+'.wav')
 for(const [number] of JSON.parse(read('numbers.json')))urls.push('./audio/number-'+number+'.wav','./audio/number-en-'+number+'.wav')
 for(const url of urls.slice())for(const speed of [.5,2])urls.push(url.replace('./audio/','./audio/'+speed+'/'))
+for(const name of JSON.parse(read('names.json')).flat())urls.push('./audio/name-'+name+'.wav')
 for(const [price] of JSON.parse(read('checkout.json')).flat())urls.push('./audio/price-'+price+'.wav')
 if(data.instrumental)urls.push(data.instrumental)
 const files=Object.fromEntries(urls.map(u=>[u,fs.readFileSync('public/'+u).toString('base64')]))
