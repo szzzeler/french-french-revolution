@@ -16,41 +16,72 @@ export function nameDeck(){
 }
 export function spellingInput(submit:(guess:string)=>void){
  const get=(id:string)=>document.querySelector<HTMLButtonElement>('#spell'+id)!
- const keys=get('Keys'),slots=get('Slots'),check=get('Check'),clear=get('Clear')
- let answer='',guess='',locked=true
+ const keys=get('Keys'),slots=get('Slots'),check=get('Check'),erase=get('Erase')
+ let answer='',guess:string[]=[],locked=true,cursor=0
+ function select(index:number){
+  cursor=index
+  Array.from(slots.children).forEach((slot,i)=>{
+   slot.className=i===cursor?'current':''
+   slot.setAttribute('aria-pressed',String(i===cursor))
+  })
+ }
  function draw(){
   slots.replaceChildren()
-  const text=locked?answer:guess
-  slots.setAttribute('aria-label',(locked?'Answer: ':'Your spelling: ')+text.split('').join(' '))
-  for(let i=0;i<answer.length;i++){
-   const slot=document.createElement('span')
-   slot.textContent=text[i]||''
-   slot.className=locked?(guess[i]===answer[i]?'right':'fix'):i===guess.length?'current':''
+  const text=locked?[...answer]:guess
+  slots.setAttribute('aria-label',(locked?'Answer: ':'Your spelling: ')+text.map(ch=>ch||'blank').join(' '))
+  text.forEach((letter,i)=>{
+   const slot=document.createElement(locked?'span':'button')
+   slot.textContent=letter
+   if(locked)slot.className=guess[i]===answer[i]?'right':'fix'
+   else{
+    slot.setAttribute('aria-label','Letter '+(i+1)+' of '+answer.length+', '+(letter||'blank'))
+    slot.onclick=()=>select(i)
+    slot.onfocus=()=>select(i)
+   }
    slots.append(slot)
-  }
-  check.disabled=guess.length!==answer.length
-  clear.disabled=!guess.length
+  })
+  if(!locked)select(cursor)
+  check.disabled=guess.includes('')
+  erase.disabled=!guess.some(Boolean)
  }
  function finish(skip=false){
-  if(locked||(!skip&&guess.length!==answer.length))return
+  if(locked||(!skip&&guess.includes('')))return
   locked=true
-  if(skip)guess=''
+  if(skip)guess.fill('')
   get('Controls').hidden=true
   draw()
-  submit(guess)
+  submit(guess.join(''))
  }
  function type(key:string){
   if(locked)return
-  if(key==='Backspace')guess=guess.slice(0,-1)
-  else if(key==='Enter'){finish();return}
-  else if(guess.length<answer.length)guess+=key.toUpperCase()
+  if(key==='Enter'){finish();return}
+  if(key==='Backspace'||key==='Delete'){
+   if(!guess[cursor]){
+    const last=guess.slice(0,cursor).map(Boolean).lastIndexOf(true)
+    cursor=last>=0?last:guess.map(Boolean).lastIndexOf(true)
+    if(cursor<0){cursor=0;return}
+   }
+   guess[cursor]=''
+  }else{
+   if(cursor===guess.length)return
+   guess[cursor]=key.toUpperCase()
+   const next=guess.indexOf('',cursor+1)
+   cursor=next>=0?next:guess.includes('')?guess.indexOf(''):guess.length
+  }
   draw()
  }
  function keydown(e:KeyboardEvent){
   if(locked||e.ctrlKey||e.altKey||e.metaKey)return
   const key=e.key||''
-  if(key==='Enter'&&e.target!==slots&&e.target!==document.body)return
-  if(!/^[a-z]$/i.test(key)&&key!=='Backspace'&&key!=='Enter')return
+  const inSlots=e.target===slots||Array.from(slots.children).some(slot=>slot===e.target)
+  if(inSlots&&(key==='ArrowLeft'||key==='ArrowRight')){
+   e.preventDefault()
+   const index=Math.max(0,Math.min(answer.length-1,cursor+(key==='ArrowLeft'?-1:1)))
+   ;(slots.children[index] as HTMLElement).focus()
+   return
+  }
+  if(key==='Enter'&&!inSlots&&e.target!==document.body)return
+  if(!/^[a-z]$/i.test(key)&&!['Backspace','Delete','Enter'].includes(key))return
   e.preventDefault()
   if(e.repeat&&key!=='Backspace')return
   slots.focus({preventScroll:true})
@@ -64,14 +95,9 @@ export function spellingInput(submit:(guess:string)=>void){
  }
  check.onclick=()=>finish()
  get('Skip').onclick=()=>finish(true)
- clear.onclick=()=>{
-  if(locked)return
-  guess=''
-  draw()
-  slots.focus({preventScroll:true})
- }
+ erase.onclick=()=>type('Backspace')
  return {keydown,ask(name:string){
-  answer=name;guess='';locked=false
+  answer=name;guess=Array(name.length).fill('');cursor=0;locked=false
   get('Controls').hidden=false
   draw()
   slots.focus({preventScroll:true})

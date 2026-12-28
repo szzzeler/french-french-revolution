@@ -323,7 +323,7 @@ button{border-radius:5px!important}
 #soundAgain{border:1px solid #929582;background:#10110e;color:var(--acid);font:bold 15px Arial;min-height:48px;padding:8px 12px}
 #spellSlots,#spellKeys,#spellButtons{display:flex;justify-content:center;gap:clamp(4px,1vw,7px)}
 #spellSlots{margin:18px auto;outline-offset:4px}
-#spellSlots span{display:grid;place-items:center;width:12%;height:clamp(44px,8vh,72px);font:italic 900 clamp(24px,7vw,40px) Arial;background:#10110ef5;border-bottom:3px solid #797a70}
+#spellSlots :is(span,button){padding:0;display:grid;place-items:center;width:12%;height:clamp(44px,8vh,72px);font:italic 900 clamp(24px,7vw,40px) Arial;background:#10110ef5;border-bottom:3px solid #797a70}
 #spellSlots :is(.current,.right){color:var(--acid);border-color:var(--acid)}
 #spellSlots .fix{color:#ffada7;border-color:#ffada7}
 #spellKeys{flex-wrap:wrap}
@@ -334,6 +334,6 @@ button{border-radius:5px!important}
 #spellButtons button:disabled{opacity:.5}
 #soundReview.names{grid-template-columns:repeat(2,1fr)}
 #soundReview.names button{min-height:44px;font-size:clamp(16px,4vw,22px);padding:4px 17px}
-#spellSlots:focus{outline:none}#spellSlots:focus .current{box-shadow:inset 0 0 0 1px var(--acid)}#spellSlots:focus:not(:has(.current)) span{border-color:var(--acid)}
+#spellSlots:focus{outline:none}#spellSlots .current{box-shadow:inset 0 0 0 1px var(--acid)}#spellSlots:not(:has(.current)) button{border-color:var(--acid)}
 #spellSlots span[data-speaking="true"],#soundReview.names span[data-speaking="true"]{background:var(--acid);color:#090a09;border-radius:4px;box-shadow:0 0 12px #dbff0040}
 #soundReview.names span[data-speaking="true"]{box-shadow:0 0 0 1px var(--acid)}

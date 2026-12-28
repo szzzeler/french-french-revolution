@@ -323,7 +323,7 @@ button{border-radius:5px!important}
 #soundAgain{border:1px solid #929582;background:#10110e;color:var(--acid);font:bold 15px Arial;min-height:48px;padding:8px 12px}
 #spellSlots,#spellKeys,#spellButtons{display:flex;justify-content:center;gap:clamp(4px,1vw,7px)}
 #spellSlots{margin:18px auto;outline-offset:4px}
-#spellSlots span{display:grid;place-items:center;width:12%;height:clamp(44px,8vh,72px);font:italic 900 clamp(24px,7vw,40px) Arial;background:#10110ef5;border-bottom:3px solid #797a70}
+#spellSlots :is(span,button){padding:0;display:grid;place-items:center;width:12%;height:clamp(44px,8vh,72px);font:italic 900 clamp(24px,7vw,40px) Arial;background:#10110ef5;border-bottom:3px solid #797a70}
 #spellSlots :is(.current,.right){color:var(--acid);border-color:var(--acid)}
 #spellSlots .fix{color:#ffada7;border-color:#ffada7}
 #spellKeys{flex-wrap:wrap}
@@ -334,7 +334,7 @@ button{border-radius:5px!important}
 #spellButtons button:disabled{opacity:.5}
 #soundReview.names{grid-template-columns:repeat(2,1fr)}
 #soundReview.names button{min-height:44px;font-size:clamp(16px,4vw,22px);padding:4px 17px}
-#spellSlots:focus{outline:none}#spellSlots:focus .current{box-shadow:inset 0 0 0 1px var(--acid)}#spellSlots:focus:not(:has(.current)) span{border-color:var(--acid)}
+#spellSlots:focus{outline:none}#spellSlots .current{box-shadow:inset 0 0 0 1px var(--acid)}#spellSlots:not(:has(.current)) button{border-color:var(--acid)}
 #spellSlots span[data-speaking="true"],#soundReview.names span[data-speaking="true"]{background:var(--acid);color:#090a09;border-radius:4px;box-shadow:0 0 12px #dbff0040}
 #soundReview.names span[data-speaking="true"]{box-shadow:0 0 0 1px var(--acid)}
 </style></head>
@@ -371,10 +371,10 @@ button{border-radius:5px!important}
 </div>
 <div id="soundGrid" role="group" aria-label="Choose a letter"></div>
 <div id="spellPanel" hidden>
-<div id="spellSlots" role="group" tabindex="0" aria-live="polite"></div>
+<div id="spellSlots" role="group" tabindex="-1" aria-live="polite"></div>
 <div id="spellControls">
 <div id="spellKeys" role="group" aria-label="Letter keyboard"></div>
-<div id="spellButtons"><button id="spellSkip">Skip</button><button id="spellClear">Clear</button><button id="spellCheck">Submit</button></div>
+<div id="spellButtons"><button id="spellSkip">Skip</button><button id="spellErase">⌫ Delete</button><button id="spellCheck">Submit</button></div>
 </div></div>
 <div id="soundSummary" hidden>
 <div id="soundResult" tabindex="-1" role="heading" aria-level="2"></div>
@@ -1377,50 +1377,86 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   }
   function spellingInput(submit) {
     const get = (id) => document.querySelector("#spell" + id);
-    const keys2 = get("Keys"), slots = get("Slots"), check = get("Check"), clear = get("Clear");
-    let answer = "", guess = "", locked = true;
+    const keys2 = get("Keys"), slots = get("Slots"), check = get("Check"), erase = get("Erase");
+    let answer = "", guess = [], locked = true, cursor = 0;
+    function select2(index) {
+      cursor = index;
+      Array.from(slots.children).forEach((slot, i) => {
+        slot.className = i === cursor ? "current" : "";
+        slot.setAttribute("aria-pressed", String(i === cursor));
+      });
+    }
     function draw2() {
       slots.replaceChildren();
-      const text = locked ? answer : guess;
-      slots.setAttribute("aria-label", (locked ? "Answer: " : "Your spelling: ") + text.split("").join(" "));
-      for (let i = 0; i < answer.length; i++) {
-        const slot = document.createElement("span");
-        slot.textContent = text[i] || "";
-        slot.className = locked ? guess[i] === answer[i] ? "right" : "fix" : i === guess.length ? "current" : "";
+      const text = locked ? [...answer] : guess;
+      slots.setAttribute("aria-label", (locked ? "Answer: " : "Your spelling: ") + text.map((ch) => ch || "blank").join(" "));
+      text.forEach((letter, i) => {
+        const slot = document.createElement(locked ? "span" : "button");
+        slot.textContent = letter;
+        if (locked)
+          slot.className = guess[i] === answer[i] ? "right" : "fix";
+        else {
+          slot.setAttribute("aria-label", "Letter " + (i + 1) + " of " + answer.length + ", " + (letter || "blank"));
+          slot.onclick = () => select2(i);
+          slot.onfocus = () => select2(i);
+        }
         slots.append(slot);
-      }
-      check.disabled = guess.length !== answer.length;
-      clear.disabled = !guess.length;
+      });
+      if (!locked)
+        select2(cursor);
+      check.disabled = guess.includes("");
+      erase.disabled = !guess.some(Boolean);
     }
     function finish(skip = false) {
-      if (locked || !skip && guess.length !== answer.length)
+      if (locked || !skip && guess.includes(""))
         return;
       locked = true;
       if (skip)
-        guess = "";
+        guess.fill("");
       get("Controls").hidden = true;
       draw2();
-      submit(guess);
+      submit(guess.join(""));
     }
     function type(key2) {
       if (locked)
         return;
-      if (key2 === "Backspace")
-        guess = guess.slice(0, -1);
-      else if (key2 === "Enter") {
+      if (key2 === "Enter") {
         finish();
         return;
-      } else if (guess.length < answer.length)
-        guess += key2.toUpperCase();
+      }
+      if (key2 === "Backspace" || key2 === "Delete") {
+        if (!guess[cursor]) {
+          const last2 = guess.slice(0, cursor).map(Boolean).lastIndexOf(true);
+          cursor = last2 >= 0 ? last2 : guess.map(Boolean).lastIndexOf(true);
+          if (cursor < 0) {
+            cursor = 0;
+            return;
+          }
+        }
+        guess[cursor] = "";
+      } else {
+        if (cursor === guess.length)
+          return;
+        guess[cursor] = key2.toUpperCase();
+        const next = guess.indexOf("", cursor + 1);
+        cursor = next >= 0 ? next : guess.includes("") ? guess.indexOf("") : guess.length;
+      }
       draw2();
     }
     function keydown(e) {
       if (locked || e.ctrlKey || e.altKey || e.metaKey)
         return;
       const key2 = e.key || "";
-      if (key2 === "Enter" && e.target !== slots && e.target !== document.body)
+      const inSlots = e.target === slots || Array.from(slots.children).some((slot) => slot === e.target);
+      if (inSlots && (key2 === "ArrowLeft" || key2 === "ArrowRight")) {
+        e.preventDefault();
+        const index = Math.max(0, Math.min(answer.length - 1, cursor + (key2 === "ArrowLeft" ? -1 : 1)));
+        slots.children[index].focus();
         return;
-      if (!/^[a-z]$/i.test(key2) && key2 !== "Backspace" && key2 !== "Enter")
+      }
+      if (key2 === "Enter" && !inSlots && e.target !== document.body)
+        return;
+      if (!/^[a-z]$/i.test(key2) && !["Backspace", "Delete", "Enter"].includes(key2))
         return;
       e.preventDefault();
       if (e.repeat && key2 !== "Backspace")
@@ -1436,16 +1472,11 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     }
     check.onclick = () => finish();
     get("Skip").onclick = () => finish(true);
-    clear.onclick = () => {
-      if (locked)
-        return;
-      guess = "";
-      draw2();
-      slots.focus({ preventScroll: true });
-    };
+    erase.onclick = () => type("Backspace");
     return { keydown, ask(name) {
       answer = name;
-      guess = "";
+      guess = Array(name.length).fill("");
+      cursor = 0;
       locked = false;
       get("Controls").hidden = false;
       draw2();
