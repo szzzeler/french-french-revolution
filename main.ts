@@ -368,6 +368,8 @@ function refreshBackground(){
  }else if(waveFrame===undefined)waveFrame=requestAnimationFrame(animateWave)
  draw(waveTime)
 }
+import {soundMatch} from './soundMatch'
+const sound=soundMatch(()=>finishAction(),()=>Number(vol.value)/100)
 import {numberConnect} from './connect'
 const connect=numberConnect(()=>finishAction(),()=>Number(vol.value)/100)
 import {createCheckout} from './checkout'
@@ -385,6 +387,7 @@ function applyMusic(){
  if(player)player.music.gain.value=musicMuted?0:1
  connect.setMusic(!musicMuted)
  checkout.setMusic(!musicMuted)
+ sound.setMusic(!musicMuted)
  bingo.setMusic(!musicMuted)
 }
 musicButton.onclick=()=>{
@@ -394,6 +397,7 @@ musicButton.onclick=()=>{
 }
 applyMusic()
 const {menuKey,finishAction}=createMenu({
+ 'alphabet-sound-match':sound,
  'numbers-connect':connect,
  'numbers-checkout':checkout,
  'numbers-bingo':bingo,

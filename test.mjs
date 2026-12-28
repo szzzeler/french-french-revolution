@@ -108,7 +108,7 @@ console.log('Title, levels, lessons, stages, exit and re-entry passed')
 
 nodes['#launch'].onclick()
 for(let depth=0;depth<2;depth++){
- assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?1:7)+" stages played"))
+ assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?1:8)+" stages played"))
  choices()[depth*2].onclick()
 }
 assert.ok(choices()[0].words.includes('Best 100%  ·  Last 50%'))
@@ -206,9 +206,9 @@ for(const [index,rate] of [[1,1],[0,.5],[2,2]]){
  assert.equal(nodes.h1.words.join(''),'100%')
  assert.match(nodes['#hint'].textContent,/52 \/ 52 letters hit/)
  assert.deepEqual(nodes.h2.words,['Rhythm score'])
- assert.equal(nodes['#start'].textContent,'Next Level')
+ assert.equal(nodes['#start'].textContent,'Next Stage')
  nodes['#start'].click()
- assert.equal(keyboard.location.hash,'#numbers-listen')
+ assert.equal(keyboard.location.hash,'#alphabet-sound-match')
  keyboard.location.hash='#alphabet';keyboard.onhashchange()
 }
 assert.equal(storage.get('ffr.score.v1.etre-listen'),verbScore)
@@ -650,3 +650,47 @@ for(const [index,rate] of [[0,.5],[2,2],[1,1]]){
 }
 assert.equal(JSON.parse(storage.get('ffr.score.v1.avoir-listen')).best,100)
 console.log('Avoir passed at all speeds')
+
+const letterAudio=new Map(JSON.parse(fs.readFileSync('alphabet.json')).map(([ch])=>[fs.readFileSync('public/audio/letter-'+ch+'.wav','base64'),ch]))
+let spokenLetter,plays=0
+AudioContext.prototype.decodeAudioData=function(a){
+ spokenLetter=letterAudio.get(Buffer.from(a).toString('base64'))
+ plays++
+ return decode.call(this,a)
+}
+keyboard.location.hash='#alphabet-sound-match';keyboard.onhashchange()
+assert.equal(nodes['#sound'].hidden,false)
+assert.equal(nodes['#trail'].words.at(-1),'02 / Sound Match')
+for(const correct of [10,6,0]){
+ nodes['#soundRestart'].click();await settle()
+ const heard=new Set()
+ for(let i=0;i<10;i++){
+  const target=spokenLetter
+  assert.ok(target&&!heard.has(target))
+  heard.add(target)
+  const options=nodes['#soundGrid'].children
+  assert.equal(options.length,4)
+  assert.equal(new Set(options.map(t=>t.textContent)).size,4)
+  nodes['#soundReplay'].click();await settle()
+  assert.equal(spokenLetter,target)
+  const before=plays
+  const right=options.find(t=>t.textContent===target)
+  const wrong=options.find(t=>t!==right)
+  ;(i<correct?right:wrong).click();await settle()
+  assert.ok(options.every(t=>t.disabled))
+  assert.equal(right.className,'marked')
+  if(i>=correct){
+   assert.equal(wrong.className,'wrong')
+   assert.equal(plays,before+1)
+   assert.equal(spokenLetter,target)
+  }
+  nodes['#soundNext'].click();await settle()
+ }
+ assert.equal(nodes['#soundResult'].textContent,correct*10+'%')
+ assert.equal(nodes['#soundNext'].textContent,'Next Level')
+}
+assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.alphabet-sound-match')),{best:100,last:0})
+nodes['#soundNext'].click()
+assert.equal(keyboard.location.hash,'#numbers-listen')
+assert.equal(nodes['#sound'].hidden,true)
+console.log('Sound Match: 30 prompts, replay, corrections, scoring and next lesson passed')
