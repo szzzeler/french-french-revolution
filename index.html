@@ -2192,7 +2192,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       reply: line.replace(/[\[\]]/g, "")
     };
   }));
-  function deal() {
+  function deal(previous3) {
     const order = shuffled(exchanges);
     const sets = [];
     function collect(from, picked) {
@@ -2205,12 +2205,28 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         collect(i + 1, [...picked, order[i]]);
     }
     collect(0, []);
-    return shuffled(sets)[0].flat();
+    const fresh = sets.filter((set) => set.some((scene) => !previous3.includes(scene[0].topic)));
+    const chosen = shuffled(fresh.length ? fresh : sets)[0];
+    const first = shuffled(chosen.filter((scene) => scene[0].topic !== previous3[0]))[0];
+    return [first, ...shuffled(chosen.filter((scene) => scene !== first))].flat();
   }
   function textMe(next, volume) {
     const get = (key2) => document.querySelector("#" + key2);
     const thread = get("thread"), status = get("chatStatus"), options = get("chatOptions"), advance = get("chatNext");
-    const audio = boardAudio(volume, status, () => status.textContent = "Audio unavailable. You can still reply.");
+    const storageKey = "ffr.textMe.lastTopics";
+    let previous3 = [], timer;
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (Array.isArray(saved) && saved.length === 5 && saved.every((x) => topics.includes(x)))
+        previous3 = saved;
+    } catch {
+    }
+    const audio = boardAudio(volume, status, () => {
+      if (locked)
+        queueNext(1800);
+      else
+        status.textContent = "Audio unavailable. You can still reply.";
+    });
     let deck = [], answers = [], english = true, locked = false;
     function part(parent, tag, text, cls = "") {
       const el2 = document.createElement(tag);
@@ -2238,8 +2254,25 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         part(box, "span", answers[answers.length - 1] === q.form ? "\u{1F525}" : "\u{1F4A1}", "reaction");
       bottom();
     }
+    function cancelNext() {
+      if (timer !== void 0)
+        window.clearTimeout(timer);
+      timer = void 0;
+    }
+    function queueNext(delay) {
+      cancelNext();
+      timer = window.setTimeout(() => {
+        timer = void 0;
+        if (answers.length === deck.length)
+          finish();
+        else
+          ask();
+      }, delay);
+    }
     function speak() {
-      audio.pronounce(deck[answers.length - Number(locked)].clip + (locked ? "1" : "0") + ".wav");
+      cancelNext();
+      const clip2 = deck[answers.length - Number(locked)].clip + (locked ? "1" : "0") + ".wav";
+      audio.pronounce(clip2, void 0, locked ? () => queueNext(200) : void 0);
     }
     function ask() {
       const q = deck[answers.length];
@@ -2278,12 +2311,9 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       get("draft").textContent = q.reply;
       options.replaceChildren();
       status.textContent = correct ? "Correct!" : "You chose \u201C" + choice + "\u201D. Use \u201C" + q.form + "\u201D here.";
-      advance.hidden = false;
-      advance.textContent = answers.length === 10 ? "See score" : "Next message";
-      advance.onclick = () => answers.length === 10 ? finish() : ask();
-      advance.focus({ preventScroll: true });
     }
     function finish() {
+      locked = false;
       audio.stop();
       audio.finish();
       const missed = deck.filter((q, i) => answers[i] !== q.form);
@@ -2309,6 +2339,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         };
       }
       const action = next();
+      advance.hidden = false;
       advance.textContent = action.label;
       advance.onclick = action.run;
       get("chatPercent").focus();
@@ -2316,8 +2347,14 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     function enter() {
       metrics.start();
       audio.start();
-      deck = deal();
+      deck = deal(previous3);
       answers = [];
+      previous3 = deck.filter((_, i) => i % 2 === 0).map((q) => q.topic);
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(previous3));
+      } catch {
+      }
+      advance.onclick = null;
       get("chatBox").hidden = false;
       get("chatResults").hidden = true;
       thread.replaceChildren();
@@ -2338,6 +2375,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       speak();
     };
     return { board: "chat", enter, setMusic: audio.setMusic, leave() {
+      cancelNext();
       audio.leave();
       return true;
     } };

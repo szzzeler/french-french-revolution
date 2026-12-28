@@ -976,25 +976,52 @@ assert.equal(nodes['#invasion'].hidden,true)
 console.log('Invaders: all waves, keyboard, touch, pause, timeout, lives, combo and review passed')
 await import('./analytics.test.mjs')
 const lines=JSON.parse(fs.readFileSync('chat.json')).flat()
+let chatVoice,chatTimer
+const makeVoice=AudioContext.prototype.createBufferSource
+AudioContext.prototype.createBufferSource=function(){
+ const source=makeVoice.call(this)
+ const start=source.start
+ source.start=function(t){if(!this.loop)chatVoice=this;start.call(this,t)}
+ return source
+}
+keyboard.setTimeout=(fn,delay)=>{assert.equal(delay,200);chatTimer=fn;return 1}
+keyboard.clearTimeout=()=>{chatTimer=undefined}
 keyboard.location.hash='#etre-text-me';keyboard.onhashchange()
 nodes['#translate'].click()
 assert.equal(nodes['#chatBox'].className,'frenchOnly')
 nodes['#translate'].click()
+const lastTopics=()=>JSON.parse(storage.get('ffr.textMe.lastTopics'))
 for(const mistakes of [2,0]){
+ const prior=lastTopics()
  nodes['#chatRestart'].click()
+ assert.notEqual(lastTopics()[0],prior[0])
+ assert.ok(lastTopics().some(x=>!prior.includes(x)))
+ let firstLine
  const used=new Set()
  for(let i=0;i<10;i++){
   const draft=nodes['#draft'].textContent
   const line=lines.find(row=>row[3].replace(/\[.*?\]/,'___')===draft)
   const word=line[3].match(/\[(.*?)\]/)[1]
+  if(i%2===0)firstLine=lines.indexOf(line)
+  else assert.equal(lines.indexOf(line),firstLine+1)
   used.add(word)
   const opts=nodes['#chatOptions'].children
   assert.equal(new Set(opts.map(x=>x.textContent)).size,3)
   opts.find(x=>(x.textContent===word)===(i>=mistakes)).click()
   assert.equal(nodes['#draft'].textContent,draft.replace('___',word))
-  nodes['#chatReplay'].click()
+  assert.equal(nodes['#chatNext'].hidden,true)
   await settle()
-  nodes['#chatNext'].click()
+  assert.equal(chatTimer,undefined)
+  chatVoice.onended()
+  if(!i){
+   nodes['#chatReplay'].click()
+   assert.equal(chatTimer,undefined)
+   await settle()
+   chatVoice.onended()
+  }
+  const tick=chatTimer
+  chatTimer=undefined
+  tick()
  }
  assert.equal(used.size,6)
  assert.equal(nodes['#chatPercent'].textContent,(100-mistakes*10)+'%')

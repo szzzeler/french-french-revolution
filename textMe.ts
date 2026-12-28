@@ -12,7 +12,7 @@ const exchanges=scenes.map((scene,i)=>scene.map(([who,fr,en,line,meaning],j)=>{
  return {who,fr,en,form,meaning,topic:topics[i],clip:'./audio/chat-'+i+'-'+j+'-',
   draft:line.replace('['+form+']','___'),reply:line.replace(/[\[\]]/g,'')}
 }))
-function deal(){
+function deal(previous:string[]){
  // Keep follow-ups together and include all six forms in every game.
  const order=shuffled(exchanges)
  const sets:typeof exchanges[]=[]
@@ -24,12 +24,24 @@ function deal(){
   for(let i=from;i<order.length;i++)collect(i+1,[...picked,order[i]])
  }
  collect(0,[])
- return shuffled(sets)[0].flat()
+ const fresh=sets.filter(set=>set.some(scene=>!previous.includes(scene[0].topic)))
+ const chosen=shuffled(fresh.length?fresh:sets)[0]
+ const first=shuffled(chosen.filter(scene=>scene[0].topic!==previous[0]))[0]
+ return [first,...shuffled(chosen.filter(scene=>scene!==first))].flat()
 }
 export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
  const get=(key:string)=>document.querySelector<HTMLElement>('#'+key)!
  const thread=get('thread'),status=get('chatStatus'),options=get('chatOptions'),advance=get('chatNext')
- const audio=boardAudio(volume,status,()=>status.textContent='Audio unavailable. You can still reply.')
+ const storageKey='ffr.textMe.lastTopics'
+ let previous:string[]=[],timer:number|undefined
+ try{
+  const saved=JSON.parse(localStorage.getItem(storageKey)||'null')
+  if(Array.isArray(saved)&&saved.length===5&&saved.every(x=>topics.includes(x)))previous=saved
+ }catch{/* Keep the last selection in memory if storage is blocked. */}
+ const audio=boardAudio(volume,status,()=>{
+  if(locked)queueNext(1800)
+  else status.textContent='Audio unavailable. You can still reply.'
+ })
  let deck:ReturnType<typeof deal>=[],answers:string[]=[],english=true,locked=false
  function part(parent:HTMLElement,tag:string,text:string,cls=''){
   const el=document.createElement(tag)
@@ -51,7 +63,23 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
   if(out)part(box,'span',answers[answers.length-1]===q.form?'🔥':'💡','reaction')
   bottom()
  }
- function speak(){audio.pronounce(deck[answers.length-Number(locked)].clip+(locked?'1':'0')+'.wav')}
+ function cancelNext(){
+  if(timer!==undefined)window.clearTimeout(timer)
+  timer=undefined
+ }
+ function queueNext(delay:number){
+  cancelNext()
+  timer=window.setTimeout(()=>{
+   timer=undefined
+   if(answers.length===deck.length)finish()
+   else ask()
+  },delay)
+ }
+ function speak(){
+  cancelNext()
+  const clip=deck[answers.length-Number(locked)].clip+(locked?'1':'0')+'.wav'
+  audio.pronounce(clip,undefined,locked?()=>queueNext(200):undefined)
+ }
  function ask(){
   const q=deck[answers.length]
   locked=false
@@ -85,12 +113,9 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
   get('draft').textContent=q.reply
   options.replaceChildren()
   status.textContent=correct?'Correct!':'You chose “'+choice+'”. Use “'+q.form+'” here.'
-  advance.hidden=false
-  advance.textContent=answers.length===10?'See score':'Next message'
-  advance.onclick=()=>answers.length===10?finish():ask()
-  advance.focus({preventScroll:true})
  }
  function finish(){
+  locked=false
   audio.stop();audio.finish()
   const missed=deck.filter((q,i)=>answers[i]!==q.form)
   const score=100-missed.length*10
@@ -110,13 +135,17 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
    item.onclick=()=>{metrics.replay();audio.pronounce(q.clip+'1.wav')}
   }
   const action=next()
+  advance.hidden=false
   advance.textContent=action.label;advance.onclick=action.run
   get('chatPercent').focus()
  }
  function enter(){
   metrics.start()
   audio.start()
-  deck=deal();answers=[]
+  deck=deal(previous);answers=[]
+  previous=deck.filter((_,i)=>i%2===0).map(q=>q.topic)
+  try{localStorage.setItem(storageKey,JSON.stringify(previous))}catch{/* Session only. */}
+  advance.onclick=null
   get('chatBox').hidden=false;get('chatResults').hidden=true
   thread.replaceChildren()
   ask()
@@ -129,5 +158,5 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
  }
  get('chatRestart').onclick=()=>{metrics.restart();enter()}
  get('chatReplay').onclick=()=>{metrics.replay();speak()}
- return {board:'chat',enter,setMusic:audio.setMusic,leave(){audio.leave();return true}}
+ return {board:'chat',enter,setMusic:audio.setMusic,leave(){cancelNext();audio.leave();return true}}
 }
