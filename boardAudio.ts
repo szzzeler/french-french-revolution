@@ -117,5 +117,16 @@ export function boardAudio(volume:()=>number,message:HTMLElement,onError:()=>voi
    bell.connect(gain).connect(ctx.destination);bell.start(t);bell.stop(t+.4)
   }
  }
- return {start,finish,leave,pronounce,stop,ring,setMusic,unlock,startBeat}
+ function zap(hit:boolean){
+  const ctx=context
+  if(!ctx)return
+  const osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime
+  osc.type='triangle'
+  osc.frequency.setValueAtTime(hit?1200:260,t)
+  osc.frequency.exponentialRampToValueAtTime(hit?240:65,t+.14)
+  gain.gain.setValueAtTime(.19*volume(),t)
+  gain.gain.exponentialRampToValueAtTime(.0001,t+.18)
+  osc.connect(gain).connect(ctx.destination);osc.start(t);osc.stop(t+.2)
+ }
+ return {start,finish,leave,pronounce,stop,ring,zap,setMusic,unlock,startBeat}
 }

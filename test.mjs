@@ -829,9 +829,10 @@ for(const perfect of [true,false]){
 }
 assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.alphabet-spell-it')),{best:100,last:80})
 nodes['#soundNext'].click()
-assert.equal(keyboard.location.hash,'#alphabet-secret-code')
+assert.equal(keyboard.location.hash,'#alphabet-invaders')
 console.log('Spell It: 20 names, letter scheduling, keyboard, touch, skip, review and navigation passed')
 
+keyboard.location.hash='#alphabet-secret-code';keyboard.onhashchange()
 const endCode=()=>scheduledLetters.filter(x=>!x.source.stopped).at(-1).source.onended()
 for(const misses of [0,2,3]){
  nodes['#soundRestart'].click()
@@ -915,6 +916,50 @@ for(const score of [100,0,50]){
 }
 assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.alphabet-passport-control')),{best:100,last:50})
 nodes['#soundNext'].click()
-assert.equal(keyboard.location.hash,'#alphabet-secret-code')
+assert.equal(keyboard.location.hash,'#alphabet-invaders')
 assert.equal(nodes['#passport'].hidden,true)
 console.log('Passport Control: 30 inspections, decisions, corrections, reviews and routing passed')
+
+for(const misses of [0,2,3]){
+ nodes['#soundRestart'].click()
+ nodes['#flight'].click()
+ await settle()
+ const waves=misses===3?3:10
+ const sequence=new Set()
+ for(let i=0;i<waves;i++){
+  const target=currentName(false)
+  sequence.add(target)
+  const tiles=nodes['#targets'].children
+  assert.equal(tiles.length,i<3?3:i<7?4:5)
+  assert.equal(new Set(tiles.map(t=>t.textContent)).size,tiles.length)
+  assert.ok(tiles.every(t=>t.disabled))
+  endCode()
+  assert.ok(tiles.every(t=>!t.disabled))
+  if(!i){
+   nodes['#flight'].click()
+   assert.equal(nodes['#flight'].textContent,'Resume')
+   nodes['#flight'].click();await settle()
+   assert.equal(currentName(false),target)
+   endCode()
+  }
+  frame(100)
+  if(i<misses){
+   if(!i)frame(6200)
+   else tiles.find(t=>t.textContent!==target).click()
+  }else if(i%2)typeLetter(target)
+  else tiles.find(t=>t.textContent===target).click()
+  assert.equal(tiles.find(t=>t.textContent===target).className,'hit')
+  assert.equal(nodes['#soundNext'].textContent,i===waves-1?'See score':'Next wave')
+  nodes['#soundNext'].click();await settle()
+ }
+ assert.equal(sequence.size,waves)
+ assert.equal(nodes['#soundResult'].textContent,(waves-misses)*10+'%')
+ assert.equal(nodes['#soundReview'].children.filter(t=>t.className==='missed').length,misses)
+ if(!misses)assert.match(nodes['#soundTotal'].textContent,/2500 pts/)
+ nodes['#soundReview'].children[0].click();await settle()
+ assert.equal(currentName(false),[...sequence][0])
+}
+nodes['#soundNext'].click()
+assert.equal(keyboard.location.hash,'#numbers-listen')
+assert.equal(nodes['#invasion'].hidden,true)
+console.log('Invaders: all waves, keyboard, touch, pause, timeout, lives, combo and review passed')

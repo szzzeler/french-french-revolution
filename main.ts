@@ -370,6 +370,8 @@ function refreshBackground(){
 }
 import {passportControl} from './passport'
 const passport=passportControl(()=>finishAction(),()=>Number(vol.value)/100)
+import {invaders} from './invaders'
+const arcade=invaders(()=>finishAction(),()=>Number(vol.value)/100)
 import {secretCode} from './secretCode'
 const secret=secretCode(()=>finishAction(),()=>Number(vol.value)/100)
 import {soundMatch} from './soundMatch'
@@ -392,6 +394,7 @@ function applyMusic(){
  connect.setMusic(!musicMuted)
  checkout.setMusic(!musicMuted)
  passport.setMusic(!musicMuted)
+ arcade.setMusic(!musicMuted)
  secret.setMusic(!musicMuted)
  sound.setMusic(!musicMuted)
  bingo.setMusic(!musicMuted)
@@ -406,6 +409,7 @@ const {menuKey,finishAction}=createMenu({
  'alphabet-sound-match':sound,
  'alphabet-spell-it':sound.spell,
  'alphabet-passport-control':passport,
+ 'alphabet-invaders':arcade,
  'alphabet-secret-code':secret,
  'numbers-connect':connect,
  'numbers-checkout':checkout,

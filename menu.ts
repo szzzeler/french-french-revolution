@@ -52,7 +52,8 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  const numbered=(entry:Entry,depth:number)=>String(selected[depth]+1).padStart(2,'0')+' / '+tr(entry.name)
  const names=path.map((entry,i)=>i?numbered(entry,i):'Menu')
  if(path.length)names.unshift('Home')
- if(mode===modes["alphabet-spell-it"])names.push("Spell It")
+ if(mode===modes["alphabet-secret-code"])names.push("Secret Code")
+ else if(mode===modes["alphabet-spell-it"])names.push("Spell It")
  else if(mode)names.push(numbered(path[path.length-1].children![selected[path.length]],path.length))
  names.forEach((name,i)=>{
  const here=i===names.length-1
@@ -67,6 +68,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  const share=get('share')
  let shareTimer:number
  function route(){
+ if(mode===modes["alphabet-secret-code"])return "alphabet-secret-code"
  if(mode===modes["alphabet-spell-it"])return "alphabet-spell-it"
  if(mode)return path[path.length-1].children![selected[path.length]].game!
  return path.length===0?'':path.length===1?'levels':path[path.length-1].slug!
@@ -152,6 +154,11 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  function goBack(){
  navigate(Math.max(0,path.length-(mode?0:1)))
  }
+ function activeStage(id:string){
+  if(id==='alphabet-spell-it')return 'alphabet-passport-control'
+  if(id==='alphabet-secret-code')return 'alphabet-invaders'
+  return id
+ }
  function readLink(target=window.location?.hash.slice(1)||''){
  if(mode&&!mode.leave()){syncLink();return}
  mode=undefined
@@ -161,7 +168,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  for(const [li,level] of catalog.children.entries()){
  if(level.slug===target&&level.children){path.push(catalog,level);selected[1]=li;break}
  for(const [ji,lesson] of (level.children||[]).entries()){
- const stageId=target==='alphabet-spell-it'?'alphabet-passport-control':target
+ const stageId=activeStage(target)
  const si=lesson.children.findIndex(stage=>'game' in stage&&stage.game===stageId)
  if(lesson.slug!==target&&si<0)continue
  path.push(catalog,level,lesson)
@@ -177,7 +184,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  readLink()
  function finishAction(){
  const ids=playable(catalog)
- const next=ids[ids.indexOf(route()==='alphabet-spell-it'?'alphabet-passport-control':route())+1]
+ const next=ids[ids.indexOf(activeStage(route()))+1]
  if(!next)return {label:'Back to Menu',run:goBack}
  const sameLesson=playable(path[path.length-1]).includes(next)
  return {label:sameLesson?'Next Stage':'Next Level',run:()=>readLink(next)}

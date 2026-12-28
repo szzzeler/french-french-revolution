@@ -6,7 +6,7 @@
     {"name":"Listen & Repeat","description":"Practise each letter, then tap along","game":"alphabet-listen"},
     {"name":"Sound Match","description":"Hear a letter and pick its match · 10 rounds","game":"alphabet-sound-match"},
     {"name":"Passport Control","description":"Listen and verify 10 travellers’ names","game":"alphabet-passport-control"},
-    {"name":"Secret Code","description":"Remember 2 to 6 letters · 3 lives","game":"alphabet-secret-code"}
+    {"name":"Alphabet Invaders","description":"Shoot the letter you hear · 10 waves · 3 lives","game":"alphabet-invaders"}
    ]},
    {"slug":"numbers","name":"Les nombres","description":"Count from 0 to 20, then by tens to 100","children":[
     {"name":"Listen & Repeat","description":"French then English · 58 taps","game":"numbers-listen"},

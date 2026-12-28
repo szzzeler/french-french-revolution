@@ -399,6 +399,28 @@ button:not(.coin){border-radius:5px!important}
 #soundReview.passports small{display:block;font:12px Arial;margin-top:4px}
 #soundReview.passports strong{font-size:clamp(16px,4vw,21px)}
 #passCard b{color:#163f39}
+
+#sound.invaders .connect-head strong{font-size:clamp(22px,6.5vw,38px)}
+.invaders #soundScore{font:21px/1 Arial;letter-spacing:3px;color:var(--acid)}
+#arena{height:clamp(235px,40svh,420px);position:relative;overflow:hidden;background:radial-gradient(#a6b57588 .8px,transparent 1px) 0 0/37px 33px,radial-gradient(#ffffff70 .7px,transparent 1px) 15px 13px/59px 47px,linear-gradient(#090b0dfa,#171d17f5);border:1px solid #44483e;border-top:0;--ship:46px;--tile:clamp(48px,13vw,72px)}
+#flightTime{height:4px;transform-origin:left;background:var(--acid)}
+#targets{position:absolute;display:grid;grid-template-columns:repeat(var(--lanes),1fr);justify-items:center;width:100%;top:calc(12px + (100% - 12px - var(--ship) - var(--tile))*var(--fall))}
+#targets button{position:relative;padding:0;width:var(--tile);height:var(--tile);font:italic 900 clamp(29px,8vw,44px) Arial;background:#1c241f;color:white;border:2px solid #b1c998;box-shadow:0 0 14px #cfff7622;touch-action:manipulation}
+#targets button:enabled:hover,#targets .hit{background:var(--acid);color:black;border-color:var(--acid)}
+#targets button:disabled{cursor:default}
+#targets .missed{background:#541a23;border-color:#ff8484}
+#targets .dim{opacity:.42}
+#defence{position:absolute;bottom:0;width:100%;height:var(--ship);border-top:2px dashed #dfff6999;color:var(--acid);display:grid;place-items:center}
+#flightBar{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;background:#11140ef5;min-height:60px;color:var(--acid);font:bold clamp(12px,3vw,16px) monospace}
+#flightCombo{color:white}
+#flight{font:bold 16px Arial;background:var(--acid);color:black;min-height:44px;padding:8px 18px}
+.invaders #soundMessage{margin-top:10px}
+#soundReview.invaderReview small{display:block;font:bold 12px Arial}
+@media(prefers-reduced-motion:reduce){#targets{top:35%}}
+@media(prefers-reduced-motion:no-preference){
+ #targets :is(.hit,.missed)::after{content:"";position:absolute;left:50%;top:100%;width:3px;height:40vh;background:var(--acid);box-shadow:0 0 8px var(--acid);animation:laser .2s forwards}
+ @keyframes laser{to{opacity:0}}
+}
 </style></head>
 <body>
 <button id="beatSwitch" hidden aria-label="Mute background music" title="Mute background music">
@@ -440,6 +462,14 @@ button:not(.coin){border-radius:5px!important}
 <div class="passStrip" aria-hidden="true">P‹FFR‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹‹</div>
 </div>
 <div id="passDecisions"><button id="passNoBtn">× Reject</button><button id="passYes">✓ Approve</button></div>
+</div>
+<div id="invasion" hidden>
+<div id="arena">
+<div id="flightTime"></div>
+<div id="targets" role="group" aria-label="Falling letters"></div>
+<div id="defence" aria-hidden="true"><svg width="46" height="32" viewBox="0 0 46 32"><path fill="currentColor" d="M0 30L6 14L12 21L18 16L23 0L28 16L34 21L40 14L46 30L28 26L23 32L18 26Z"/><path fill="#181d12" d="M19 22L23 12L27 22Z"/></svg></div>
+</div>
+<div id="flightBar"><span id="flightPoints"></span><span id="flightCombo"></span><button id="flight">Start</button></div>
 </div>
 <div id="codeSlots" aria-live="polite" hidden></div>
 <div id="soundGrid" role="group" aria-label="Choose a letter"></div>
@@ -1129,7 +1159,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           { name: "Listen & Repeat", description: "Practise each letter, then tap along", game: "alphabet-listen" },
           { name: "Sound Match", description: "Hear a letter and pick its match \xB7 10 rounds", game: "alphabet-sound-match" },
           { name: "Passport Control", description: "Listen and verify 10 travellers\u2019 names", game: "alphabet-passport-control" },
-          { name: "Secret Code", description: "Remember 2 to 6 letters \xB7 3 lives", game: "alphabet-secret-code" }
+          { name: "Alphabet Invaders", description: "Shoot the letter you hear \xB7 10 waves \xB7 3 lives", game: "alphabet-invaders" }
         ] },
         { slug: "numbers", name: "Les nombres", description: "Count from 0 to 20, then by tens to 100", children: [
           { name: "Listen & Repeat", description: "French then English \xB7 58 taps", game: "numbers-listen" },
@@ -1214,7 +1244,9 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       const names = path.map((entry, i) => i ? numbered(entry, i) : "Menu");
       if (path.length)
         names.unshift("Home");
-      if (mode === modes["alphabet-spell-it"])
+      if (mode === modes["alphabet-secret-code"])
+        names.push("Secret Code");
+      else if (mode === modes["alphabet-spell-it"])
         names.push("Spell It");
       else if (mode)
         names.push(numbered(path[path.length - 1].children[selected[path.length]], path.length));
@@ -1234,6 +1266,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     const share = get("share");
     let shareTimer;
     function route() {
+      if (mode === modes["alphabet-secret-code"])
+        return "alphabet-secret-code";
       if (mode === modes["alphabet-spell-it"])
         return "alphabet-spell-it";
       if (mode)
@@ -1344,6 +1378,13 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     function goBack() {
       navigate(Math.max(0, path.length - (mode ? 0 : 1)));
     }
+    function activeStage(id) {
+      if (id === "alphabet-spell-it")
+        return "alphabet-passport-control";
+      if (id === "alphabet-secret-code")
+        return "alphabet-invaders";
+      return id;
+    }
     function readLink(target = window.location?.hash.slice(1) || "") {
       if (mode && !mode.leave()) {
         syncLink();
@@ -1361,7 +1402,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           break;
         }
         for (const [ji, lesson] of (level.children || []).entries()) {
-          const stageId2 = target === "alphabet-spell-it" ? "alphabet-passport-control" : target;
+          const stageId2 = activeStage(target);
           const si = lesson.children.findIndex((stage) => "game" in stage && stage.game === stageId2);
           if (lesson.slug !== target && si < 0)
             continue;
@@ -1386,7 +1427,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     readLink();
     function finishAction2() {
       const ids = playable(catalog_default);
-      const next = ids[ids.indexOf(route() === "alphabet-spell-it" ? "alphabet-passport-control" : route()) + 1];
+      const next = ids[ids.indexOf(activeStage(route())) + 1];
       if (!next)
         return { label: "Back to Menu", run: goBack };
       const sameLesson = playable(path[path.length - 1]).includes(next);
@@ -1631,13 +1672,13 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       for (const voice of voices.splice(0))
         voice.stop();
     }
-    async function pronounce(clip, cue, done) {
+    async function pronounce(clip2, cue, done) {
       stop();
       const token = request;
       try {
         const ctx2 = context ??= new AudioContext();
         await ctx2.resume();
-        const clips2 = typeof clip === "string" ? [clip] : clip;
+        const clips2 = typeof clip2 === "string" ? [clip2] : clip2;
         const buffers = await Promise.all(clips2.map(async (url) => ctx2.decodeAudioData(await (await getAudio(url)).arrayBuffer())));
         if (token !== request)
           return;
@@ -1721,7 +1762,21 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         bell.stop(t + 0.4);
       }
     }
-    return { start: start2, finish, leave, pronounce, stop, ring, setMusic, unlock, startBeat };
+    function zap(hit) {
+      const ctx2 = context;
+      if (!ctx2)
+        return;
+      const osc = ctx2.createOscillator(), gain = ctx2.createGain(), t = ctx2.currentTime;
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(hit ? 1200 : 260, t);
+      osc.frequency.exponentialRampToValueAtTime(hit ? 240 : 65, t + 0.14);
+      gain.gain.setValueAtTime(0.19 * volume(), t);
+      gain.gain.exponentialRampToValueAtTime(1e-4, t + 0.18);
+      osc.connect(gain).connect(ctx2.destination);
+      osc.start(t);
+      osc.stop(t + 0.2);
+    }
+    return { start: start2, finish, leave, pronounce, stop, ring, zap, setMusic, unlock, startBeat };
   }
 
   // passport.ts
@@ -1906,8 +1961,223 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     } };
   }
 
+  // invaders.ts
+  var alphabet2 = alphabet_default.map((row) => row[0]);
+  var clip = (ch) => "./audio/letter-" + ch + ".wav";
+  function invaders(next, volume) {
+    const get = (id) => document.querySelector("#" + id);
+    const field = get("arena"), panel = get("invasion"), targets = get("targets"), control = get("flight");
+    const message = get("soundMessage"), advance = get("soundNext"), replay = get("soundReplay");
+    const history = [];
+    let phase = "off", deck = [], tiles = [];
+    let lives = 3, hits = 0, points = 0, streak = 0, best = 0, progress = 0, last2 = 0, frame2 = 0;
+    const audio = boardAudio(volume, message, () => {
+      if (phase === "loading") {
+        phase = "paused";
+        control.hidden = false;
+        control.textContent = "Retry audio";
+      }
+      message.textContent = "Audio unavailable. Try again.";
+    });
+    function stats() {
+      get("soundRound").textContent = "Wave " + Math.min(history.length + 1, 10) + " / 10";
+      get("soundScore").textContent = "\u2665".repeat(lives) + "\u2661".repeat(3 - lives);
+      get("soundScore").setAttribute("aria-label", lives + " lives left");
+      get("flightPoints").textContent = points + " PTS";
+      get("flightCombo").textContent = streak + " combo \xB7 \xD7" + multiplier();
+    }
+    function multiplier() {
+      return Math.min(4, 1 + Math.floor(streak / 3));
+    }
+    function paint2() {
+      field.style.setProperty("--fall", String(progress));
+      get("flightTime").style.setProperty("transform", "scaleX(" + (1 - progress) + ")");
+    }
+    function tick2(now) {
+      if (phase !== "falling")
+        return;
+      if (last2)
+        progress = Math.min(1, progress + (now - last2) / (6e3 - history.length * 350));
+      last2 = now;
+      paint2();
+      if (progress >= 1) {
+        shoot("");
+        return;
+      }
+      frame2 = requestAnimationFrame(tick2);
+    }
+    function launch() {
+      phase = "loading";
+      control.hidden = true;
+      message.textContent = "Listen\u2026";
+      audio.start();
+      audio.pronounce(clip(deck[history.length]), void 0, () => {
+        if (phase !== "loading")
+          return;
+        phase = "falling";
+        tiles.forEach((tile) => tile.disabled = false);
+        control.textContent = "Pause";
+        control.hidden = false;
+        message.textContent = "Tap the target or press its letter key.";
+        last2 = 0;
+        frame2 = requestAnimationFrame(tick2);
+      });
+    }
+    function prepare() {
+      progress = 0;
+      paint2();
+      stats();
+      const target = deck[history.length];
+      const count2 = history.length < 3 ? 3 : history.length < 7 ? 4 : 5;
+      const choices = shuffled([target, ...shuffled(alphabet2.filter((ch) => ch !== target)).slice(0, count2 - 1)]);
+      targets.replaceChildren();
+      targets.style.setProperty("--lanes", String(count2));
+      tiles = choices.map((ch) => {
+        const tile = document.createElement("button");
+        tile.textContent = ch;
+        tile.disabled = true;
+        tile.onclick = () => shoot(ch);
+        targets.append(tile);
+        return tile;
+      });
+      advance.hidden = true;
+    }
+    function pause() {
+      if (phase !== "falling" && phase !== "loading")
+        return;
+      phase = "paused";
+      cancelAnimationFrame(frame2);
+      audio.stop();
+      audio.finish();
+      tiles.forEach((tile) => tile.disabled = true);
+      control.textContent = "Resume";
+      control.hidden = false;
+      message.textContent = "Paused. Resume to hear the letter again.";
+    }
+    function shoot(shot) {
+      if (phase !== "falling" || shot && !tiles.some((t) => t.textContent === shot))
+        return;
+      phase = "feedback";
+      cancelAnimationFrame(frame2);
+      const target = deck[history.length], correct = shot === target;
+      history.push({ target, shot });
+      control.hidden = true;
+      for (const tile of tiles) {
+        tile.disabled = true;
+        tile.className = tile.textContent === target ? "hit" : tile.textContent === shot ? "missed" : "dim";
+      }
+      if (correct) {
+        hits++;
+        streak++;
+        best = Math.max(best, streak);
+        const gain = 100 * multiplier();
+        points += gain;
+        message.textContent = "Hit! " + target + " \xB7 +" + gain + " pts";
+      } else {
+        lives--;
+        streak = 0;
+        message.textContent = (shot ? "You hit " + shot + "." : "Time\u2019s up!") + " The target was " + target + ".";
+      }
+      audio.zap(correct);
+      stats();
+      get("soundRound").textContent = "Wave " + history.length + " / 10";
+      const end2 = !lives || history.length === 10;
+      if (!correct)
+        audio.pronounce(clip(target));
+      advance.hidden = false;
+      advance.textContent = end2 ? "See score" : "Next wave";
+      advance.focus({ preventScroll: true });
+    }
+    function finish() {
+      phase = "results";
+      audio.stop();
+      audio.finish();
+      saveScore("alphabet-invaders", hits * 10);
+      panel.hidden = replay.hidden = get("soundRule").hidden = true;
+      get("sound").className = "finished";
+      get("soundSummary").hidden = get("soundAgain").hidden = false;
+      get("soundResult").textContent = hits * 10 + "%";
+      get("soundPraise").textContent = !lives ? "Out of lives" : hits === 10 ? "Perfect defence!" : "Waves cleared!";
+      get("soundTotal").textContent = hits + " / 10 hit \xB7 " + points + " pts \xB7 Best combo " + best;
+      const review = get("soundReview");
+      review.className = "invaderReview";
+      review.setAttribute("aria-label", "Replay targets in wave order");
+      review.replaceChildren();
+      for (const { target, shot } of history) {
+        const tile = document.createElement("button");
+        tile.textContent = target;
+        tile.className = target === shot ? "hit" : "missed";
+        if (target !== shot) {
+          const detail = document.createElement("small");
+          detail.textContent = shot ? "Hit " + shot : "Late";
+          tile.append(detail);
+        }
+        tile.onclick = () => audio.pronounce(clip(target));
+        review.append(tile);
+      }
+      message.textContent = "Tap a letter to hear the correct target.";
+      get("soundResult").focus();
+      const action = next();
+      advance.textContent = action.label;
+      advance.onclick = action.run;
+    }
+    function enter() {
+      cancelAnimationFrame(frame2);
+      audio.stop();
+      audio.finish();
+      phase = "ready";
+      deck = shuffled(alphabet2).slice(0, 10);
+      lives = 3;
+      hits = streak = best = points = history.length = 0;
+      get("sound").className = "invaders";
+      get("sound").setAttribute("aria-label", "Alphabet Invaders");
+      get("soundTag").textContent = "L\u2019alphabet \xB7 Stage 04";
+      get("soundTitle").textContent = "Alphabet Invaders";
+      get("soundRule").textContent = "Shoot the letter you hear before it reaches the line. A miss costs one life.";
+      get("soundGrid").hidden = get("spellPanel").hidden = get("soundSummary").hidden = get("soundAgain").hidden = true;
+      panel.hidden = get("soundRule").hidden = replay.hidden = control.hidden = false;
+      control.textContent = "Start";
+      message.textContent = "10 waves \xB7 3 lives \xB7 Tap or type to shoot.";
+      get("soundRestart").onclick = get("soundAgain").onclick = enter;
+      replay.onclick = () => {
+        if (phase === "falling")
+          audio.pronounce(clip(deck[history.length]));
+        else if (phase === "feedback")
+          audio.pronounce(clip(history[history.length - 1].target));
+        else if (phase === "ready" || phase === "paused")
+          launch();
+      };
+      control.onclick = () => phase === "falling" ? pause() : launch();
+      advance.onclick = () => {
+        if (phase !== "feedback")
+          return;
+        if (!lives || history.length === 10) {
+          finish();
+          return;
+        }
+        prepare();
+        launch();
+      };
+      prepare();
+      control.focus({ preventScroll: true });
+      window.addEventListener?.("blur", pause);
+    }
+    return { board: "sound", enter, setMusic: audio.setMusic, leave() {
+      window.removeEventListener?.("blur", pause);
+      phase = "off";
+      cancelAnimationFrame(frame2);
+      audio.leave();
+      panel.hidden = true;
+      get("soundScore").removeAttribute?.("aria-label");
+      return true;
+    }, keydown(e) {
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && e.key && /^[a-z]$/i.test(e.key))
+        shoot(e.key.toUpperCase());
+    } };
+  }
+
   // secretCode.ts
-  var alphabet2 = alphabet_default.map(([letter]) => letter);
+  var alphabet3 = alphabet_default.map(([letter]) => letter);
   var rounds = 10;
   var clips = (code) => [...code].map((ch) => "./audio/letter-" + ch + ".wav");
   function secretCode(next, volume) {
@@ -1980,7 +2250,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     }
     function ask() {
       const round = history.length;
-      const choices = shuffled(alphabet2).slice(0, 9);
+      const choices = shuffled(alphabet3).slice(0, 9);
       do {
         code = shuffled(choices).slice(0, 2 + Math.floor(round / 2)).join("");
       } while (history.some((h) => h.code === code));
@@ -2070,7 +2340,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   }
 
   // soundMatch.ts
-  var alphabet3 = alphabet_default.map(([letter]) => letter);
+  var alphabet4 = alphabet_default.map(([letter]) => letter);
   var groups = ["GJ", "EI", "UQ", "BP", "MN", "FV", "DT", "CS", "VW"];
   var rounds2 = 10;
   function soundMatch(next, volume) {
@@ -2130,7 +2400,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       }
       const group = groups.find((pair) => pair.includes(target));
       const options = group ? [...group] : [target];
-      options.push(...shuffled(alphabet3.filter((ch) => !options.includes(ch))).slice(0, 4 - options.length));
+      options.push(...shuffled(alphabet4.filter((ch) => !options.includes(ch))).slice(0, 4 - options.length));
       grid2.replaceChildren();
       const tiles = shuffled(options).map((letter) => {
         const tile = document.createElement("button");
@@ -2205,7 +2475,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     function enter() {
       get("Again").onclick = get("Restart").onclick = enter;
       replay.onclick = play2;
-      deck = spelling ? nameDeck() : shuffled(alphabet3).slice(0, rounds2);
+      deck = spelling ? nameDeck() : shuffled(alphabet4).slice(0, rounds2);
       const title2 = spelling ? "Spell It" : "Sound Match";
       get("").setAttribute("aria-label", title2);
       get("Title").textContent = title2;
@@ -3335,13 +3605,13 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           if (context !== preview)
             return;
           let when = context.currentTime;
-          for (const clip of clips2) {
+          for (const clip2 of clips2) {
             const src = context.createBufferSource(), gain = context.createGain();
             gain.gain.value = +vol.value / 100;
-            src.buffer = clip;
+            src.buffer = clip2;
             src.connect(gain).connect(context.destination);
             src.start(when);
-            when += clip.duration + 0.1 / speed;
+            when += clip2.duration + 0.1 / speed;
           }
         } catch {
           if (context === preview)
@@ -3641,6 +3911,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     draw(waveTime);
   }
   var passport = passportControl(() => finishAction(), () => Number(vol.value) / 100);
+  var arcade = invaders(() => finishAction(), () => Number(vol.value) / 100);
   var secret = secretCode(() => finishAction(), () => Number(vol.value) / 100);
   var sound = soundMatch(() => finishAction(), () => Number(vol.value) / 100);
   var connect = numberConnect(() => finishAction(), () => Number(vol.value) / 100);
@@ -3662,6 +3933,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     connect.setMusic(!musicMuted);
     checkout.setMusic(!musicMuted);
     passport.setMusic(!musicMuted);
+    arcade.setMusic(!musicMuted);
     secret.setMusic(!musicMuted);
     sound.setMusic(!musicMuted);
     bingo.setMusic(!musicMuted);
@@ -3679,6 +3951,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     "alphabet-sound-match": sound,
     "alphabet-spell-it": sound.spell,
     "alphabet-passport-control": passport,
+    "alphabet-invaders": arcade,
     "alphabet-secret-code": secret,
     "numbers-connect": connect,
     "numbers-checkout": checkout,

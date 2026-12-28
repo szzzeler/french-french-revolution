@@ -399,3 +399,25 @@ button:not(.coin){border-radius:5px!important}
 #soundReview.passports small{display:block;font:12px Arial;margin-top:4px}
 #soundReview.passports strong{font-size:clamp(16px,4vw,21px)}
 #passCard b{color:#163f39}
+
+#sound.invaders .connect-head strong{font-size:clamp(22px,6.5vw,38px)}
+.invaders #soundScore{font:21px/1 Arial;letter-spacing:3px;color:var(--acid)}
+#arena{height:clamp(235px,40svh,420px);position:relative;overflow:hidden;background:radial-gradient(#a6b57588 .8px,transparent 1px) 0 0/37px 33px,radial-gradient(#ffffff70 .7px,transparent 1px) 15px 13px/59px 47px,linear-gradient(#090b0dfa,#171d17f5);border:1px solid #44483e;border-top:0;--ship:46px;--tile:clamp(48px,13vw,72px)}
+#flightTime{height:4px;transform-origin:left;background:var(--acid)}
+#targets{position:absolute;display:grid;grid-template-columns:repeat(var(--lanes),1fr);justify-items:center;width:100%;top:calc(12px + (100% - 12px - var(--ship) - var(--tile))*var(--fall))}
+#targets button{position:relative;padding:0;width:var(--tile);height:var(--tile);font:italic 900 clamp(29px,8vw,44px) Arial;background:#1c241f;color:white;border:2px solid #b1c998;box-shadow:0 0 14px #cfff7622;touch-action:manipulation}
+#targets button:enabled:hover,#targets .hit{background:var(--acid);color:black;border-color:var(--acid)}
+#targets button:disabled{cursor:default}
+#targets .missed{background:#541a23;border-color:#ff8484}
+#targets .dim{opacity:.42}
+#defence{position:absolute;bottom:0;width:100%;height:var(--ship);border-top:2px dashed #dfff6999;color:var(--acid);display:grid;place-items:center}
+#flightBar{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;background:#11140ef5;min-height:60px;color:var(--acid);font:bold clamp(12px,3vw,16px) monospace}
+#flightCombo{color:white}
+#flight{font:bold 16px Arial;background:var(--acid);color:black;min-height:44px;padding:8px 18px}
+.invaders #soundMessage{margin-top:10px}
+#soundReview.invaderReview small{display:block;font:bold 12px Arial}
+@media(prefers-reduced-motion:reduce){#targets{top:35%}}
+@media(prefers-reduced-motion:no-preference){
+ #targets :is(.hit,.missed)::after{content:"";position:absolute;left:50%;top:100%;width:3px;height:40vh;background:var(--acid);box-shadow:0 0 8px var(--acid);animation:laser .2s forwards}
+ @keyframes laser{to{opacity:0}}
+}
