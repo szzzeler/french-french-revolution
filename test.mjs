@@ -42,9 +42,12 @@ for(let i=0;i<600;i++){
  const t=i/10;audio.currentTime=t+.1;frame()
  if(t>=4&&t<58)assert.equal(nodes.h1.words.join(''),pairs[Math.floor(t<40?(t-4)/4:(t-40)/2)][0])
 }
-audio.currentTime=60.1;frame();assert.match(nodes['#start'].textContent,/^Back to Menu$/)
+audio.currentTime=60.1;frame();assert.match(nodes['#start'].textContent,/^Next Level$/)
 assert.equal(nodes.h1.words.join(''),'0%')
 nodes['#start'].click()
+assert.equal(keyboard.location.hash,'#avoir-listen')
+assert.equal(nodes.h1.words.join(''),'Avoir')
+keyboard.location.hash='#etre';keyboard.onhashchange()
 assert.equal(nodes['#track'].hidden,true)
 assert.ok(choices()[0].words.includes('Best 0%  ·  Last 0%'))
 choices()[0].onclick()
@@ -105,7 +108,7 @@ console.log('Title, levels, lessons, stages, exit and re-entry passed')
 
 nodes['#launch'].onclick()
 for(let depth=0;depth<2;depth++){
- assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?1:6)+" stages played"))
+ assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?1:7)+" stages played"))
  choices()[depth*2].onclick()
 }
 assert.ok(choices()[0].words.includes('Best 100%  ·  Last 50%'))
@@ -139,7 +142,7 @@ for(const [count,label] of [[0,'Start small'],[45,'Keep going'],[62,'Keep going'
 }
 console.log('Result feedback tiers and reset passed')
 for(const [index,rate,duration] of [[0,.5,'2:00'],[2,2,'0:30'],[1,1,'1:00']]){
- nodes['#start'].click()
+ escapeMenu()
  choices()[0].onclick()
  nodes['#speed'+index].click()
  assert.equal(nodes.time.textContent,'0:00 / '+duration)
@@ -619,3 +622,31 @@ nodes['#bingoNext'].click()
 assert.equal(keyboard.location.hash,'#etre-listen')
 assert.equal(nodes['#bingo'].hidden,true)
 console.log('Bingo: 12 shuffled games, audio calls, retries, line detection, accuracy and progression passed')
+const have=JSON.parse(fs.readFileSync('avoir.json'))
+for(const [index,rate] of [[0,.5],[2,2],[1,1]]){
+ keyboard.location.hash='#avoir-listen';keyboard.onhashchange()
+ assert.equal(nodes.h1.words.join(''),'Avoir')
+ nodes['#speed'+index].click()
+ const before=clips
+ await nodes['#start'].click()
+ assert.equal(clips-before,45)
+ for(const review of [false,true])have.pairs.forEach(([fr,en],i)=>{
+  const base=review?40+i*2:4+i*4
+  for(const [offset,language] of (review?[[0,0],[1,1]]:[[0,0],[1.5,0],[2.75,1]])){
+   const delay=have.secondWordMs[i][language]
+   for(const dt of delay?[0,delay/1000]:[0]){
+    const t=(base+offset+dt)/rate
+    audio.currentTime=t+.1;frame()
+    assert.equal(nodes.h1.words.join(''),fr)
+    assert.equal(nodes.h2.words.join(''),en)
+    hit(t,keys['←↓↑→'.indexOf(nodes['#n0'].textContent)])
+   }
+  }
+ })
+ audio.currentTime=60/rate+.2;frame()
+ assert.match(nodes['#hint'].textContent,/87 \/ 87 words hit/)
+ assert.equal(nodes['#start'].textContent,'Back to Menu')
+ escapeMenu()
+}
+assert.equal(JSON.parse(storage.get('ffr.score.v1.avoir-listen')).best,100)
+console.log('Avoir passed at all speeds')

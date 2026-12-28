@@ -1,0 +1,4 @@
+{
+ "pairs":[["J’ai","I have"],["Tu as","You have"],["Il a","He has"],["Elle a","She has"],["On a","We have"],["Nous avons","We have"],["Vous avez","You have"],["Ils ont","They have"],["Elles ont","They have"]],
+ "secondWordMs":[[0,310],[300,310],[280,300],[300,320],[300,310],[310,310],[310,310],[300,320],[300,320]]
+}

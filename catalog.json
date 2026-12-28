@@ -16,6 +16,9 @@
     {"name":"Recognise","description":"Hear the French and match its meaning"},
     {"name":"Recall","description":"Fill in the missing verb"},
     {"name":"Survive","description":"Complete sentences against the clock"}
+   ]},
+   {"slug":"avoir","name":"Avoir","description":"To have · Present tense","children":[
+    {"name":"Listen & Repeat","description":"French then English · 60 seconds at 1×","game":"avoir-listen"}
    ]}
   ]},
   {"name":"Intermediate","description":"More complex grammar"}

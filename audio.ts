@@ -1,6 +1,7 @@
 import numbers from './numbers.json'
 import letters from './alphabet.json'
 import {lang,translate} from './languages'
+import have from './avoir.json'
 import data from './lesson.json'
 export const beat=60/data.bpm
 const verbEnd=beat*(12+12*data.pairs.length)
@@ -13,6 +14,14 @@ const verbs=data.pairs.flatMap((_,i)=>[
  id:4*i+j,time:(8+8*data.pairs.length+i*4+k*2)*beat,limit:1.95*beat
  }))
 ]).sort((a,b)=>a.time-b.time)
+export let avoir=false,pairs=data.pairs,secondWordMs=data.secondWordMs
+// Repeat the connected French phrase before the English response.
+const haveCues=have.pairs.flatMap((_,i)=>{
+ const intro=8+8*i, review=8+8*have.pairs.length+4*i
+ return [intro,intro+3,intro+5.5,review,review+2].map((offset,j)=>({
+  id:2*i+Number(j===2||j===4),time:offset*beat,limit:1.95*beat
+ }))
+}).sort((a,b)=>a.time-b.time)
 const alphabetCues=[...letters.map((_,id)=>({id,time:(8+4*id)*beat,limit:3.8*beat})),
  ...letters.map((_,id)=>({id,time:(8+letters.length*4+2*id)*beat,limit:1.9*beat}))]
 const countCues=Array.from({length:numbers.length*2},(_,i)=>({
@@ -20,6 +29,10 @@ const countCues=Array.from({length:numbers.length*2},(_,i)=>({
 }))
 export let speech=verbs,end=verbEnd,alphabet=false,counting=false
 export function chooseLesson(id:string){
+ avoir=id==='avoir-listen'
+ const lesson=avoir?have:data
+ pairs=lesson.pairs
+ secondWordMs=lesson.secondWordMs
  alphabet=id==='alphabet-listen'
  counting=id==='numbers-listen'
  if(counting){
@@ -27,15 +40,15 @@ export function chooseLesson(id:string){
  end=(4+countCues.length*2)*beat
  return
  }
- speech=alphabet?alphabetCues:verbs
- end=alphabet?(12+letters.length*6)*beat:verbEnd
+ speech=alphabet?alphabetCues:avoir?haveCues:verbs
+ end=alphabet?(12+letters.length*6)*beat:avoir?(12+12*pairs.length)*beat:verbEnd
 }
 export function persianVoice(){
  return typeof speechSynthesis==='undefined'?undefined:speechSynthesis.getVoices().find(v=>/^fa([-_]|$)/i.test(v.lang))
 }
 export let repeatFrench=false
 export class Player{
- voice=!alphabet&&!counting&&lang==='fa'?persianVoice():undefined
+ voice=!avoir&&!alphabet&&!counting&&lang==='fa'?persianVoice():undefined
  spoken=new Set<number>()
  speak(t:number){
  if(!this.voice)return
@@ -62,9 +75,9 @@ export class Player{
  await Promise.all([.5,1,2].map(rate=>this.loadBank(rate)))
  }
  async loadBank(rate:number){
- const urls=counting?numbers.flatMap(([n])=>['./audio/number-'+n+'.wav','./audio/number-en-'+n+'.wav']):alphabet?letters.map(([ch])=>'./audio/letter-'+ch+'.wav'):data.pairs.flatMap((_,i)=>[0,1,2,3].map(j=>'./audio/'+i+'-'+j+'.wav'))
+ const urls=counting?numbers.flatMap(([n])=>['./audio/number-'+n+'.wav','./audio/number-en-'+n+'.wav']):alphabet?letters.map(([ch])=>'./audio/letter-'+ch+'.wav'):avoir?have.pairs.flatMap((pair,i)=>pair.map((_,j)=>'./audio/avoir-'+i+'-'+j+'.wav')):data.pairs.flatMap((_,i)=>[0,1,2,3].map(j=>'./audio/'+i+'-'+j+'.wav'))
  repeatFrench=lang==='fa'&&!this.voice
- if(!alphabet&&!counting)data.pairs.forEach((_,i)=>{
+ if(!alphabet&&!counting&&!avoir)data.pairs.forEach((_,i)=>{
  if(lang==='zh-HK'||lang==='pt-BR')urls[4*i+3]='./audio/'+lang+'-'+i+'.wav'
  if(repeatFrench)urls[4*i+3]=urls[4*i+2]
  })

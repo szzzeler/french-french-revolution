@@ -3,6 +3,7 @@ import {build} from 'esbuild'
 const read=f=>fs.readFileSync(f,'utf8')
 const data=JSON.parse(read('lesson.json'))
 const urls=data.pairs.flatMap((_,i)=>[0,1,2,3].map(j=>'./audio/'+i+'-'+j+'.wav'))
+JSON.parse(read('avoir.json')).pairs.forEach((pair,i)=>pair.forEach((_,j)=>urls.push('./audio/avoir-'+i+'-'+j+'.wav')))
 for(const lang of ['zh-HK','pt-BR'])data.pairs.forEach((_,i)=>urls.push('./audio/'+lang+'-'+i+'.wav'))
 for(const [ch] of JSON.parse(read('alphabet.json')))urls.push('./audio/letter-'+ch+'.wav')
 for(const [number] of JSON.parse(read('numbers.json')))urls.push('./audio/number-'+number+'.wav','./audio/number-en-'+number+'.wav')

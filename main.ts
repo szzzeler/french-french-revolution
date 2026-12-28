@@ -6,7 +6,8 @@ import {lang,tr,translate} from './languages'
 import {persianVoice} from './audio'
 import {refreshNotes} from './rhythm'
 import {Player,beat,end} from './audio'
-import {pairs,bpm} from './lesson.json'
+import {avoir,pairs} from './audio'
+import {bpm} from './lesson.json'
 const el=(selector:string)=>document.querySelector<HTMLElement>(selector)!
 const start=el('#start'),play=el('#play'),hint=el('#hint'),title=el('h1'),translation=el('h2')
 const vol=el('#volume') as HTMLInputElement
@@ -252,7 +253,7 @@ function displayCue(t:number){
  const b=t/beat
  if(counting)previewNumber(t)
  else if(alphabet)previewLetter(t)
- else if(b<8)show('Être',tr('To be'),tr('Listen & repeat')+'  •  '+Math.ceil(4-b/2))
+ else if(b<8)show(avoir?'Avoir':'Être',avoir?'To have':tr('To be'),tr('Listen & repeat')+'  •  '+Math.ceil(4-b/2))
  else if(b<8+12*pairs.length){
  const fast=b>=8+8*pairs.length,step=fast?4:8
  const local=b-8-(fast?8*pairs.length:0),i=Math.floor(local/step),p=local%step
@@ -263,7 +264,7 @@ function displayCue(t:number){
  word=cue.word
  }
  show(fr,translate(i,en),tr(fast?'Quick review':'Listen & repeat')+'  ·  '+(i+1)+' / '+pairs.length,word)
- }else show('Être',tr('To be'),tr('One last beat…'))
+ }else show(avoir?'Avoir':'Être',avoir?'To have':tr('To be'),tr('One last beat…'))
 }
 let finished=false
 bar.oninput=()=>{
@@ -327,8 +328,8 @@ import {createMenu} from './menu'
 function lessonMode(id:string){return {
  enter(){
  stageId=id;chooseLesson(id);renderPad();refreshNotes();bar.max=String(end)
- el('#lessonTitle').textContent=alphabet?'01 / L’ALPHABET':counting?'02 / LES NOMBRES':'03 / ÊTRE'
- el('#stage').textContent=alphabet||counting?'01 / Listen & Repeat':'01 / Listen & Remember'
+ el('#lessonTitle').textContent=alphabet?'01 / L’ALPHABET':counting?'02 / LES NOMBRES':avoir?'04 / AVOIR':'03 / ÊTRE'
+ el('#stage').textContent=alphabet||counting||avoir?'01 / Listen & Repeat':'01 / Listen & Remember'
  grid.hidden=!alphabet&&!counting
  translation.className=counting?'number-name':alphabet?'phonetic':''
  translation.dir=hint.dir=lang==='fa'?'rtl':'ltr'
@@ -337,7 +338,7 @@ function lessonMode(id:string){return {
  el('#beats').textContent='▪ ▪ ▪ ▪'
  if(counting)show('0–100','Les nombres','Count from 0 to 20, then by tens to 100. Tap once in French and once in English.')
  else if(alphabet)show('A–Z','L’alphabet','Choose a letter to hear it. Start the track to tap and repeat all 26 letters.')
- else show('Être',tr('To be'),tr('Listen and repeat. Tap the matching arrow once per spoken word.')+(lang==='fa'&&!persianVoice()?' صدای فارسی موجود نیست؛ تلفظ فرانسوی تکرار می‌شود.':''))
+ else show(avoir?'Avoir':'Être',avoir?'To have':tr('To be'),tr('Listen and repeat. Tap the matching arrow once per spoken word.')+(lang==='fa'&&!persianVoice()?' صدای فارسی موجود نیست؛ تلفظ فرانسوی تکرار می‌شود.':''))
  verdict.hidden=true;finished=false;start.textContent='▶  '+tr('Start track');controls();start.focus()
  },
  leave(){
@@ -398,6 +399,7 @@ const {menuKey,finishAction}=createMenu({
  'numbers-bingo':bingo,
  'numbers-listen':lessonMode('numbers-listen'),
  'alphabet-listen':lessonMode('alphabet-listen'),
+ 'avoir-listen':lessonMode('avoir-listen'),
  'etre-listen':lessonMode('etre-listen')
 },refreshBackground)
 window.onkeydown=e=>{

@@ -294,3 +294,6 @@ button.restart::before{
  --restart-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M17.5 7A7.6 7.6 0 1 0 17.4 13' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M19 1v8h-8Z'/%3E%3C/svg%3E");
  -webkit-mask:var(--restart-icon) center/contain no-repeat;mask:var(--restart-icon) center/contain no-repeat
 }
+
+/* Use the same corners on all interactive buttons, including game tiles. */
+button{border-radius:5px!important}
