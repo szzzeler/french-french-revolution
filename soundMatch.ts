@@ -124,6 +124,8 @@ export function soundMatch(next:()=>{label:string,run:()=>void},volume:()=>numbe
   advance.onclick=action.run
  }
  function enter(){
+  get('Again').onclick=get('Restart').onclick=enter
+  replay.onclick=play
   deck=spelling?nameDeck():shuffled(alphabet).slice(0,rounds)
   const title=spelling?'Spell It':'Sound Match'
   get('').setAttribute('aria-label',title)
@@ -142,8 +144,6 @@ export function soundMatch(next:()=>{label:string,run:()=>void},volume:()=>numbe
   audio.start()
   ask()
  }
- get('Again').onclick=get('Restart').onclick=enter
- replay.onclick=play
  const shared={board:'sound',setMusic:audio.setMusic,leave(){audio.leave();return true}}
  return {...shared,enter(){spelling=false;enter()},
   spell:{...shared,keydown:input.keydown,enter(){spelling=true;enter()}}}

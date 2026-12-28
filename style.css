@@ -357,3 +357,16 @@ button:not(.coin){border-radius:5px!important}
 .numberReview button:is(:focus-visible,:hover){outline:2px solid white;outline-offset:1px}
 .numberReview button:active{transform:translateY(2px)}
 @media(min-width:650px){#pairReview .reviewGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+#sound.secret{max-width:440px}
+.secret #soundScore{color:var(--acid);font:21px/1 Arial;letter-spacing:3px}
+#codeSlots{display:flex;justify-content:center;gap:7px;margin:16px 0}
+#codeSlots span{display:grid;place-items:center;min-width:0;width:14%;height:clamp(38px,6vh,52px);background:#11130eef;border-bottom:3px solid #77796b;font:italic 900 26px Arial}
+#codeSlots :is(.right,.current){color:var(--acid);border-color:var(--acid)}
+#codeSlots .wrong{background:#431717;color:#ffada7;border-color:#ffada7}
+.secret #soundGrid{grid-template-columns:repeat(3,1fr)}
+.secret #soundGrid button{font-size:clamp(32px,6vh,56px);min-height:clamp(54px,9vh,86px)}
+.secret #soundGrid button:disabled{color:#aaa;border-color:#43443d}
+.secret #soundGrid button:enabled:active{background:var(--acid);color:black}
+#soundReview.codes button{min-height:54px;letter-spacing:.08em}
+#soundReview.codes small{display:block;font:700 12px monospace;letter-spacing:0;margin-top:4px}

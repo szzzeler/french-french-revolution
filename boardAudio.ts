@@ -52,7 +52,7 @@ export function boardAudio(volume:()=>number,message:HTMLElement,onError:()=>voi
   clearCue?.();clearCue=undefined
   for(const voice of voices.splice(0))voice.stop()
  }
- async function pronounce(clip:string|string[],cue?:(index:number)=>void){
+ async function pronounce(clip:string|string[],cue?:(index:number)=>void,done?:()=>void){
   stop()
   const token=request
   try{
@@ -74,6 +74,7 @@ export function boardAudio(volume:()=>number,message:HTMLElement,onError:()=>voi
     voice.start(time)
     time+=Math.max(.85,buffer.duration+.18)
    }
+   if(done)voices[voices.length-1].onended=()=>{if(token===request)done()}
    if(cue){
     const end=starts[starts.length-1]+buffers[buffers.length-1].duration
     let current=-1

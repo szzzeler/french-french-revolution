@@ -108,7 +108,7 @@ console.log('Title, levels, lessons, stages, exit and re-entry passed')
 
 nodes['#launch'].onclick()
 for(let depth=0;depth<2;depth++){
- assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?1:9)+" stages played"))
+ assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?1:10)+" stages played"))
  choices()[depth*2].onclick()
 }
 assert.ok(choices()[0].words.includes('Best 100%  ·  Last 50%'))
@@ -820,13 +820,58 @@ for(const perfect of [true,false]){
  lastDeck=namesPlayed
  assert.equal(new Set(namesPlayed).size,10)
  assert.equal(nodes['#soundResult'].textContent,perfect?'100%':'80%')
- assert.equal(nodes['#soundNext'].textContent,'Next Level')
+ assert.equal(nodes['#soundNext'].textContent,'Next Stage')
  nodes['#soundReview'].children[1].click();await settle()
  assert.equal(currentName(),namesPlayed[1])
  checkHighlights(nodes['#soundReview'].children[1],namesPlayed[1])
 }
 assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.alphabet-spell-it')),{best:100,last:80})
 nodes['#soundNext'].click()
+assert.equal(keyboard.location.hash,'#alphabet-secret-code')
+console.log('Spell It: 20 names, letter scheduling, keyboard, touch, skip, review and navigation passed')
+
+const endCode=()=>scheduledLetters.filter(x=>!x.source.stopped).at(-1).source.onended()
+for(const misses of [0,2,3]){
+ nodes['#soundRestart'].click()
+ await settle()
+ const length=misses===3?3:10
+ for(let i=0;i<length;i++){
+  const buttons=nodes['#soundGrid'].children
+  assert.equal(new Set(buttons.map(b=>b.textContent)).size,9)
+  const code=currentName(false)
+  assert.equal(code.length,2+Math.floor(i/2))
+  assert.ok(buttons.every(b=>b.disabled))
+  typeLetter(code[0])
+  assert.equal(nodes['#codeSlots'].words.join(''),'')
+  const oldEnd=scheduledLetters.at(-1).source.onended
+  nodes['#soundReplay'].click();await settle()
+  oldEnd()
+  assert.ok(buttons.every(b=>b.disabled))
+  assert.equal(currentName(false),code)
+  endCode()
+  assert.ok(buttons.every(b=>!b.disabled))
+  const guess=i<misses?[...code].reverse().join(''):code
+  for(const ch of guess)i%2?typeLetter(ch):buttons.find(b=>b.textContent===ch).click()
+  assert.equal(nodes['#codeSlots'].words.join(''),guess)
+  assert.equal(nodes['#soundNext'].textContent,i===length-1?'See score':'Next round')
+  nodes['#soundNext'].click();await settle()
+ }
+ assert.equal(loops,0)
+ assert.equal(nodes['#soundResult'].textContent,(length-misses)*10+'%')
+ const review=nodes['#soundReview'].children
+ assert.equal(review.length,length)
+ assert.equal(review.filter(t=>t.className==='missed').length,misses)
+ review[0].click();await settle()
+ assert.equal(currentName(false),review[0].words[0])
+}
+assert.deepEqual(JSON.parse(storage.get('ffr.score.v1.alphabet-secret-code')),{best:100,last:0})
+nodes['#soundNext'].click()
 assert.equal(keyboard.location.hash,'#numbers-listen')
 assert.equal(nodes['#sound'].hidden,true)
-console.log('Spell It: 20 names, letter scheduling, keyboard, touch, skip, review and navigation passed')
+for(const route of ['alphabet-sound-match','alphabet-spell-it','alphabet-secret-code']){
+ keyboard.location.hash='#'+route;keyboard.onhashchange()
+ nodes['#soundRestart'].click();await settle()
+ assert.equal(nodes['#codeSlots'].hidden,route!=='alphabet-secret-code')
+ assert.equal(nodes['#spellPanel'].hidden,route!=='alphabet-spell-it')
+}
+console.log('Secret Code: audio gate, replays, lengths, lives, scoring, review and routing passed')
