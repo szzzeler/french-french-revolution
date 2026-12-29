@@ -102,7 +102,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  picker.hidden=!multilingual||!!mode
  document.querySelector('html')!.lang=lang
  get('selection').dir=lang==='fa'?'rtl':'ltr'
- get('tag').textContent=tr('RHYTHM  /  LANGUAGE')
+ get('tag').textContent=tr('GAME  /  LANGUAGE')
  launch.textContent='▶  '+tr('Play')
  get('volLabel').textContent=tr('VOL')
  get('stage').textContent='01  /  '+tr('Listen & Remember')

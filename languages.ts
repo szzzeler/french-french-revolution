@@ -9,7 +9,7 @@ const dictionary:Record<string,string[]>={}
 for(const row of `
 Play|開始|Jogar|بازی
 Reduce motion|減少動態效果|Reduzir movimento|کاهش حرکت
-RHYTHM  /  LANGUAGE|節奏  /  語言|RITMO  /  IDIOMA|ریتم  /  زبان
+GAME  /  LANGUAGE|節奏  /  語言|RITMO  /  IDIOMA|ریتم  /  زبان
 Choose a level|選擇難度|Escolha o nível|انتخاب سطح
 Beginner|初級|Iniciante|مبتدی
 Intermediate|中級|Intermediário|متوسط

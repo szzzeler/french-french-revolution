@@ -726,7 +726,7 @@ button:not(.coin){border-radius:5px!important}
 </svg></button>
 <main><canvas aria-hidden="true"></canvas>
 <section id="menu">
-<div id="cover"><div id="tag" class="tag">RHYTHM  /  LANGUAGE</div>
+<div id="cover"><div id="tag" class="tag">GAME  /  LANGUAGE</div>
 <div id="logo" role="heading" aria-level="1">French<br>French<br><b>Revolution</b></div>
 <button id="launch">▶ &nbsp; Play</button></div>
 <div id="selection" hidden><div class="tag" id="step"></div><div id="heading" role="heading" aria-level="1"></div><div id="options"></div><div id="saveNote" role="status"></div></div>
@@ -1140,7 +1140,7 @@ button:not(.coin){border-radius:5px!important}
   for (const row of `
 Play|\u958B\u59CB|Jogar|\u0628\u0627\u0632\u06CC
 Reduce motion|\u6E1B\u5C11\u52D5\u614B\u6548\u679C|Reduzir movimento|\u06A9\u0627\u0647\u0634 \u062D\u0631\u06A9\u062A
-RHYTHM  /  LANGUAGE|\u7BC0\u594F  /  \u8A9E\u8A00|RITMO  /  IDIOMA|\u0631\u06CC\u062A\u0645  /  \u0632\u0628\u0627\u0646
+GAME  /  LANGUAGE|\u7BC0\u594F  /  \u8A9E\u8A00|RITMO  /  IDIOMA|\u0631\u06CC\u062A\u0645  /  \u0632\u0628\u0627\u0646
 Choose a level|\u9078\u64C7\u96E3\u5EA6|Escolha o n\xEDvel|\u0627\u0646\u062A\u062E\u0627\u0628 \u0633\u0637\u062D
 Beginner|\u521D\u7D1A|Iniciante|\u0645\u0628\u062A\u062F\u06CC
 Intermediate|\u4E2D\u7D1A|Intermedi\xE1rio|\u0645\u062A\u0648\u0633\u0637
@@ -1800,7 +1800,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       picker.hidden = !multilingual || !!mode;
       document.querySelector("html").lang = lang;
       get("selection").dir = lang === "fa" ? "rtl" : "ltr";
-      get("tag").textContent = tr("RHYTHM  /  LANGUAGE");
+      get("tag").textContent = tr("GAME  /  LANGUAGE");
       launch.textContent = "\u25B6  " + tr("Play");
       get("volLabel").textContent = tr("VOL");
       get("stage").textContent = "01  /  " + tr("Listen & Remember");
