@@ -16,9 +16,9 @@
    ]},
    {"slug":"etre","name":"Être","description":"To be · Present tense","children":[
     {"name":"Listen & Remember","description":"Tap each word on cue · 0.5× / 1× / 2×","game":"etre-listen"},
-    {"name":"Text Me","description":"Group chat · 3 rounds of 5 replies","game":"etre-text-me"},
+    {"name":"Recognise","description":"Hear the French and match its meaning"},
     {"name":"Recall","description":"Fill in the missing verb"},
-    {"name":"Survive","description":"Complete sentences against the clock"}
+    {"name":"Text Me","description":"One group chat · 10 replies","game":"etre-text-me"}
    ]},
    {"slug":"avoir","name":"Avoir","description":"To have · Present tense","children":[
     {"name":"Listen & Repeat","description":"French then English · 60 seconds at 1×","game":"avoir-listen"}

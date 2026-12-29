@@ -17,6 +17,8 @@ function hint(q:{form:string,reply:string}){
  if(q.reply.startsWith('L’entrée'))return 'L’entrée is singular. Like elle, it takes est.'
  if(q.reply.includes('la musique est'))return 'La musique is singular. Like elle, it takes est.'
  if(q.reply.includes('il est neuf'))return 'To tell the time, say il est.'
+ if(/^(La porte|Oui, le cours)/.test(q.reply))return 'A singular noun takes est.'
+ if(/^(Les musiciens|Les lunettes|Oui, les lumières)/.test(q.reply))return 'A plural noun takes sont.'
  return hints[q.form]
 }
 const people=['Camille','Lucas','Léa','Hugo']
@@ -26,23 +28,8 @@ const exchanges=scenes.map((scene,i)=>scene.map(([who,fr,en,line,meaning],j)=>{
  return {who,fr,en,form,meaning,topic:topics[i],clip:'./audio/chat-'+i+'-'+j+'-',
   draft:line.replace('['+form+']','___'),reply:line.replace(/[\[\]]/g,'')}
 }))
-const rounds=3,perRound=5
 function deal(previous:string[]){
- // Keep follow-ups together and include all six forms in every game.
- const order=shuffled(exchanges)
- const sets:typeof exchanges[]=[]
- function collect(from:number,picked:typeof exchanges){
-  if(picked.length===rounds){
-   if(new Set(picked.flat().map(q=>q.form)).size===forms.length)sets.push(picked)
-   return
-  }
-  for(let i=from;i<order.length;i++)collect(i+1,[...picked,order[i]])
- }
- collect(0,[])
- const fresh=sets.filter(set=>set.some(scene=>!previous.includes(scene[0].topic)))
- const chosen=shuffled(fresh.length?fresh:sets)[0]
- const first=shuffled(chosen.filter(scene=>scene[0].topic!==previous[0]))[0]
- return [first,...shuffled(chosen.filter(scene=>scene!==first))].flat()
+ return shuffled(exchanges.filter(scene=>scene[0].topic!==previous[0]))[0]
 }
 export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
  const get=(key:string)=>document.querySelector<HTMLElement>('#'+key)!
@@ -51,7 +38,7 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
  let previous:string[]=[],timer:number|undefined
  try{
   const saved=JSON.parse(localStorage.getItem(storageKey)||'null')
-  if(Array.isArray(saved)&&[5,rounds].includes(saved.length)&&saved.every(x=>topics.includes(x)))previous=saved
+  if(Array.isArray(saved)&&[1,3,5].includes(saved.length)&&saved.every(x=>topics.includes(x)))previous=saved
  }catch{/* Keep the last selection in memory if storage is blocked. */}
  const audio=boardAudio(volume,status,()=>{
   if(locked)queueNext(1800)
@@ -99,21 +86,14 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
   const q=deck[answers.length]
   locked=false
   advance.hidden=true
-  const round=Math.floor(answers.length/perRound)+1
-  const reply=answers.length%perRound+1
-  if(reply===1){
-   thread.replaceChildren()
-   part(thread,'div','Round '+round+' · '+q.topic,'topic')
-  }
+  if(!answers.length)part(thread,'div',q.topic,'topic')
   bubble(false)
   if(answers.length)audio.ring()
-  get('chatCount').textContent='Round '+round+'/'+rounds+' · Reply '+reply+'/'+perRound
+  get('chatCount').textContent='Reply '+(answers.length+1)+' / '+deck.length
   get('draft').textContent=q.draft
   get('gloss').textContent=q.meaning
   options.replaceChildren()
-  const count=[3,4,6][round-1]
-  options.className=count===4?'four':''
-  const choices=shuffled([q.form,...shuffled(forms.filter(x=>x!==q.form)).slice(0,count-1)])
+  const choices=shuffled([q.form,...shuffled(forms.filter(x=>x!==q.form)).slice(0,2)])
   choices.forEach(choice=>{
    const btn=part(options,'button',choice)
    btn.lang='fr'
@@ -164,7 +144,7 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
   for(const q of missed.length?missed:deck){
    const item=part(review,'button','')
    const index=deck.indexOf(q)
-   part(item,'small','Round '+(Math.floor(index/perRound)+1)+' · '+q.topic+(missed.length?' · '+answers[index]+' → '+q.form:''))
+   part(item,'small','Reply '+(index+1)+(missed.length?' · '+answers[index]+' → '+q.form:''))
    part(item,'span',q.reply).lang='fr'
    if(english)part(item,'small',q.meaning)
    item.onclick=()=>{metrics.replay();audio.pronounce(q.clip+'1.wav')}
@@ -178,7 +158,7 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
   metrics.start()
   audio.start()
   deck=deal(previous);answers=[]
-  previous=deck.filter((_,i)=>i%perRound===0).map(q=>q.topic)
+  previous=[deck[0].topic]
   try{localStorage.setItem(storageKey,JSON.stringify(previous))}catch{/* Session only. */}
   advance.onclick=null
   get('chatBox').hidden=false;get('chatResults').hidden=true
