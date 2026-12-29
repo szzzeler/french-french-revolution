@@ -58,9 +58,9 @@ export function swipeIt(next:()=>{label:string,run:()=>void},volume:()=>number){
    else show()
   },ms)
  }
- function speak(){
+ function speak(delay=0){
   cancel()
-  audio.pronounce(deck[index].clip,undefined,()=>schedule(feedbackDelay))
+  audio.pronounce(deck[index].clip,undefined,()=>schedule(feedbackDelay),delay)
  }
  function choose(right:boolean){
   if(phase!=='question')return
@@ -68,7 +68,7 @@ export function swipeIt(next:()=>{label:string,run:()=>void},volume:()=>number){
   const q=deck[index],hit=q.right===right
   if(!hit)misses.push(q)
   metrics.answer(hit)
-  audio.zap(hit)
+  const delay=audio.verdict(hit)
   card.className=right?'flyRight':'flyLeft'
   get('swChoices').hidden=get('swInstruction').hidden=true
   feedback.hidden=false
@@ -84,7 +84,7 @@ export function swipeIt(next:()=>{label:string,run:()=>void},volume:()=>number){
   get('swTip').textContent='With “'+q.subject+'”, use “'+q.verb+'”.'
   get('swHits').textContent=(index+1-misses.length)+' correct'
   get('swProgress').style.setProperty('width',100*(index+1)/deck.length+'%')
-  speak()
+  speak(delay)
  }
  function finish(){
   phase='results'
@@ -95,17 +95,37 @@ export function swipeIt(next:()=>{label:string,run:()=>void},volume:()=>number){
   get('swResults').hidden=false
   get('swScore').textContent=score+'%'
   get('swScore').focus()
-  get('swSummary').textContent=hits+' of '+deck.length+' correct · '+(misses.length?'Review your misses':'Perfect! Replay the phrases')
-  review.replaceChildren()
-  for(const q of misses.length?misses:deck){
-   const button=document.createElement('button')
-   const label=document.createElement('small')
-   label.textContent=(q.right?'Correct as shown':'Card showed “'+q.text+'”')+' · '+q.meaning
-   button.textContent='▶ '+q.phrase
-   button.append(label)
-   button.onclick=()=>{metrics.replay();audio.pronounce(q.clip)}
-   review.append(button)
+  const filter=get('swFilter')
+  filter.hidden=!misses.length||!hits
+  let all=!misses.length
+  function renderReview(){
+   get('swSummary').textContent=hits+' of '+deck.length+' correct · '+(all?'All answers':'Mistakes only')
+   filter.textContent=all?'Show mistakes only':'Show all answers'
+   review.replaceChildren()
+   review.scrollTop=0
+   deck.forEach((q,i)=>{
+    const missed=misses.includes(q)
+    if(!all&&!missed)return
+    const button=document.createElement('button')
+    button.className=missed?'swWrong':'swRight'
+    const icon=document.createElement('span')
+    icon.textContent=missed?'✕':'✓'
+    icon.setAttribute('aria-label',missed?'Missed':'Answered correctly')
+    const phrase=document.createElement('span')
+    phrase.lang='fr'
+    phrase.textContent=q.phrase
+    const label=document.createElement('small')
+    label.textContent='Card '+(i+1)+' · '+(q.right?'Correct as shown':'Shown as “'+q.text+'”')+' · '+q.meaning
+    const play=document.createElement('span')
+    play.textContent='▶'
+    play.setAttribute('aria-label','Replay')
+    button.append(icon,phrase,label,play)
+    button.onclick=()=>{metrics.replay();audio.pronounce(q.clip)}
+    review.append(button)
+   })
   }
+  filter.onclick=()=>{all=!all;renderReview()}
+  renderReview()
   const action=next()
   get('swNext').textContent=action.label
   get('swNext').onclick=action.run

@@ -543,3 +543,10 @@ button:not(.coin){border-radius:5px!important}
  #swFeedback{animation:chatPop .22s backwards}
 }
 @keyframes swOut{from{opacity:1}to{opacity:0;transform:translateX(var(--exit)) rotate(8deg)}}
+#swipe #swFilter{margin:0 0 12px;color:var(--acid);font-size:15px}
+#swReview button{display:grid;grid-template-columns:22px 1fr 18px;align-items:center;column-gap:8px}
+#swReview button.swWrong{border:2px solid #ff858e;background:#2e1116}
+#swReview button span:first-child{grid-row:1/3;color:var(--acid);font-size:21px}
+#swReview button.swWrong span:first-child{color:#ff919a}
+#swReview small{grid-column:2;font-weight:400}
+#swReview button span:last-child{grid-column:3;grid-row:1/3;color:var(--acid)}

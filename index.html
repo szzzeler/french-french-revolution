@@ -543,6 +543,13 @@ button:not(.coin){border-radius:5px!important}
  #swFeedback{animation:chatPop .22s backwards}
 }
 @keyframes swOut{from{opacity:1}to{opacity:0;transform:translateX(var(--exit)) rotate(8deg)}}
+#swipe #swFilter{margin:0 0 12px;color:var(--acid);font-size:15px}
+#swReview button{display:grid;grid-template-columns:22px 1fr 18px;align-items:center;column-gap:8px}
+#swReview button.swWrong{border:2px solid #ff858e;background:#2e1116}
+#swReview button span:first-child{grid-row:1/3;color:var(--acid);font-size:21px}
+#swReview button.swWrong span:first-child{color:#ff919a}
+#swReview small{grid-column:2;font-weight:400}
+#swReview button span:last-child{grid-column:3;grid-row:1/3;color:var(--acid)}
 </style></head>
 <body>
 <button id="beatSwitch" hidden aria-label="Mute background music" title="Mute background music">
@@ -581,7 +588,7 @@ button:not(.coin){border-radius:5px!important}
 <div id="swChoices"><button id="swLeft">✕ Incorrect</button><button id="swRight">✓ Correct</button></div>
 <div id="swInstruction">Swipe, tap a button or use the ← and → keys.</div>
 </div>
-<div id="swResults" hidden><strong id="swScore" tabindex="-1"></strong><div id="swSummary"></div><div id="swReview"></div><button id="swNext"></button></div>
+<div id="swResults" hidden><strong id="swScore" tabindex="-1"></strong><div id="swSummary"></div><button id="swFilter" aria-controls="swReview" hidden></button><div id="swReview"></div><button id="swNext"></button></div>
 </section>
 <section id="chat"  hidden aria-label="Text Me">
 <div class="tag">Être · Stage 04</div>
@@ -1926,7 +1933,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       for (const voice of voices.splice(0))
         voice.stop();
     }
-    async function pronounce(clip2, cue, done) {
+    async function pronounce(clip2, cue, done, delay = 0) {
       stop();
       const token = request;
       try {
@@ -1939,7 +1946,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         const gain = ctx2.createGain();
         gain.gain.value = volume();
         const starts = [];
-        let time = ctx2.currentTime;
+        let time = ctx2.currentTime + delay;
         for (const buffer of buffers) {
           const voice = ctx2.createBufferSource();
           voices.push(voice);
@@ -2030,7 +2037,27 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       osc.start(t);
       osc.stop(t + 0.2);
     }
-    return { start: start2, finish, leave, pronounce, stop, ring, zap, setMusic, unlock, startBeat };
+    function verdict2(hit) {
+      const ctx2 = context;
+      if (!ctx2)
+        return 0;
+      void ctx2.resume().catch(() => {
+      });
+      const now = ctx2.currentTime;
+      const tones = hit ? [660, 990] : [310, 185];
+      tones.forEach((hz, i) => {
+        const osc = ctx2.createOscillator(), gain = ctx2.createGain(), t = now + i * 0.115;
+        osc.type = hit ? "sine" : "triangle";
+        osc.frequency.value = hz;
+        gain.gain.setValueAtTime(Math.max(1e-4, volume() * (hit ? 0.17 : 0.23)), t);
+        gain.gain.exponentialRampToValueAtTime(1e-4, t + (i ? 0.24 : 0.16));
+        osc.connect(gain).connect(ctx2.destination);
+        osc.start(t);
+        osc.stop(t + 0.25);
+      });
+      return 0.32;
+    }
+    return { start: start2, finish, leave, pronounce, stop, ring, zap, verdict: verdict2, setMusic, unlock, startBeat };
   }
 
   // passport.ts
@@ -2614,9 +2641,9 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           show2();
       }, ms);
     }
-    function speak() {
+    function speak(delay = 0) {
       cancel();
-      audio.pronounce(deck[index].clip, void 0, () => schedule(feedbackDelay));
+      audio.pronounce(deck[index].clip, void 0, () => schedule(feedbackDelay), delay);
     }
     function choose(right) {
       if (phase !== "question")
@@ -2626,7 +2653,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       if (!hit)
         misses.push(q);
       metrics.answer(hit);
-      audio.zap(hit);
+      const delay = audio.verdict(hit);
       card.className = right ? "flyRight" : "flyLeft";
       get("swChoices").hidden = get("swInstruction").hidden = true;
       feedback.hidden = false;
@@ -2641,7 +2668,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       get("swTip").textContent = "With \u201C" + q.subject + "\u201D, use \u201C" + q.verb + "\u201D.";
       get("swHits").textContent = index + 1 - misses.length + " correct";
       get("swProgress").style.setProperty("width", 100 * (index + 1) / deck.length + "%");
-      speak();
+      speak(delay);
     }
     function finish() {
       phase = "results";
@@ -2653,20 +2680,44 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       get("swResults").hidden = false;
       get("swScore").textContent = score + "%";
       get("swScore").focus();
-      get("swSummary").textContent = hits + " of " + deck.length + " correct \xB7 " + (misses.length ? "Review your misses" : "Perfect! Replay the phrases");
-      review.replaceChildren();
-      for (const q of misses.length ? misses : deck) {
-        const button = document.createElement("button");
-        const label = document.createElement("small");
-        label.textContent = (q.right ? "Correct as shown" : "Card showed \u201C" + q.text + "\u201D") + " \xB7 " + q.meaning;
-        button.textContent = "\u25B6 " + q.phrase;
-        button.append(label);
-        button.onclick = () => {
-          metrics.replay();
-          audio.pronounce(q.clip);
-        };
-        review.append(button);
+      const filter = get("swFilter");
+      filter.hidden = !misses.length || !hits;
+      let all = !misses.length;
+      function renderReview() {
+        get("swSummary").textContent = hits + " of " + deck.length + " correct \xB7 " + (all ? "All answers" : "Mistakes only");
+        filter.textContent = all ? "Show mistakes only" : "Show all answers";
+        review.replaceChildren();
+        review.scrollTop = 0;
+        deck.forEach((q, i) => {
+          const missed = misses.includes(q);
+          if (!all && !missed)
+            return;
+          const button = document.createElement("button");
+          button.className = missed ? "swWrong" : "swRight";
+          const icon = document.createElement("span");
+          icon.textContent = missed ? "\u2715" : "\u2713";
+          icon.setAttribute("aria-label", missed ? "Missed" : "Answered correctly");
+          const phrase = document.createElement("span");
+          phrase.lang = "fr";
+          phrase.textContent = q.phrase;
+          const label = document.createElement("small");
+          label.textContent = "Card " + (i + 1) + " \xB7 " + (q.right ? "Correct as shown" : "Shown as \u201C" + q.text + "\u201D") + " \xB7 " + q.meaning;
+          const play2 = document.createElement("span");
+          play2.textContent = "\u25B6";
+          play2.setAttribute("aria-label", "Replay");
+          button.append(icon, phrase, label, play2);
+          button.onclick = () => {
+            metrics.replay();
+            audio.pronounce(q.clip);
+          };
+          review.append(button);
+        });
       }
+      filter.onclick = () => {
+        all = !all;
+        renderReview();
+      };
+      renderReview();
       const action = next();
       get("swNext").textContent = action.label;
       get("swNext").onclick = action.run;

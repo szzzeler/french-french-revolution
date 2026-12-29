@@ -1081,7 +1081,19 @@ for(const mistakes of [3,0]){
  assert.ok(valid===7||valid===8)
  assert.equal(nodes['#swScore'].textContent,mistakes?'80%':'100%')
  assert.equal(nodes['#swReview'].children.length,mistakes||15)
- nodes['#swReview'].children[0].click();await settle()
+ const filter=nodes['#swFilter'],review=nodes['#swReview']
+ assert.equal(filter.hidden,!mistakes)
+ if(mistakes){
+  assert.equal(filter.textContent,'Show all answers')
+  assert.ok(review.children.every(b=>b.className==='swWrong'&&b.children[0].textContent==='✕'))
+  filter.click()
+  assert.equal(review.children.length,15)
+  assert.equal(review.children.filter(b=>b.className==='swRight').length,12)
+  assert.equal(filter.textContent,'Show mistakes only')
+  filter.click()
+  assert.equal(review.children.length,3)
+ }
+ review.children[0].click();await settle()
 }
 nodes['#swNext'].click()
 assert.equal(keyboard.location.hash,'#etre-text-me')

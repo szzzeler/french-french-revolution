@@ -52,7 +52,7 @@ export function boardAudio(volume:()=>number,message:HTMLElement,onError:()=>voi
   clearCue?.();clearCue=undefined
   for(const voice of voices.splice(0))voice.stop()
  }
- async function pronounce(clip:string|string[],cue?:(index:number)=>void,done?:()=>void){
+ async function pronounce(clip:string|string[],cue?:(index:number)=>void,done?:()=>void,delay=0){
   stop()
   const token=request
   try{
@@ -64,7 +64,7 @@ export function boardAudio(volume:()=>number,message:HTMLElement,onError:()=>voi
    const gain=ctx.createGain()
    gain.gain.value=volume()
    const starts:number[]=[]
-   let time=ctx.currentTime
+   let time=ctx.currentTime+delay
    for(const buffer of buffers){
     const voice=ctx.createBufferSource()
     voices.push(voice)
@@ -128,5 +128,23 @@ export function boardAudio(volume:()=>number,message:HTMLElement,onError:()=>voi
   gain.gain.exponentialRampToValueAtTime(.0001,t+.18)
   osc.connect(gain).connect(ctx.destination);osc.start(t);osc.stop(t+.2)
  }
- return {start,finish,leave,pronounce,stop,ring,zap,setMusic,unlock,startBeat}
+ // Leave a short gap before the spoken answer so the cue stays distinct.
+ function verdict(hit:boolean){
+  const ctx=context
+  if(!ctx)return 0
+  void ctx.resume().catch(()=>{})
+  const now=ctx.currentTime
+  const tones=hit?[660,990]:[310,185]
+  tones.forEach((hz,i)=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain(),t=now+i*.115
+   osc.type=hit?'sine':'triangle'
+   osc.frequency.value=hz
+   gain.gain.setValueAtTime(Math.max(.0001,volume()*(hit?.17:.23)),t)
+   gain.gain.exponentialRampToValueAtTime(.0001,t+(i?.24:.16))
+   osc.connect(gain).connect(ctx.destination)
+   osc.start(t);osc.stop(t+.25)
+  })
+  return .32
+ }
+ return {start,finish,leave,pronounce,stop,ring,zap,verdict,setMusic,unlock,startBeat}
 }
