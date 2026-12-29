@@ -669,6 +669,46 @@ button:not(.coin){border-radius:5px!important}
  @keyframes memFlip{from{transform:scaleX(.1)}}
  @keyframes memClear{65%{transform:scale(.96);opacity:1}to{opacity:0;transform:scale(.5)}}
 }
+#blaster{width:min(92vw,570px);padding:16px 0;text-align:left}
+#blaster .connect-head strong{font-size:clamp(23px,7.5vw,52px)}
+#blaster button{font:bold clamp(13px,3.6vw,16px) Arial;min-height:42px;border:1px solid #65685b;background:#151613;padding:8px 10px;touch-action:manipulation}
+#duckStats{display:flex;justify-content:space-between;text-transform:uppercase;margin-top:16px;color:var(--acid)}
+#duckPrompt{text-align:center;font:italic 900 clamp(34px,9vw,56px)/1.05 Arial;letter-spacing:-.05em}
+#duckHint{text-align:center;font:bold clamp(13px,3.5vw,17px)/1.3 Arial;margin:8px 0 14px;text-shadow:0 1px 3px black}
+#pond{border-radius:12px;background:linear-gradient(#142020,#101416);border:1px solid #515b52;overflow:hidden;cursor:crosshair}
+.duckLane{position:relative;height:clamp(82px,14svh,126px);background:radial-gradient(#bcecee22 1px,transparent 1px) center/16px 16px;isolation:isolate}
+.duckLane:after{content:'';position:absolute;pointer-events:none;inset:auto 0 0;height:14%;background:radial-gradient(ellipse at bottom,#327381 68%,transparent 72%) 0 0/32px 100%;border-bottom:5px solid #327381}
+.duckLane:nth-child(2):after{filter:hue-rotate(18deg) brightness(1.2)}
+.duckLane>span{position:absolute;left:8px;top:40%;padding:3px 5px;border:1px solid #748589;border-radius:4px;color:#d6e2de;background:#101416}
+#pond button{position:absolute;bottom:3%;left:10%;width:min(35%,22svh,186px);height:97%;padding:0;border:0;background:none;cursor:crosshair;color:#ffce44;animation:duckSwim var(--pace) linear var(--start) infinite alternate}
+#pond svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:duckTurn calc(2 * var(--pace)) steps(1,end) var(--start) infinite}
+#pond button span{position:absolute;top:65%;left:50%;transform:translate(-50%,-50%);padding:3px 10px;border-radius:18px;background:#101210;color:white;font:900 clamp(17px,4.6vw,24px)/1.05 Arial}
+#pond .duckLane:nth-child(2) button{animation-direction:alternate-reverse}
+#pond .duckLane:nth-child(2) svg{animation-delay:calc(var(--start) - var(--pace))}
+#pond.still :is(button,svg){animation-play-state:paused;cursor:default}
+#pond button:focus-visible{outline:2px dashed white;animation-play-state:paused}
+#pond button:hover svg{filter:drop-shadow(0 0 4px white)}
+#blaster .bullseye{color:var(--acid);border-color:var(--acid)}
+#blaster .offTarget{color:#ff9298;border-color:#ff9298}
+#pond button:is(.bullseye,.offTarget) span{color:inherit}
+#pond button:is(.bullseye,.offTarget) span:before{content:'✓ ';font-size:.7em}
+#pond button.offTarget span:before{content:'✕ '}
+#pond button.bullseye svg{filter:drop-shadow(0 0 6px #daff0099)}
+@keyframes duckSwim{to{left:calc(96% - min(35%,22svh,186px))}}
+@keyframes duckTurn{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@media(prefers-reduced-motion:reduce){
+ #pond :is(button,svg){animation:none}
+ #pond .duckLane:nth-child(2) button{left:55%}
+ #pond .duckLane:nth-child(3) button{left:32%}
+}
+#duckResults{margin-top:16px;font:16px/1.6 Arial}
+#duckScore{font-size:clamp(64px,18vw,100px);color:var(--acid)}
+#duckSummary{font-weight:bold}
+#duckFilter{margin-top:12px}
+#duckReview{display:grid;gap:7px;margin:12px 0;max-height:38svh;overflow:auto}
+#duckReview button{text-align:left}
+#duckReview button.offTarget{background:#35161b}
+#blaster #duckNext{width:100%;background:var(--acid);color:black}
 </style></head>
 <body>
 <button id="beatSwitch" hidden aria-label="Mute background music" title="Mute background music">
@@ -694,6 +734,22 @@ button:not(.coin){border-radius:5px!important}
 <button id="speed0">0.5×</button><button id="speed1" aria-pressed="true">1×</button><button id="speed2">2×</button>
 </div>
 <button id="start">▶ &nbsp; Start track</button></section>
+<section id="blaster" hidden aria-label="Avoir Blaster">
+<div class="tag">Avoir · Stage 04</div>
+<div class="connect-head"><strong role="heading" aria-level="1">Avoir Blaster</strong><button id="duckRestart" class="restart">Restart</button></div>
+<div id="duckPlay">
+<div id="duckStats"><span id="duckCount"></span><span id="duckHits"></span><span id="duckCombo"></span></div>
+<progress id="duckBar" max="18" value="0" aria-label="Shots taken"></progress>
+<div id="duckPrompt" lang="fr"><span id="duckSubject"></span><b id="duckVerb"></b></div>
+<div id="duckHint" role="status"></div>
+<div id="pond"></div>
+</div>
+<div id="duckResults" hidden>
+<strong id="duckScore" tabindex="-1"></strong>
+<div id="duckSummary"></div>
+<div>Tap a pair to hear it again.</div>
+<button id="duckFilter"></button><div id="duckReview"></div><button id="duckNext"></button>
+</div></section>
 <section id="memory" hidden aria-label="Memory Match">
 <div class="tag">Avoir · Stage 03</div>
 <div class="connect-head"><strong role="heading" aria-level="1">Memory Match</strong><button id="memRestart" class="restart">Restart</button></div>
@@ -897,7 +953,8 @@ button:not(.coin){border-radius:5px!important}
         { slug: "avoir", name: "Avoir", description: "To have \xB7 Present tense", children: [
           { name: "Listen & Repeat", description: "French then English \xB7 60 seconds at 1\xD7", game: "avoir-listen" },
           { name: "What\u2019s in My Bag?", description: "Choose the right form of avoir \xB7 10 rounds", game: "avoir-bag" },
-          { name: "Memory Match", description: "Flip and match pronouns with avoir \xB7 60 seconds", game: "avoir-memory" }
+          { name: "Memory Match", description: "Flip and match pronouns with avoir \xB7 60 seconds", game: "avoir-memory" },
+          { name: "Avoir Blaster", description: "Shoot the duck with the matching verb \xB7 18 shots", game: "avoir-blaster" }
         ] }
       ] },
       { name: "Intermediate", description: "More complex grammar" }
@@ -917,9 +974,9 @@ button:not(.coin){border-radius:5px!important}
     for (const lesson of level.children || []) {
       const lesson_id = lesson.slug;
       screens.set(lesson_id, { page_id: lesson_id, level_id, lesson_id });
-      for (const stage2 of lesson.children) {
-        if ("game" in stage2 && stage2.game)
-          screens.set(stage2.game, { page_id: stage2.game, level_id, lesson_id, stage_id: stage2.game });
+      for (const stage3 of lesson.children) {
+        if ("game" in stage3 && stage3.game)
+          screens.set(stage3.game, { page_id: stage3.game, level_id, lesson_id, stage_id: stage3.game });
       }
     }
   }
@@ -1536,7 +1593,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   function speedPicker(update) {
     const panel = document.querySelector("#speeds");
     const buttons = rates.map((_, i) => document.querySelector("#speed" + i));
-    let stage2 = "", current = 1;
+    let stage3 = "", current = 1;
     function choose(rate) {
       buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(rates[i] === rate)));
       current = rate;
@@ -1549,16 +1606,16 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         metrics.speed(rates[i]);
       choose(rates[i]);
       try {
-        localStorage.setItem("ffr.speed." + stage2, String(rates[i]));
+        localStorage.setItem("ffr.speed." + stage3, String(rates[i]));
       } catch {
       }
     });
     return {
       open(id) {
-        stage2 = id;
+        stage3 = id;
         let rate = 1;
         try {
-          rate = Number(localStorage.getItem("ffr.speed." + stage2));
+          rate = Number(localStorage.getItem("ffr.speed." + stage3));
         } catch {
         }
         choose(rate === 0.5 || rate === 2 ? rate : 1);
@@ -1745,6 +1802,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       menu.hidden = !!mode;
       get("beatSwitch").hidden = !mode;
       get("track").hidden = get("transport").hidden = !mode || !!mode.board;
+      get("blaster").hidden = mode?.board !== "blaster";
       get("memory").hidden = mode?.board !== "memory";
       get("bag").hidden = mode?.board !== "bag";
       get("trust").hidden = mode?.board !== "trust";
@@ -1835,7 +1893,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         }
         for (const [ji, lesson] of (level.children || []).entries()) {
           const stageId2 = activeStage(target);
-          const si = lesson.children.findIndex((stage2) => "game" in stage2 && stage2.game === stageId2);
+          const si = lesson.children.findIndex((stage3) => "game" in stage3 && stage3.game === stageId2);
           if (lesson.slug !== target && si < 0)
             continue;
           path.push(catalog_default, level, lesson);
@@ -1906,9 +1964,9 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     return copy;
   }
   var openings = /* @__PURE__ */ new Map();
-  function freshOpening(stage2, deck, key2, count2 = 1) {
-    const storageKey = "ffr.opening." + stage2;
-    let previous2 = openings.get(stage2);
+  function freshOpening(stage3, deck, key2, count2 = 1) {
+    const storageKey = "ffr.opening." + stage3;
+    let previous2 = openings.get(stage3);
     if (previous2 === void 0) {
       try {
         previous2 = localStorage.getItem(storageKey) ?? void 0;
@@ -1922,7 +1980,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         [deck[0], deck[other]] = [deck[other], deck[0]];
     }
     const current = signature();
-    openings.set(stage2, current);
+    openings.set(stage3, current);
     try {
       localStorage.setItem(storageKey, current);
     } catch {
@@ -1940,9 +1998,9 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
 
   // spell.ts
   var lastNames = /* @__PURE__ */ new Map();
-  function nameDeck(stage2 = "spell") {
-    const previousKey = "ffr." + stage2 + ".previous";
-    let previous2 = lastNames.get(stage2) ?? [];
+  function nameDeck(stage3 = "spell") {
+    const previousKey = "ffr." + stage3 + ".previous";
+    let previous2 = lastNames.get(stage3) ?? [];
     if (!previous2.length)
       try {
         previous2 = (localStorage.getItem(previousKey) || "").split(",");
@@ -1953,7 +2011,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       const fresh = group.filter((name) => !previous2.includes(name));
       return shuffled(fresh.length >= count2 ? fresh : group).slice(0, count2);
     });
-    lastNames.set(stage2, deck);
+    lastNames.set(stage3, deck);
     try {
       localStorage.setItem(previousKey, deck.join(","));
     } catch {
@@ -3004,8 +3062,169 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     } };
   }
 
+  // blaster.ts
+  var stage = "avoir-blaster";
+  var prompts = pairs.map(([phrase], id) => {
+    const [subject, verb] = phrase.split(" ");
+    return { id, phrase, subject: id === 0 ? "J\u2019" : subject + " ", verb: id === 0 ? "ai" : verb, clip: "./audio/avoir-" + id + "-0.wav" };
+  });
+  var forms2 = [...new Set(prompts.map((p) => p.verb))];
+  function deal3() {
+    const first = freshOpening(stage, shuffled(prompts), (p) => p.subject);
+    const second = shuffled(prompts);
+    if (first[first.length - 1] === second[0])
+      second.push(second.shift());
+    return first.concat(second).map((q) => ({ ...q, options: shuffled([q.verb, ...shuffled(forms2.filter((v) => v !== q.verb)).slice(0, 2)]) }));
+  }
+  var duckArt = `<svg aria-hidden="true" viewBox="0 0 148 92" stroke="#11140d" stroke-width="3" stroke-linejoin="round">
+<path fill="currentColor" d="M7 39Q25 52 48 42Q60 38 79 40C67 23 78 5 98 5C122 4 128 26 119 41Q141 71 107 84H43Q9 81 7 39Z"/>
+<path fill="#ff9044" d="M117 26Q131 30 143 25Q142 43 118 39L112 33Z"/>
+<circle cx="103" cy="22" r="6" fill="#10120c"/><circle cx="105" cy="20" r="2" fill="white" stroke="none"/>
+<path d="M31 48Q13 52 28 71Q40 84 84 74" fill="none" opacity=".35"/>
+<path d="M80 17Q87 7 98 10" stroke="white" stroke-linecap="round" fill="none" opacity=".8"/>
+</svg>`;
+  function blasterGame(next, volume) {
+    const get = (id) => document.querySelector("#" + id);
+    const pond = get("pond"), hint3 = get("duckHint");
+    const audio = boardAudio(volume, hint3, () => {
+    });
+    let deck = [], answers = [], buttons = [];
+    let phase = "off", hits = 0, combo = 0, best2 = 0, timer;
+    function stats() {
+      get("duckHits").textContent = "Hits " + hits;
+      get("duckCombo").textContent = "Combo " + combo;
+      get("duckBar").value = answers.length;
+    }
+    function ask() {
+      phase = "aim";
+      const q = deck[answers.length];
+      get("duckCount").textContent = "Shot " + (answers.length + 1) + " / " + deck.length;
+      get("duckSubject").textContent = q.subject;
+      get("duckVerb").textContent = "___";
+      hint3.className = "";
+      hint3.textContent = "Shoot the matching verb. Tap a duck or press 1\u20133.";
+      pond.className = "";
+      pond.replaceChildren();
+      buttons = q.options.map((verb, i) => {
+        const lane = document.createElement("div");
+        lane.className = "duckLane";
+        lane.style.setProperty("--pace", 5.4 - answers.length * 0.13 + i * 0.18 + "s");
+        lane.style.setProperty("--start", -Math.random() * 5 + "s");
+        const key2 = document.createElement("span");
+        key2.textContent = String(i + 1);
+        const b = document.createElement("button");
+        b.setAttribute("aria-keyshortcuts", String(i + 1));
+        b.setAttribute("aria-label", verb + ", " + (i + 1));
+        b.lang = "fr";
+        b.innerHTML = duckArt;
+        const label = document.createElement("span");
+        label.textContent = verb;
+        b.append(label);
+        b.onclick = () => shoot(i);
+        lane.append(key2);
+        lane.append(b);
+        pond.append(lane);
+        return b;
+      });
+    }
+    function shoot(i) {
+      if (phase !== "aim")
+        return;
+      phase = "feedback";
+      const q = deck[answers.length], pick = q.options[i], hit = pick === q.verb;
+      answers.push(pick);
+      metrics.answer(hit);
+      if (hit)
+        hits++;
+      combo = hit ? combo + 1 : 0;
+      best2 = Math.max(combo, best2);
+      stats();
+      pond.className = "still";
+      buttons.forEach((b, k) => {
+        b.disabled = true;
+        b.className = q.options[k] === q.verb ? "bullseye" : k === i ? "offTarget" : "dim";
+      });
+      get("duckVerb").textContent = q.verb;
+      hint3.className = hit ? "bullseye" : "offTarget";
+      hint3.textContent = hit ? "\u2713 Nice shot! " + q.phrase + "." : "\u2715 You picked \u201C" + pick + "\u201D. Use \u201C" + q.phrase + "\u201D.";
+      audio.zap(hit);
+      audio.pronounce(q.clip, void 0, void 0, 0.2);
+      timer = window.setTimeout(() => answers.length === deck.length ? finish() : ask(), hit ? 1650 : 2450);
+    }
+    function finish() {
+      phase = "results";
+      audio.finish();
+      const score = Math.round(100 * hits / deck.length);
+      saveScore(stage, score);
+      get("duckPlay").hidden = true;
+      get("duckResults").hidden = false;
+      get("duckScore").textContent = score + "%";
+      get("duckScore").focus();
+      get("duckSummary").textContent = hits + " / " + deck.length + " hits \xB7 Best combo " + best2;
+      const filter = get("duckFilter"), review = get("duckReview");
+      let all = hits === deck.length;
+      filter.hidden = all || !hits;
+      function render() {
+        filter.textContent = all ? "Show mistakes only" : "Show all answers";
+        review.replaceChildren();
+        review.scrollTop = 0;
+        deck.forEach((q, i) => {
+          const hit = answers[i] === q.verb;
+          if (hit && !all)
+            return;
+          const item = document.createElement("button");
+          item.className = hit ? "bullseye" : "offTarget";
+          item.textContent = (hit ? "\u2713 " : "\u2715 ") + (i + 1) + " \xB7 " + (hit ? "" : "Your pick \xB7 " + answers[i] + " \u2192 ");
+          const answer = document.createElement("b");
+          answer.lang = "fr";
+          answer.textContent = q.phrase;
+          item.append(answer);
+          item.onclick = () => {
+            metrics.replay();
+            audio.pronounce(q.clip);
+          };
+          review.append(item);
+        });
+      }
+      filter.onclick = () => {
+        all = !all;
+        render();
+      };
+      render();
+      const action = next();
+      get("duckNext").textContent = action.label;
+      get("duckNext").onclick = action.run;
+    }
+    function enter() {
+      window.clearTimeout(timer);
+      audio.stop();
+      audio.start();
+      metrics.start();
+      deck = deal3();
+      answers = [];
+      hits = combo = best2 = 0;
+      get("duckPlay").hidden = false;
+      get("duckResults").hidden = true;
+      stats();
+      ask();
+    }
+    get("duckRestart").onclick = () => {
+      metrics.restart();
+      enter();
+    };
+    return { board: "blaster", enter, setMusic: audio.setMusic, leave() {
+      phase = "off";
+      window.clearTimeout(timer);
+      audio.leave();
+      return true;
+    }, keydown(e) {
+      if (!e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && /^[1-3]$/.test(e.key))
+        shoot(Number(e.key) - 1);
+    } };
+  }
+
   // memory.ts
-  var stage = "avoir-memory";
+  var stage2 = "avoir-memory";
   var words = pairs.map(([phrase], id) => {
     const [subject, verb] = id === 0 ? ["J\u2019", "ai"] : phrase.split(" ");
     return { subject, verb, phrase, id };
@@ -3125,8 +3344,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       audio.finish();
       const hits = log.filter((x) => x.hit).length;
       const accuracy = log.length ? Math.round(100 * hits / log.length) : 0;
-      saveScore(stage, accuracy);
-      const key2 = "ffr.points." + stage;
+      saveScore(stage2, accuracy);
+      const key2 = "ffr.points." + stage2;
       best = Math.max(points, best);
       try {
         const saved = Number(localStorage.getItem(key2));
@@ -3188,7 +3407,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       get("memPlay").hidden = false;
       get("memResults").hidden = true;
       const omitted = shuffled([2, 3, 4, 7, 8])[0];
-      deck = freshOpening(stage, cards(words.filter((w) => w.id !== omitted).map((w) => w.id)), (c) => c.subject ? words[c.id].subject : words[c.id].verb);
+      deck = freshOpening(stage2, cards(words.filter((w) => w.id !== omitted).map((w) => w.id)), (c) => c.subject ? words[c.id].subject : words[c.id].verb);
       grid2.replaceChildren();
       buttons.length = 0;
       deck.forEach((_, i) => {
@@ -3242,7 +3461,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   }
 
   // bag.ts
-  var forms2 = [...new Set(bag_default.people.map((p) => p[1]))];
+  var forms3 = [...new Set(bag_default.people.map((p) => p[1]))];
   var art = [
     '<path fill="#ffae60" d="M65 76L68 38L87 51Q100 47 113 51L132 38L135 76Q135 104 100 104T65 76Z"/><path d="M83 69v6m34-6v6M96 81h8l-4 4zM74 83l-15-3m15 9-15 3m67-9 15-3m-15 9 15 3"/>',
     '<path fill="#ff666e" d="M100 53C62 32 56 85 81 102Q88 107 100 102C143 122 145 32 100 53Z"/><path fill="#bafa64" d="M100 51Q96 29 125 32Q123 49 100 51L94 34"/>',
@@ -3255,7 +3474,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     '<path fill="#ffdc44" d="M120 34l12 4-3 11Q150 116 61 99L59 92Q115 87 120 34Z"/><path fill="none" d="M78 96Q124 90 125 59"/>',
     '<rect x="75" y="33" width="50" height="80" rx="10" fill="#8ddaff"/><path d="M92 40h16M86 73l16-16m-6 23 17-17" stroke="#fff"/>'
   ];
-  function deal3() {
+  function deal4() {
     const offset = shuffled([0, 3, 6])[0];
     return freshOpening("avoir-bag", shuffled(bag_default.items.map(([noun, en], i) => {
       const j = (i + offset) % bag_default.people.length;
@@ -3268,7 +3487,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         i,
         j,
         clip: "./audio/bag-" + i + "-" + j + ".wav",
-        options: shuffled([verb, ...shuffled(forms2.filter((x) => x !== verb)).slice(0, 3)])
+        options: shuffled([verb, ...shuffled(forms3.filter((x) => x !== verb)).slice(0, 3)])
       };
     })), (q) => String(q.i));
   }
@@ -3403,7 +3622,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       audio.stop();
       audio.start();
       metrics.start();
-      deck = deal3();
+      deck = deal4();
       answers = [];
       get("bagResults").hidden = true;
       for (const id of ["bagBoard", "bagCount", "bagEnglish"])
@@ -3438,7 +3657,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
 
   // trust.ts
   var friends = ["Camille", "Lucas", "L\xE9a", "Hugo", "Noa"];
-  var forms3 = ["suis", "es", "est", "sommes", "\xEAtes", "sont"];
+  var forms4 = ["suis", "es", "est", "sommes", "\xEAtes", "sont"];
   var pool = chat_default.flatMap((scene, i) => scene.flatMap((row, j) => {
     const fr = row[3];
     const match = fr.match(/^(Je|Tu|Il|Elle|Nous|Vous|Ils|Elles) \[(\w+|êtes)\](.+)$/);
@@ -3447,20 +3666,20 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     const [, subject, verb, end2] = match;
     return [{ subject, verb, end: end2, clip: "./audio/chat-" + i + "-" + j + "-1.wav" }];
   }));
-  function deal4() {
-    const verbs3 = freshOpening("etre-trust-issues", shuffled(forms3), (x) => x);
-    const targets = [...verbs3, ...shuffled(forms3).slice(0, 4)];
+  function deal5() {
+    const verbs3 = freshOpening("etre-trust-issues", shuffled(forms4), (x) => x);
+    const targets = [...verbs3, ...shuffled(forms4).slice(0, 4)];
     const positions = shuffled([...friends, ...friends]);
-    const decks = Object.fromEntries(forms3.map((v) => [v, shuffled(pool.filter((q) => q.verb === v))]));
+    const decks = Object.fromEntries(forms4.map((v) => [v, shuffled(pool.filter((q) => q.verb === v))]));
     return targets.map((target, i) => {
-      const others = shuffled(forms3.filter((v) => v !== target));
+      const others = shuffled(forms4.filter((v) => v !== target));
       return friends.map((name) => {
         const right = name === positions[i];
         const verb = right ? target : others.pop();
         const group = decks[verb];
         const q = group.shift();
         group.push(q);
-        const shown = right ? verb : shuffled(forms3.filter((v) => v !== verb))[0];
+        const shown = right ? verb : shuffled(forms4.filter((v) => v !== verb))[0];
         return { ...q, name, right, shown, phrase: q.subject + " " + verb + q.end };
       });
     });
@@ -3599,7 +3818,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       audio.stop();
       audio.start();
       metrics.start();
-      deck = deal4();
+      deck = deal5();
       answers = [];
       get("caseCount").hidden = false;
       get("caseResults").hidden = true;
@@ -4367,7 +4586,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       advance.onclick = action.run;
       result.focus();
     }
-    function deal5() {
+    function deal6() {
       audio.stop();
       result.hidden = true;
       board.hidden = false;
@@ -4456,7 +4675,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           advance.textContent = "Next Round";
           advance.onclick = () => {
             round++;
-            deal5();
+            deal6();
           };
           advance.focus();
         } else
@@ -4555,7 +4774,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       rounds3 = starts.map((start2, i) => deck.slice(start2, starts[i + 1]));
       review.reset();
       round = firstTry = 0;
-      deal5();
+      deal6();
       audio.start();
     }
     get("retryPairs").onclick = () => {
@@ -5700,6 +5919,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       waveFrame = requestAnimationFrame(animateWave);
     draw(waveTime);
   }
+  var blaster = blasterGame(() => finishAction(), () => Number(vol.value) / 100);
   var memory = memoryGame(() => finishAction(), () => Number(vol.value) / 100);
   var bag = bagGame(() => finishAction(), () => Number(vol.value) / 100);
   var trust = trustIssues(() => finishAction(), () => Number(vol.value) / 100);
@@ -5727,6 +5947,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       player.music.gain.value = musicMuted ? 0 : 1;
     connect.setMusic(!musicMuted);
     checkout.setMusic(!musicMuted);
+    blaster.setMusic(!musicMuted);
     memory.setMusic(!musicMuted);
     bag.setMusic(!musicMuted);
     trust.setMusic(!musicMuted);
@@ -5758,6 +5979,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     "numbers-bingo": bingo,
     "numbers-listen": lessonMode("numbers-listen"),
     "alphabet-listen": lessonMode("alphabet-listen"),
+    "avoir-blaster": blaster,
     "avoir-memory": memory,
     "avoir-bag": bag,
     "avoir-listen": lessonMode("avoir-listen"),

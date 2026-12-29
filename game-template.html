@@ -23,6 +23,22 @@
 <button id="speed0">0.5×</button><button id="speed1" aria-pressed="true">1×</button><button id="speed2">2×</button>
 </div>
 <button id="start">▶ &nbsp; Start track</button></section>
+<section id="blaster" hidden aria-label="Avoir Blaster">
+<div class="tag">Avoir · Stage 04</div>
+<div class="connect-head"><strong role="heading" aria-level="1">Avoir Blaster</strong><button id="duckRestart" class="restart">Restart</button></div>
+<div id="duckPlay">
+<div id="duckStats"><span id="duckCount"></span><span id="duckHits"></span><span id="duckCombo"></span></div>
+<progress id="duckBar" max="18" value="0" aria-label="Shots taken"></progress>
+<div id="duckPrompt" lang="fr"><span id="duckSubject"></span><b id="duckVerb"></b></div>
+<div id="duckHint" role="status"></div>
+<div id="pond"></div>
+</div>
+<div id="duckResults" hidden>
+<strong id="duckScore" tabindex="-1"></strong>
+<div id="duckSummary"></div>
+<div>Tap a pair to hear it again.</div>
+<button id="duckFilter"></button><div id="duckReview"></div><button id="duckNext"></button>
+</div></section>
 <section id="memory" hidden aria-label="Memory Match">
 <div class="tag">Avoir · Stage 03</div>
 <div class="connect-head"><strong role="heading" aria-level="1">Memory Match</strong><button id="memRestart" class="restart">Restart</button></div>

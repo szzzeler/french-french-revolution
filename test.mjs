@@ -108,7 +108,7 @@ console.log('Title, levels, lessons, stages, exit and re-entry passed')
 
 nodes['#launch'].onclick()
 for(let depth=0;depth<2;depth++){
- assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?4:15)+" stages played"))
+ assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?4:16)+" stages played"))
  choices()[depth*2].onclick()
 }
 assert.ok(choices()[0].words.includes('Best 100%  ·  Last 50%'))
@@ -1116,7 +1116,7 @@ console.log('Swipe It: swipes, buttons, keys, six forms, replay, scores, review 
 for(const [route,key] of [
  ['alphabet-sound-match'],['alphabet-spell-it','spell.previous'],
  ['alphabet-passport-control','passport.previous'],['alphabet-secret-code'],
- ['avoir-memory'],['avoir-bag'],['etre-trust-issues'],['numbers-connect'],['numbers-checkout'],['numbers-bingo'],['etre-swipe-it'],
+ ['avoir-blaster'],['avoir-memory'],['avoir-bag'],['etre-trust-issues'],['numbers-connect'],['numbers-checkout'],['numbers-bingo'],['etre-swipe-it'],
  ['alphabet-invaders','invaders.lastRun'],['etre-text-me','textMe.lastTopics']
 ]){
  const storageKey='ffr.'+(key||'opening.'+route)
@@ -1130,7 +1130,7 @@ for(const [route,key] of [
   previous=current
  }
 }
-console.log('Fresh openings on five entries for all thirteen non-rhythm games passed')
+console.log('Fresh openings on five entries for all fourteen non-rhythm games passed')
 keyboard.location.hash='#etre-trust-issues';keyboard.onhashchange()
 const trustedForms=Object.fromEntries(pairs.map(([phrase])=>phrase.split(' ')))
 for(const errors of [3,0]){
@@ -1251,8 +1251,45 @@ advanceMemory(1500);wrong.click();bad.click()
 assert.match(wrong.className,/miss/)
 advanceMemory(60000)
 assert.equal(nodes['#memReview'].children.length,1)
-assert.equal(nodes['#memNext'].textContent,'Back to Menu')
+assert.equal(nodes['#memNext'].textContent,'Next Stage')
 nodes['#memNext'].click()
 assert.equal(nodes['#memory'].hidden,true)
 assert.equal(tasks.size,0)
 console.log('Memory Match: preview, 8 matches, combo, refill, restart, timeout, review and routing passed')
+assert.equal(keyboard.location.hash,'#avoir-blaster')
+const duckForms={...targets,On:'a'}
+const duckCounts={}
+const ducks=()=>nodes['#pond'].children.map(lane=>lane.children[1])
+ducks()[0].click()
+nodes['#duckRestart'].click()
+assert.equal(tasks.size,0)
+for(let i=0;i<18;i++){
+ const subject=nodes['#duckSubject'].textContent.trim()
+ duckCounts[subject]=(duckCounts[subject]||0)+1
+ const verb=duckForms[subject]
+ const opts=ducks().map(b=>b.children[0].textContent)
+ assert.equal(new Set(opts).size,3)
+ assert.ok(opts.includes(verb))
+ const index=opts.findIndex(v=>(v===verb)===(i!==0))
+ if(i%2)keyboard.onkeydown({key:String(index+1)})
+ else ducks()[index].click()
+ assert.equal(nodes['#duckVerb'].textContent,verb)
+ assert.equal(ducks()[opts.indexOf(verb)].className,'bullseye')
+ assert.equal(ducks()[index].className,i?'bullseye':'offTarget')
+ ducks()[index].click()
+ await settle()
+ advanceMemory(i?1650:2450)
+}
+assert.equal(Object.keys(duckCounts).length,9)
+assert.ok(Object.values(duckCounts).every(n=>n===2))
+assert.equal(nodes['#duckScore'].textContent,'94%')
+assert.equal(nodes['#duckReview'].children.length,1)
+nodes['#duckFilter'].click()
+assert.equal(nodes['#duckReview'].children.length,18)
+nodes['#duckReview'].children[0].click()
+await settle()
+assert.equal(JSON.parse(storage.get('ffr.score.v1.avoir-blaster')).best,94)
+assert.equal(nodes['#duckNext'].textContent,'Back to Menu')
+nodes['#duckNext'].click()
+assert.equal(nodes['#blaster'].hidden,true)
+console.log('Avoir Blaster: 18 shots, nine pronouns, restart, keys, feedback, scoring, review and menu passed')
