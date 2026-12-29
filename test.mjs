@@ -1134,13 +1134,13 @@ keyboard.location.hash='#etre-trust-issues';keyboard.onhashchange()
 const trustedForms=Object.fromEntries(pairs.map(([phrase])=>phrase.split(' ')))
 for(const errors of [3,0]){
  nodes['#caseRestart'].click()
- nodes['#caseEnglish'].click()
- assert.equal(nodes['#caseBoard'].className,'frenchOnly')
- nodes['#caseEnglish'].click()
+ assert.equal(nodes['#caseCount'].hidden,false)
+ assert.ok(!fs.readFileSync('index.html','utf8').includes('id="caseEnglish"'))
  const winners=new Set(),verbsUsed=new Set()
  for(let i=0;i<10;i++){
   const cards=nodes['#suspects'].children
   assert.equal(cards.length,5)
+  assert.ok(cards.every(card=>card.children[1].children.length===2))
   const correct=cards.filter(card=>{
    const line=card.children[1].children[1]
    return trustedForms[line.textContent.trim()]===line.children[0].textContent.split(' ')[0]

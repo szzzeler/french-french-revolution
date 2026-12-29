@@ -8,11 +8,11 @@ const friends=['Camille','Lucas','Léa','Hugo','Noa']
 const forms=['suis','es','est','sommes','êtes','sont']
 // Only self-contained pronoun sentences with an existing French recording.
 const pool=scenes.flatMap((scene,i)=>scene.flatMap((row,j)=>{
- const [,,,fr,en]=row
+ const fr=row[3]
  const match=fr.match(/^(Je|Tu|Il|Elle|Nous|Vous|Ils|Elles) \[(\w+|êtes)\](.+)$/)
  if(!match||fr.includes('Lucas')||fr.includes('prêt pour')||fr.includes('partant')||fr.length>36)return []
  const [,subject,verb,end]=match
- return [{subject,verb,end,en,clip:'./audio/chat-'+i+'-'+j+'-1.wav'}]
+ return [{subject,verb,end,clip:'./audio/chat-'+i+'-'+j+'-1.wav'}]
 }))
 function deal(){
  const verbs=freshOpening('etre-trust-issues',shuffled(forms),x=>x)
@@ -35,7 +35,7 @@ function deal(){
 export function trustIssues(next:()=>{label:string,run:()=>void},volume:()=>number){
  const get=(id:string)=>document.querySelector<HTMLElement>('#'+id)!
  const list=get('suspects'),status=get('caseStatus'),replay=get('caseReplay')
- let deck:ReturnType<typeof deal>=[],answers:number[]=[],english=true,phase='off',timer:number|undefined
+ let deck:ReturnType<typeof deal>=[],answers:number[]=[],phase='off',timer:number|undefined
  const audio=boardAudio(volume,status,()=>{if(phase==='feedback')schedule(4500)})
  function add(parent:HTMLElement,tag:string,text:string,cls=''){
   const item=document.createElement(tag)
@@ -65,7 +65,6 @@ export function trustIssues(next:()=>{label:string,run:()=>void},volume:()=>numb
    line.lang='fr'
    if(reveal&&!q.right)add(line,'s',q.shown+' ')
    add(line,'span',(reveal?q.verb:q.shown)+q.end)
-   add(body,'small',q.en,'translation')
    add(card,'span',reveal?(q.right?'✓':'✕'):String(i+1),'caseKey')
    card.disabled=reveal
    card.onclick=()=>choose(i)
@@ -102,6 +101,7 @@ export function trustIssues(next:()=>{label:string,run:()=>void},volume:()=>numb
   const missed=answers.filter((a,i)=>!deck[i][a].right).length
   const score=(answers.length-missed)*10
   saveScore('etre-trust-issues',score)
+  replay.hidden=true;get('caseCount').hidden=true
   get('caseBoard').hidden=true;get('caseResults').hidden=false
   get('caseScore').textContent=score+'%'
   get('caseScore').focus()
@@ -126,19 +126,14 @@ export function trustIssues(next:()=>{label:string,run:()=>void},volume:()=>numb
   const action=next()
   get('caseNext').textContent=action.label;get('caseNext').onclick=action.run
  }
- function translate(on:boolean){
-  english=on
-  get('caseEnglish').setAttribute('aria-pressed',String(on))
-  get('caseBoard').className=on?'':'frenchOnly'
- }
  function enter(){
   cancel();audio.stop();audio.start();metrics.start()
-  deck=deal();answers=[];translate(true)
+  deck=deal();answers=[]
+  get('caseCount').hidden=false
   get('caseResults').hidden=true;get('caseBoard').hidden=false
   ask()
  }
  get('caseRestart').onclick=()=>{metrics.restart();enter()}
- get('caseEnglish').onclick=()=>translate(!english)
  replay.onclick=()=>{if(phase==='feedback'){metrics.replay();speak()}}
  return {board:'trust',enter,setMusic:audio.setMusic,leave(){
   phase='off';cancel();audio.leave();return true

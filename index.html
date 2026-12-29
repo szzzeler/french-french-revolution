@@ -562,10 +562,8 @@ button:not(.coin){border-radius:5px!important}
 #trust{width:min(92vw,560px);padding:16px 0;text-align:left}
 #trust .connect-head strong{font-size:clamp(18px,5.5vw,42px);text-wrap:balance}
 #trust button{min-height:42px;border:1px solid #55594c;font:bold 15px Arial;padding:9px 12px}
-#trust .chatTop{margin:10px 0 5px}
+#trust .chatTop{margin:10px 0 5px;justify-content:flex-end;flex-wrap:wrap}
 #caseCount{margin-right:auto;text-transform:uppercase}
-#trust #caseEnglish[aria-pressed=true]{color:var(--acid);border-color:var(--acid)}
-#caseEnglish[aria-pressed=true]:before{content:'✓ '}
 #trust #caseReplay,#trust #caseNext{background:var(--acid);color:#10110e;display:flex;align-items:center;justify-content:center;gap:6px}
 #caseStatus{display:flex;align-items:center;min-height:46px;font:bold 16px/1.3 Arial}
 #suspects,#caseReview{display:grid;gap:7px}
@@ -625,9 +623,9 @@ button:not(.coin){border-radius:5px!important}
 <button id="start">▶ &nbsp; Start track</button></section>
 <section id="trust" hidden aria-label="Spot the right one">
 <div class="tag">Être · Stage 03</div>
-<div class="connect-head"><strong role="heading" aria-level="1">Spot the right one</strong><button id="caseRestart" class="restart">Restart</button></div>
+<div class="connect-head"><strong role="heading" aria-level="1">Spot the right one</strong></div>
+<div class="chatTop"><b id="caseCount"></b><button id="caseReplay" hidden class="audio-replay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button><button id="caseRestart" class="restart">Restart</button></div>
 <div id="caseBoard">
-<div class="chatTop"><b id="caseCount"></b><button id="caseReplay" hidden class="audio-replay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button><button id="caseEnglish" aria-pressed="true">English</button></div>
 <div id="caseStatus" role="status"></div>
 <div id="suspects"></div>
 </div>
@@ -2894,12 +2892,12 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   var friends = ["Camille", "Lucas", "L\xE9a", "Hugo", "Noa"];
   var forms2 = ["suis", "es", "est", "sommes", "\xEAtes", "sont"];
   var pool = chat_default.flatMap((scene, i) => scene.flatMap((row, j) => {
-    const [, , , fr, en] = row;
+    const fr = row[3];
     const match = fr.match(/^(Je|Tu|Il|Elle|Nous|Vous|Ils|Elles) \[(\w+|êtes)\](.+)$/);
     if (!match || fr.includes("Lucas") || fr.includes("pr\xEAt pour") || fr.includes("partant") || fr.length > 36)
       return [];
     const [, subject, verb, end2] = match;
-    return [{ subject, verb, end: end2, en, clip: "./audio/chat-" + i + "-" + j + "-1.wav" }];
+    return [{ subject, verb, end: end2, clip: "./audio/chat-" + i + "-" + j + "-1.wav" }];
   }));
   function deal3() {
     const verbs3 = freshOpening("etre-trust-issues", shuffled(forms2), (x) => x);
@@ -2922,7 +2920,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   function trustIssues(next, volume) {
     const get = (id) => document.querySelector("#" + id);
     const list = get("suspects"), status = get("caseStatus"), replay = get("caseReplay");
-    let deck = [], answers = [], english = true, phase = "off", timer;
+    let deck = [], answers = [], phase = "off", timer;
     const audio = boardAudio(volume, status, () => {
       if (phase === "feedback")
         schedule(4500);
@@ -2962,7 +2960,6 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         if (reveal && !q.right)
           add(line, "s", q.shown + " ");
         add(line, "span", (reveal ? q.verb : q.shown) + q.end);
-        add(body, "small", q.en, "translation");
         add(card, "span", reveal ? q.right ? "\u2713" : "\u2715" : String(i + 1), "caseKey");
         card.disabled = reveal;
         card.onclick = () => choose(i);
@@ -3002,6 +2999,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       const missed = answers.filter((a, i) => !deck[i][a].right).length;
       const score = (answers.length - missed) * 10;
       saveScore("etre-trust-issues", score);
+      replay.hidden = true;
+      get("caseCount").hidden = true;
       get("caseBoard").hidden = true;
       get("caseResults").hidden = false;
       get("caseScore").textContent = score + "%";
@@ -3037,11 +3036,6 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       get("caseNext").textContent = action.label;
       get("caseNext").onclick = action.run;
     }
-    function translate2(on) {
-      english = on;
-      get("caseEnglish").setAttribute("aria-pressed", String(on));
-      get("caseBoard").className = on ? "" : "frenchOnly";
-    }
     function enter() {
       cancel();
       audio.stop();
@@ -3049,7 +3043,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       metrics.start();
       deck = deal3();
       answers = [];
-      translate2(true);
+      get("caseCount").hidden = false;
       get("caseResults").hidden = true;
       get("caseBoard").hidden = false;
       ask();
@@ -3058,7 +3052,6 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       metrics.restart();
       enter();
     };
-    get("caseEnglish").onclick = () => translate2(!english);
     replay.onclick = () => {
       if (phase === "feedback") {
         metrics.replay();
