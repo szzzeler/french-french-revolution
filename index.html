@@ -3005,8 +3005,10 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     }
     function speak(delay = 0) {
       cancel();
-      const winner = deck[answers.length - 1].find((q) => q.right);
-      audio.pronounce(winner.clip, void 0, () => schedule(2600), delay);
+      const index = answers.length - 1, group = deck[index];
+      const winner = group.find((q) => q.right);
+      const pause = group[answers[index]].right ? 1800 : 2200;
+      audio.pronounce(winner.clip, void 0, () => schedule(pause), delay);
     }
     function choose(i) {
       if (phase !== "ask")

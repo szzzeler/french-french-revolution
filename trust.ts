@@ -98,8 +98,10 @@ export function trustIssues(next:()=>{label:string,run:()=>void},volume:()=>numb
  }
  function speak(delay=0){
   cancel()
-  const winner=deck[answers.length-1].find(q=>q.right)!
-  audio.pronounce(winner.clip,undefined,()=>schedule(2600),delay)
+  const index=answers.length-1,group=deck[index]
+  const winner=group.find(q=>q.right)!
+  const pause=group[answers[index]].right?1800:2200
+  audio.pronounce(winner.clip,undefined,()=>schedule(pause),delay)
  }
  function choose(i:number){
   if(phase!=='ask')return

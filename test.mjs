@@ -1161,6 +1161,7 @@ for(const errors of [3,0]){
   if(!i)nodes['#caseReplay'].click()
   await settle()
   chatVoice.onended()
+  assert.equal(chatDelay,i<errors?2200:1800)
   const nextCase=chatTimer;chatTimer=undefined;nextCase()
  }
  assert.equal(winners.size,5)
