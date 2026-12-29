@@ -1205,7 +1205,7 @@ assert.equal(nodes['#bagScore'].textContent,'90%')
 assert.equal(nodes['#bagReview'].children.length,1)
 nodes['#bagFilter'].click()
 assert.equal(nodes['#bagReview'].children.length,10)
-assert.equal(nodes['#bagNext'].textContent,'Back to Menu')
+assert.equal(nodes['#bagNext'].textContent,'Next Stage')
 console.log('Bag: ten items, six forms, English hints, replay, score and review passed')
 let memNow=0,tid=0
 const tasks=new Map()
@@ -1221,7 +1221,8 @@ function advanceMemory(ms){
  }
  memNow=until
 }
-keyboard.location.hash='#avoir-memory';keyboard.onhashchange()
+nodes['#bagNext'].click()
+assert.equal(keyboard.location.hash,'#avoir-memory')
 const tiles=nodes['#memGrid'].children
 assert.equal(tiles.length,16)
 const targets={'J’':'ai',Tu:'as',Il:'a',Elle:'a',On:'a',Nous:'avons',Vous:'avez',Ils:'ont',Elles:'ont'}
@@ -1250,8 +1251,8 @@ advanceMemory(1500);wrong.click();bad.click()
 assert.match(wrong.className,/miss/)
 advanceMemory(60000)
 assert.equal(nodes['#memReview'].children.length,1)
-assert.equal(nodes['#memNext'].textContent,'Next Stage')
+assert.equal(nodes['#memNext'].textContent,'Back to Menu')
 nodes['#memNext'].click()
-assert.equal(keyboard.location.hash,'#avoir-bag')
+assert.equal(nodes['#memory'].hidden,true)
 assert.equal(tasks.size,0)
 console.log('Memory Match: preview, 8 matches, combo, refill, restart, timeout, review and routing passed')
