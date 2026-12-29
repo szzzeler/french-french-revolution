@@ -50,12 +50,12 @@ export function blasterGame(next:()=>{label:string,run:()=>void},volume:()=>numb
   pond.className=''
   pond.replaceChildren()
   const styles=shuffled([0,1,2,3,4])
-  const pace=1.65-answers.length*.05
+  const pace=5.4-answers.length*.12
   buttons=q.options.map((verb,i)=>{
    const lane=document.createElement('div')
    lane.className='duckLane duckStyle'+styles[i]
    lane.style.setProperty('--pace',pace+'s')
-   lane.style.setProperty('--start',(-i*pace/5)+'s')
+   lane.style.setProperty('--start',(-(i+1)*pace/6)+'s')
    const b=document.createElement('button')
    b.setAttribute('aria-keyshortcuts',String(i+1))
    b.setAttribute('aria-label',verb)
@@ -83,7 +83,7 @@ export function blasterGame(next:()=>{label:string,run:()=>void},volume:()=>numb
   get('duckVerb').textContent=q.verb
   hint.className=hit?'bullseye':'offTarget'
   hint.textContent=hit?'✓ Nice shot! '+q.phrase+'.':'✕ You picked “'+pick+'”. Use “'+q.phrase+'”.'
-  audio.zap(hit)
+  audio.shot()
   audio.pronounce(q.clip,undefined,undefined,.2)
   timer=window.setTimeout(()=>answers.length===deck.length?finish():ask(),hit?1000:1550)
  }

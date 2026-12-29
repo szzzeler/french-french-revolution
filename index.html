@@ -672,27 +672,27 @@ button:not(.coin){border-radius:5px!important}
 #duckStats{display:flex;flex:1;justify-content:space-between;gap:5px;text-transform:uppercase;color:var(--acid);margin-right:5%}
 #duckPrompt{text-align:center;font:italic 900 clamp(36px,9vw,56px)/1.05 Arial;letter-spacing:-.05em;margin:24px 0}
 #duckHint{display:flex;align-items:center;min-height:46px;font:bold 16px/1.3 Arial}
-#pond{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(3px,1vw,8px);padding:10px 0 0;border-bottom:2px solid #54574c;cursor:crosshair}
-.duckLane{color:black;--duck-line:white}
+#pond{overflow:hidden;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:14px 0 0;border-bottom:2px solid #54574c;cursor:crosshair}
+.duckLane{padding:0 2px;color:black;--duck-line:white}
 #pond button{position:relative;width:100%;padding:0;border:0;background:none;cursor:crosshair;color:inherit;display:flex;flex-direction:column-reverse;gap:9px;align-items:center;touch-action:manipulation}
 #pond svg{width:100%;display:block;pointer-events:none;filter:drop-shadow(0 2px 4px black)}
 #pond button span{position:relative;width:100%;background:#191b17;color:#fafaf4;border:1px solid #54574c;border-radius:15px 15px 15px 4px;padding:12px 0;font:bold clamp(14px,4vw,22px)/1.1 Arial}
 #pond button span:after{content:'';position:absolute;bottom:-6px;left:34%;width:10px;height:10px;background:inherit;border:inherit;border-top:none;border-left:none;transform:rotate(45deg)}
 #pond button:enabled:is(:hover,:focus-visible) span{border-color:var(--acid);background:#252821}
-#blaster .bullseye,#pond button.bullseye span{color:var(--acid);border-color:var(--acid);background:#212813}
-#blaster .offTarget,#pond button.offTarget span{color:#ff999f;border-color:#ff858e;background:#321719}
-#blaster #duckHint{background:none}
-#pond button:is(.bullseye,.offTarget){--duck-line:#101210}
-#pond button.offTarget{color:#ff5965}
-#pond button:is(.bullseye,.offTarget):after{content:'✓';position:absolute;bottom:9%;left:40%;color:black;font:900 clamp(14px,4vw,24px) Arial}
-#pond button.offTarget:after{content:'✕'}
+#blaster .bullseye{color:var(--acid);border-color:var(--acid)}
+#blaster .offTarget{color:#ff999f;border-color:#ff858e}
+#pond button.bullseye{--duck-line:var(--acid)}
+#pond button.offTarget{--duck-line:#ff717d}
+#pond button:is(.bullseye,.offTarget){color:black}
+#pond button:is(.bullseye,.offTarget) span{border-color:var(--duck-line);box-shadow:inset 0 0 0 1px var(--duck-line)}
+#pond button:is(.bullseye,.offTarget) svg{stroke-width:5}
 #pond button:disabled{cursor:default;opacity:1}
 #pond button.dim{opacity:.58}
 @media(prefers-reduced-motion:no-preference){
- #pond:not(.still) button{animation:duckSwim var(--pace) ease-in-out var(--start) infinite}
- @keyframes duckSwim{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
- #pond button.bullseye svg{animation:duckPop .42s ease-out}
- @keyframes duckPop{40%{transform:translateY(-10%) rotate(-8deg)}}
+ #pond:not(.still):not(:has(button:focus-visible)) .duckLane{grid-area:1/1;animation:duckSwim var(--pace) linear var(--start) infinite}
+ @keyframes duckSwim{from{transform:translateX(-100%)}to{transform:translateX(500%)}}
+ #pond:not(.still) svg{animation:duckBob .8s ease-in-out var(--start) infinite alternate}
+ @keyframes duckBob{to{transform:translateY(-5px)}}
 }
 @media(max-width:400px){#duckStats{font-size:10px;margin-right:1%}#duckHint{font-size:14px}}
 #duckResults{margin-top:16px;font:16px/1.6 Arial}
@@ -2276,6 +2276,24 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         bell.stop(t + 0.4);
       }
     }
+    function shot() {
+      const ctx2 = context ??= new AudioContext();
+      void ctx2.resume().catch(() => {
+      });
+      const now = ctx2.currentTime;
+      for (const [start3, end2, length, level] of [[2200, 340, 0.045, 0.11], [1080, 68, 0.18, 0.25]]) {
+        const tone = ctx2.createOscillator(), gain = ctx2.createGain();
+        tone.type = "triangle";
+        tone.frequency.setValueAtTime(start3, now);
+        tone.frequency.exponentialRampToValueAtTime(end2, now + length);
+        gain.gain.setValueAtTime(1e-4, now);
+        gain.gain.linearRampToValueAtTime(Math.max(1e-4, volume() * level), now + 3e-3);
+        gain.gain.exponentialRampToValueAtTime(1e-4, now + length);
+        tone.connect(gain).connect(ctx2.destination);
+        tone.start(now);
+        tone.stop(now + length);
+      }
+    }
     function zap(hit) {
       const ctx2 = context;
       if (!ctx2)
@@ -2310,7 +2328,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       });
       return 0.32;
     }
-    return { start: start2, finish, leave, pronounce, stop, ring, zap, verdict: verdict2, setMusic, unlock, startBeat };
+    return { start: start2, finish, leave, pronounce, stop, ring, zap, shot, verdict: verdict2, setMusic, unlock, startBeat };
   }
 
   // passport.ts
@@ -3105,12 +3123,12 @@ ${costumes[style]}</svg>`;
       pond.className = "";
       pond.replaceChildren();
       const styles = shuffled([0, 1, 2, 3, 4]);
-      const pace = 1.65 - answers.length * 0.05;
+      const pace = 5.4 - answers.length * 0.12;
       buttons = q.options.map((verb, i) => {
         const lane = document.createElement("div");
         lane.className = "duckLane duckStyle" + styles[i];
         lane.style.setProperty("--pace", pace + "s");
-        lane.style.setProperty("--start", -i * pace / 5 + "s");
+        lane.style.setProperty("--start", -(i + 1) * pace / 6 + "s");
         const b = document.createElement("button");
         b.setAttribute("aria-keyshortcuts", String(i + 1));
         b.setAttribute("aria-label", verb);
@@ -3145,7 +3163,7 @@ ${costumes[style]}</svg>`;
       get("duckVerb").textContent = q.verb;
       hint3.className = hit ? "bullseye" : "offTarget";
       hint3.textContent = hit ? "\u2713 Nice shot! " + q.phrase + "." : "\u2715 You picked \u201C" + pick + "\u201D. Use \u201C" + q.phrase + "\u201D.";
-      audio.zap(hit);
+      audio.shot();
       audio.pronounce(q.clip, void 0, void 0, 0.2);
       timer = window.setTimeout(() => answers.length === deck.length ? finish() : ask(), hit ? 1e3 : 1550);
     }

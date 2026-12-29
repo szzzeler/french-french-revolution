@@ -117,6 +117,23 @@ export function boardAudio(volume:()=>number,message:HTMLElement,onError:()=>voi
    bell.connect(gain).connect(ctx.destination);bell.start(t);bell.stop(t+.4)
   }
  }
+ // Short arcade shot: a sharp click over a descending laser sweep.
+ function shot(){
+  const ctx=context??=new AudioContext()
+  void ctx.resume().catch(()=>{})
+  const now=ctx.currentTime
+  for(const [start,end,length,level] of [[2200,340,.045,.11],[1080,68,.18,.25]]){
+   const tone=ctx.createOscillator(),gain=ctx.createGain()
+   tone.type='triangle'
+   tone.frequency.setValueAtTime(start,now)
+   tone.frequency.exponentialRampToValueAtTime(end,now+length)
+   gain.gain.setValueAtTime(.0001,now)
+   gain.gain.linearRampToValueAtTime(Math.max(.0001,volume()*level),now+.003)
+   gain.gain.exponentialRampToValueAtTime(.0001,now+length)
+   tone.connect(gain).connect(ctx.destination)
+   tone.start(now);tone.stop(now+length)
+  }
+ }
  function zap(hit:boolean){
   const ctx=context
   if(!ctx)return
@@ -146,5 +163,5 @@ export function boardAudio(volume:()=>number,message:HTMLElement,onError:()=>voi
   })
   return .32
  }
- return {start,finish,leave,pronounce,stop,ring,zap,verdict,setMusic,unlock,startBeat}
+ return {start,finish,leave,pronounce,stop,ring,zap,shot,verdict,setMusic,unlock,startBeat}
 }

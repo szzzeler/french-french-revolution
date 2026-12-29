@@ -1274,8 +1274,10 @@ for(let i=0;i<18;i++){
  assert.ok(opts.includes(verb))
  assert.ok(ducks().every(b=>b['aria-label']===b.children[0].textContent))
  const index=opts.findIndex(v=>(v===verb)===(i!==0))
+ const beforeShot=clicks
  if(i%2)keyboard.onkeydown({key:String(index+1)})
  else ducks()[index].click()
+ assert.equal(clicks,beforeShot+2)
  assert.equal(nodes['#duckVerb'].textContent,verb)
  assert.equal(ducks()[opts.indexOf(verb)].className,'bullseye')
  assert.equal(ducks()[index].className,i?'bullseye':'offTarget')
