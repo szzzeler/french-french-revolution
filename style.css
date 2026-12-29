@@ -486,3 +486,9 @@ button:not(.coin){border-radius:5px!important}
  #chatOptions .chatWrong{animation:chatShake .28s ease-out}
 }
 @keyframes chatShake{25%,75%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+#composer .chatTop{flex-wrap:wrap}
+.chatTools{display:flex;gap:8px;margin-left:auto}
+@media(max-width:420px){
+ #chat .chatTools button{padding-inline:7px;font-size:14px;gap:5px}
+ #composer .chatTop,.chatTools{gap:5px}
+}

@@ -486,6 +486,12 @@ button:not(.coin){border-radius:5px!important}
  #chatOptions .chatWrong{animation:chatShake .28s ease-out}
 }
 @keyframes chatShake{25%,75%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+#composer .chatTop{flex-wrap:wrap}
+.chatTools{display:flex;gap:8px;margin-left:auto}
+@media(max-width:420px){
+ #chat .chatTools button{padding-inline:7px;font-size:14px;gap:5px}
+ #composer .chatTop,.chatTools{gap:5px}
+}
 </style></head>
 <body>
 <button id="beatSwitch" hidden aria-label="Mute background music" title="Mute background music">
@@ -514,12 +520,12 @@ button:not(.coin){border-radius:5px!important}
 <section id="chat" hidden aria-label="Text Me">
 <div class="tag">Être · Stage 04</div>
 <div class="connect-head"><strong role="heading" aria-level="1">Text Me</strong><button id="chatRestart" class="restart">Restart</button></div>
-<div id="chatBox">
+<div id="chatBox" class="frenchOnly">
 <div class="chatTop"><div><b>Les nouveaux</b><small>5 members · Group chat</small></div>
-<button id="translate" aria-pressed="true">English</button></div>
+</div>
 <div id="thread" role="log" tabindex="0" aria-label="Group messages"></div>
 <div id="composer">
-<div class="chatTop"><b id="chatCount"></b><button id="chatReplay" class="audio-replay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button>
+<div class="chatTop"><b id="chatCount"></b><div class="chatTools"><button id="translate" aria-pressed="false">English</button><button id="chatReplay" class="audio-replay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button></div>
 </div>
 <div id="draft" lang="fr"></div><div id="gloss"></div>
 <div id="chatOptions"></div>
@@ -2312,7 +2318,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       else
         status.textContent = "Audio unavailable. You can still reply.";
     });
-    let deck = [], answers = [], english = true, locked = false;
+    let deck = [], answers = [], english = false, locked = false;
     function part(parent, tag, text, cls = "") {
       const el2 = document.createElement(tag);
       el2.className = cls;
@@ -2442,6 +2448,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       get("chatPercent").focus();
     }
     function enter() {
+      setEnglish(false);
       metrics.start();
       audio.start();
       deck = deal(previous3);
@@ -2457,10 +2464,13 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       thread.replaceChildren();
       ask();
     }
-    get("translate").onclick = () => {
-      english = !english;
+    function setEnglish(enabled) {
+      english = enabled;
       get("translate").setAttribute("aria-pressed", String(english));
       get("chatBox").className = english ? "" : "frenchOnly";
+    }
+    get("translate").onclick = () => {
+      setEnglish(!english);
       bottom();
     };
     get("chatRestart").onclick = () => {

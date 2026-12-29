@@ -44,7 +44,7 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
   if(locked)queueNext(1800)
   else status.textContent='Audio unavailable. You can still reply.'
  })
- let deck:ReturnType<typeof deal>=[],answers:string[]=[],english=true,locked=false
+ let deck:ReturnType<typeof deal>=[],answers:string[]=[],english=false,locked=false
  function part(parent:HTMLElement,tag:string,text:string,cls=''){
   const el=document.createElement(tag)
   el.className=cls;el.textContent=text;parent.append(el)
@@ -155,6 +155,7 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
   get('chatPercent').focus()
  }
  function enter(){
+  setEnglish(false)
   metrics.start()
   audio.start()
   deck=deal(previous);answers=[]
@@ -165,12 +166,12 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
   thread.replaceChildren()
   ask()
  }
- get('translate').onclick=()=>{
-  english=!english
+ function setEnglish(enabled:boolean){
+  english=enabled
   get('translate').setAttribute('aria-pressed',String(english))
   get('chatBox').className=english?'':'frenchOnly'
-  bottom()
  }
+ get('translate').onclick=()=>{setEnglish(!english);bottom()}
  get('chatRestart').onclick=()=>{metrics.restart();enter()}
  get('chatReplay').onclick=()=>{metrics.replay();speak()}
  return {board:'chat',enter,setMusic:audio.setMusic,leave(){cancelNext();audio.leave();return true}}

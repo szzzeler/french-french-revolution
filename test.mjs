@@ -987,13 +987,16 @@ AudioContext.prototype.createBufferSource=function(){
 keyboard.setTimeout=(fn,delay)=>{chatDelay=delay;chatTimer=fn;return 1}
 keyboard.clearTimeout=()=>{chatTimer=undefined}
 keyboard.location.hash='#etre-text-me';keyboard.onhashchange()
-nodes['#translate'].click()
 assert.equal(nodes['#chatBox'].className,'frenchOnly')
+assert.equal(nodes['#translate']['aria-pressed'],'false')
 nodes['#translate'].click()
+assert.equal(nodes['#chatBox'].className,'')
+assert.equal(nodes['#translate']['aria-pressed'],'true')
 const lastTopics=()=>JSON.parse(storage.get('ffr.textMe.lastTopics'))
 for(const mistakes of [2,0]){
  const prior=lastTopics()
  nodes['#chatRestart'].click()
+ assert.equal(nodes['#chatBox'].className,'frenchOnly')
  assert.notEqual(lastTopics()[0],prior[0])
  assert.ok(lastTopics().some(x=>!prior.includes(x)))
  let firstLine
