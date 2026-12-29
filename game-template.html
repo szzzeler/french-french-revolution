@@ -2,30 +2,15 @@
 html{background:#090a09}
 #boot:not([hidden])~*{visibility:hidden}
 #boot:not([hidden]){position:fixed;inset:0;z-index:1000;display:grid;place-items:center;grid-template-columns:100%;background:#090a09;color:#daff00;text-align:center;overflow:hidden}
-#boot svg{display:block;width:min(112vw,1100px);height:auto;margin:0 auto}
-#boot .ribbon{transform-origin:center;animation:bootWave 1.8s ease-in-out infinite alternate}
-#boot .echo{animation-delay:-1.8s}
-#boot .loadType{font:900 italic clamp(18px,4vw,32px)/1 Helvetica,Arial,sans-serif;letter-spacing:-.055em;color:#fafaf4}
-#boot .loadType em{color:#daff00}
-#boot .loadText{font:bold 11px monospace;letter-spacing:.28em;margin:24px 0 12px}
+#boot .loadText{font:bold 11px monospace;letter-spacing:.28em;margin:0 0 12px}
 #boot .pulse{width:155px;height:3px;background:#33372a;overflow:hidden;margin:auto}
 #boot .pulse:after{content:"";display:block;width:45%;height:100%;background:#daff00;animation:bootPulse .85s ease-in-out infinite alternate}
 @keyframes bootPulse{to{transform:translateX(123%)}}
-@keyframes bootWave{from{transform:scaleY(.72)}to{transform:scaleY(1.09)}}
-@media(prefers-reduced-motion:reduce){#boot .ribbon,#boot .pulse:after{animation:none}}
+@media(prefers-reduced-motion:reduce){#boot .pulse:after{animation:none}}
 </style><title>French French Revolution</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-3%20-3%2070%2070%22%3E%3Crect%20x%3D%22-3%22%20y%3D%22-3%22%20width%3D%2270%22%20height%3D%2270%22%20rx%3D%2214%22%20fill%3D%22%23090a09%22%2F%3E%3Cpath%20d%3D%22M6%2015C18%204%2022%2022%2032%2032S46%2060%2058%2049M6%2049C18%2060%2022%2042%2032%2032S46%204%2058%2015%22%20fill%3D%22none%22%20stroke%3D%22%23daff00%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"><link rel="stylesheet" href="./style.css"></head>
 <body>
 <div id="boot" role="status"><div>
-<svg viewBox="0 0 800 270" aria-hidden="true" fill="none" stroke="currentColor">
-<defs><g id="loadLines" stroke-width=".65"><path d="M-10 120C145 232 210 12 327 102S540 246 810 92"/><path d="M-10 122C145 230 210 14 327 103S540 244 810 94"/><path d="M-10 124C145 228 210 16 327 104S540 242 810 96"/><path d="M-10 126C145 226 210 18 327 105S540 240 810 98"/><path d="M-10 128C145 224 210 20 327 106S540 238 810 100"/><path d="M-10 130C145 222 210 22 327 107S540 236 810 102"/><path d="M-10 132C145 220 210 24 327 108S540 234 810 104"/><path d="M-10 134C145 218 210 26 327 109S540 232 810 106"/><path d="M-10 136C145 216 210 28 327 110S540 230 810 108"/><path d="M-10 138C145 214 210 30 327 111S540 228 810 110"/><path d="M-10 140C145 212 210 32 327 112S540 226 810 112"/><path d="M-10 142C145 210 210 34 327 113S540 224 810 114"/><path d="M-10 144C145 208 210 36 327 114S540 222 810 116"/><path d="M-10 146C145 206 210 38 327 115S540 220 810 118"/><path d="M-10 148C145 204 210 40 327 116S540 218 810 120"/><path d="M-10 150C145 202 210 42 327 117S540 216 810 122"/><path d="M-10 152C145 200 210 44 327 118S540 214 810 124"/><path d="M-10 154C145 198 210 46 327 119S540 212 810 126"/></g></defs>
-<g class="ribbon" opacity=".48"><use href="#loadLines"/></g>
-<g class="ribbon echo" opacity=".34"><use href="#loadLines" transform="translate(800 0) scale(-1 1)"/></g>
-<g transform="translate(336 71) scale(2)" stroke-linecap="round">
-<path id="loadMark" d="M6 15C18 4 22 22 32 32S46 60 58 49M6 49C18 60 22 42 32 32S46 4 58 15" stroke="#090a09" stroke-width="15"/>
-<path d="M6 15C18 4 22 22 32 32S46 60 58 49M6 49C18 60 22 42 32 32S46 4 58 15" stroke-width="8"/>
-</g></svg>
-<div class="loadType">FRENCH FRENCH <em>REVOLUTION</em></div>
-<div class="loadText">LOADING</div><div class="pulse"></div>
+<div class="loadText">Loading ...</div><div class="pulse"></div>
 <noscript>Enable JavaScript to play.</noscript>
 </div></div>
 <button id="beatSwitch" hidden aria-label="Mute background music" title="Mute background music">
