@@ -653,7 +653,6 @@ button:not(.coin){border-radius:5px!important}
 #memGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(5px,1vw,9px)}
 #memGrid button{height:clamp(52px,min(20vw,11svh),104px);padding:0;display:grid;place-items:center;font-size:clamp(16px,4.7vw,26px);border:2px solid var(--acid);color:var(--acid);background:#10110e;opacity:1}
 #memGrid .open{border-color:white;color:white;background:#292b23}
-#memGrid .empty{visibility:hidden}
 #memGrid .hit,#memNext{background:var(--acid);color:black;box-shadow:0 0 18px #daff0066}
 #memory .miss{background:#45171e;color:#ffacb1;border-color:#ff7883}
 #memGrid button:focus-visible{outline:3px solid white;outline-offset:1px}

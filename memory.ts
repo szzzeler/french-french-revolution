@@ -20,7 +20,7 @@ export function memoryGame(next:()=>{label:string,run:()=>void},volume:()=>numbe
  const grid=get('memGrid'),prompt=get('memPrompt')
  const audio=boardAudio(volume,prompt,()=>{})
  const buttons:HTMLButtonElement[]=[]
- let deck:Card[]=[],log:Attempt[]=[],empty:number[]=[]
+ let deck:Card[]=[],log:Attempt[]=[]
  let phase='off',first=-1,points=0,combo=0,peak=0,deadline=0
  let clock:number|undefined,feedback:number|undefined
  function clear(){
@@ -29,9 +29,9 @@ export function memoryGame(next:()=>{label:string,run:()=>void},volume:()=>numbe
  function paint(i:number,state='back'){
   const b=buttons[i],c=deck[i],w=words[c.id]
   b.className=state
-  b.textContent=state==='back'||state==='empty'?'':c.subject?w.subject:w.verb
-  b.setAttribute('aria-label',(state==='empty'?'Matched':(b.textContent||'Card'))+', '+(i+1))
-  b.disabled=state==='empty'||phase==='preview'
+  b.textContent=state==='back'?'':c.subject?w.subject:w.verb
+  b.setAttribute('aria-label',(b.textContent||'Card')+', '+(i+1))
+  b.disabled=phase==='preview'
  }
  function stats(){
   get('memPoints').textContent=String(points)
@@ -54,17 +54,15 @@ export function memoryGame(next:()=>{label:string,run:()=>void},volume:()=>numbe
   else timeLeft(left)
   clock=window.setTimeout(tick,100)
  }
- function refill(){
-  // Two pairs allow a shuffle without moving unseen cards.
-  const remaining=new Set(deck.filter((c,i)=>c.subject&&!empty.includes(i)).map(c=>c.id))
-  const pool=shuffled(words.filter(w=>!remaining.has(w.id)))
-  const a=pool[0],b=pool.find(w=>w.verb!==a.verb)??pool[1]
-  const fresh=cards([a.id,b.id])
-  empty.forEach((i,k)=>{deck[i]=fresh[k];paint(i)})
-  empty=[]
+ function refill(p:number,v:number){
+  const used=new Set(deck.filter(c=>c.subject).map(c=>c.id))
+  const next=words.find(w=>!used.has(w.id))!
+  const pair=cards([next.id])
+  deck[p]=pair[0];deck[v]=pair[1]
+  paint(p);paint(v)
  }
  function flip(i:number){
-  if(phase!=='play'||empty.includes(i))return
+  if(phase!=='play')return
   if(window.performance.now()>=deadline){finish();return}
   if(first===i){paint(i);first=-1;prompt.textContent='Flip two cards to make a match.';return}
   if(first<0){
@@ -90,10 +88,8 @@ export function memoryGame(next:()=>{label:string,run:()=>void},volume:()=>numbe
   if(hit)audio.pronounce('./audio/avoir-'+w.id+'-0.wav',undefined,undefined,delay)
   feedback=window.setTimeout(()=>{
    phase='play'
-   if(hit){
-    empty.push(p,v);paint(p,'empty');paint(v,'empty')
-    if(empty.length===4)refill()
-   }else{paint(p);paint(v)}
+   if(hit)refill(p,v)
+   else{paint(p);paint(v)}
   },hit?400:550)
  }
  function finish(){
@@ -137,7 +133,7 @@ export function memoryGame(next:()=>{label:string,run:()=>void},volume:()=>numbe
  }
  function enter(){
   clear();audio.stop();audio.start();metrics.start()
-  phase='preview';first=-1;points=combo=peak=0;empty=[];log=[]
+  phase='preview';first=-1;points=combo=peak=0;log=[]
   get('memPlay').hidden=false;get('memResults').hidden=true
   const omitted=shuffled([2,3,4,7,8])[0]
   deck=freshOpening(stage,cards(words.filter(w=>w.id!==omitted).map(w=>w.id)),c=>c.subject?words[c.id].subject:words[c.id].verb)

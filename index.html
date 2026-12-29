@@ -653,7 +653,6 @@ button:not(.coin){border-radius:5px!important}
 #memGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(5px,1vw,9px)}
 #memGrid button{height:clamp(52px,min(20vw,11svh),104px);padding:0;display:grid;place-items:center;font-size:clamp(16px,4.7vw,26px);border:2px solid var(--acid);color:var(--acid);background:#10110e;opacity:1}
 #memGrid .open{border-color:white;color:white;background:#292b23}
-#memGrid .empty{visibility:hidden}
 #memGrid .hit,#memNext{background:var(--acid);color:black;box-shadow:0 0 18px #daff0066}
 #memory .miss{background:#45171e;color:#ffacb1;border-color:#ff7883}
 #memGrid button:focus-visible{outline:3px solid white;outline-offset:1px}
@@ -3021,7 +3020,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     const audio = boardAudio(volume, prompt, () => {
     });
     const buttons = [];
-    let deck = [], log = [], empty = [];
+    let deck = [], log = [];
     let phase = "off", first = -1, points = 0, combo = 0, peak = 0, deadline = 0;
     let clock2, feedback;
     function clear() {
@@ -3031,9 +3030,9 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     function paint2(i, state = "back") {
       const b = buttons[i], c = deck[i], w = words[c.id];
       b.className = state;
-      b.textContent = state === "back" || state === "empty" ? "" : c.subject ? w.subject : w.verb;
-      b.setAttribute("aria-label", (state === "empty" ? "Matched" : b.textContent || "Card") + ", " + (i + 1));
-      b.disabled = state === "empty" || phase === "preview";
+      b.textContent = state === "back" ? "" : c.subject ? w.subject : w.verb;
+      b.setAttribute("aria-label", (b.textContent || "Card") + ", " + (i + 1));
+      b.disabled = phase === "preview";
     }
     function stats() {
       get("memPoints").textContent = String(points);
@@ -3061,19 +3060,17 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         timeLeft(left);
       clock2 = window.setTimeout(tick2, 100);
     }
-    function refill() {
-      const remaining = new Set(deck.filter((c, i) => c.subject && !empty.includes(i)).map((c) => c.id));
-      const pool2 = shuffled(words.filter((w) => !remaining.has(w.id)));
-      const a = pool2[0], b = pool2.find((w) => w.verb !== a.verb) ?? pool2[1];
-      const fresh = cards([a.id, b.id]);
-      empty.forEach((i, k) => {
-        deck[i] = fresh[k];
-        paint2(i);
-      });
-      empty = [];
+    function refill(p, v) {
+      const used = new Set(deck.filter((c) => c.subject).map((c) => c.id));
+      const next2 = words.find((w) => !used.has(w.id));
+      const pair = cards([next2.id]);
+      deck[p] = pair[0];
+      deck[v] = pair[1];
+      paint2(p);
+      paint2(v);
     }
     function flip(i) {
-      if (phase !== "play" || empty.includes(i))
+      if (phase !== "play")
         return;
       if (window.performance.now() >= deadline) {
         finish();
@@ -3114,13 +3111,9 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         audio.pronounce("./audio/avoir-" + w.id + "-0.wav", void 0, void 0, delay);
       feedback = window.setTimeout(() => {
         phase = "play";
-        if (hit) {
-          empty.push(p, v);
-          paint2(p, "empty");
-          paint2(v, "empty");
-          if (empty.length === 4)
-            refill();
-        } else {
+        if (hit)
+          refill(p, v);
+        else {
           paint2(p);
           paint2(v);
         }
@@ -3191,7 +3184,6 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       phase = "preview";
       first = -1;
       points = combo = peak = 0;
-      empty = [];
       log = [];
       get("memPlay").hidden = false;
       get("memResults").hidden = true;

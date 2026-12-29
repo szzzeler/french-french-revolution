@@ -1239,6 +1239,7 @@ for(const side of [0,1]){
 }
 for(const [p,v] of matches){
  v.click();p.click();assert.match(p.className,/hit/);advanceMemory(400)
+ assert.ok(tiles.every(t=>t.className==='back'&&!t.disabled&&!t.textContent))
 }
 assert.equal(nodes['#memPoints'].textContent,'1300')
 assert.ok(tiles.every(t=>t.className.endsWith('back')))
