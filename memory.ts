@@ -28,10 +28,9 @@ export function memoryGame(next:()=>{label:string,run:()=>void},volume:()=>numbe
  }
  function paint(i:number,state='back'){
   const b=buttons[i],c=deck[i],w=words[c.id]
-  b.className=(c.subject?'pronoun ':'verb ')+state
-  const label=c.subject?'Pronoun':'Verb'
+  b.className=state
   b.textContent=state==='back'||state==='empty'?'':c.subject?w.subject:w.verb
-  b.setAttribute('aria-label',(state==='empty'?'Matched':label+' '+(b.textContent||'card'))+', '+(i+1))
+  b.setAttribute('aria-label',(state==='empty'?'Matched':(b.textContent||'Card'))+', '+(i+1))
   b.disabled=state==='empty'||phase==='preview'
  }
  function stats(){
@@ -49,7 +48,7 @@ export function memoryGame(next:()=>{label:string,run:()=>void},volume:()=>numbe
    else{
     phase='play';deadline=window.performance.now()+60000
     deck.forEach((_,i)=>paint(i))
-    prompt.textContent='Match a yellow pronoun with a dark verb.'
+    prompt.textContent='Flip two cards to make a match.'
    }
   }else if(left<=0){finish();return}
   else timeLeft(left)
@@ -67,24 +66,26 @@ export function memoryGame(next:()=>{label:string,run:()=>void},volume:()=>numbe
  function flip(i:number){
   if(phase!=='play'||empty.includes(i))return
   if(window.performance.now()>=deadline){finish();return}
-  if(first===i){paint(i);first=-1;prompt.textContent='Pick one of each colour.';return}
-  if(first<0||deck[first].subject===deck[i].subject){
-   if(first>=0)paint(first)
+  if(first===i){paint(i);first=-1;prompt.textContent='Flip two cards to make a match.';return}
+  if(first<0){
    first=i;paint(i,'open')
-   prompt.textContent=deck[i].subject?'Find the matching verb.':'Find a matching pronoun.'
+   prompt.textContent='Find its match.'
    return
   }
   phase='feedback'
   const other=first
   first=-1
   const [p,v]=deck[i].subject?[i,other]:[other,i]
-  const w=words[deck[p].id],pick=words[deck[v].id].verb,hit=w.verb===pick
+  const sameKind=deck[i].subject===deck[other].subject
+  const w=words[deck[p].id]
+  const pick=sameKind?buttons[other].textContent+' + '+buttons[i].textContent:words[deck[v].id].verb
+  const hit=!sameKind&&w.verb===pick
   log.push({id:w.id,pick,hit});metrics.answer(hit)
   combo=hit?combo+1:0;peak=Math.max(peak,combo)
   const gain=hit?(combo>=5?200:combo>=3?150:100):0
   points+=gain;stats()
   paint(p,hit?'hit':'miss');paint(v,hit?'hit':'miss')
-  prompt.textContent=hit?'✓ '+w.phrase+'  +'+gain:'✕ Correct form · '+w.phrase
+  prompt.textContent=hit?'✓ '+w.phrase+'  +'+gain:sameKind?'✕ No match':'✕ Correct form · '+w.phrase
   const delay=audio.verdict(hit)
   if(hit)audio.pronounce('./audio/avoir-'+w.id+'-0.wav',undefined,undefined,delay)
   feedback=window.setTimeout(()=>{
@@ -93,7 +94,7 @@ export function memoryGame(next:()=>{label:string,run:()=>void},volume:()=>numbe
     empty.push(p,v);paint(p,'empty');paint(v,'empty')
     if(empty.length===4)refill()
    }else{paint(p);paint(v)}
-  },hit?660:900)
+  },hit?400:550)
  }
  function finish(){
   clear();phase='results';audio.finish()
@@ -117,7 +118,7 @@ export function memoryGame(next:()=>{label:string,run:()=>void},volume:()=>numbe
   function render(){
    filter.textContent=all?'Show mistakes only':'Show all answers'
    review.replaceChildren();review.scrollTop=0
-   if(!log.length)review.textContent='Try flipping one yellow card and one dark card.'
+   if(!log.length)review.textContent='Flip two cards to make a match.'
    log.forEach(({id,pick,hit},i)=>{
     if(hit&&!all)return
     const b=document.createElement('button')
@@ -146,7 +147,7 @@ export function memoryGame(next:()=>{label:string,run:()=>void},volume:()=>numbe
    b.lang='fr';b.onclick=()=>flip(i)
    buttons.push(b);grid.append(b);paint(i,'open')
   })
-  stats();timeLeft(60000);deadline=window.performance.now()+3000;tick()
+  stats();timeLeft(60000);deadline=window.performance.now()+1500;tick()
  }
  get('memRestart').onclick=()=>{metrics.restart();enter()}
  return {board:'memory',enter,setMusic:audio.setMusic,leave(){

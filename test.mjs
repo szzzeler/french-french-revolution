@@ -1229,17 +1229,23 @@ const pronouns=tiles.filter(t=>targets[t.textContent])
 const verbs=tiles.filter(t=>!targets[t.textContent])
 const matches=pronouns.map(p=>[p,verbs.splice(verbs.findIndex(v=>v.textContent===targets[p.textContent]),1)[0]])
 assert.equal(matches.length,8)
-advanceMemory(3000)
-assert.ok(tiles.every(t=>!t.textContent))
+advanceMemory(1500)
+assert.ok(tiles.every(t=>!t.textContent&&t.className==='back'&&t['aria-label'].startsWith('Card,')))
+for(const side of [0,1]){
+ matches[0][side].click();matches[1][side].click()
+ assert.equal(matches[0][side].className,'miss')
+ advanceMemory(550)
+ assert.ok(tiles.every(t=>t.className==='back'))
+}
 for(const [p,v] of matches){
- v.click();p.click();assert.match(p.className,/hit/);advanceMemory(700)
+ v.click();p.click();assert.match(p.className,/hit/);advanceMemory(400)
 }
 assert.equal(nodes['#memPoints'].textContent,'1300')
 assert.ok(tiles.every(t=>t.className.endsWith('back')))
 nodes['#memRestart'].click()
 const reset=nodes['#memGrid'].children
 const wrong=reset.find(t=>t.textContent==='Tu'),bad=reset.find(t=>t.textContent==='ai')
-advanceMemory(3000);wrong.click();bad.click()
+advanceMemory(1500);wrong.click();bad.click()
 assert.match(wrong.className,/miss/)
 advanceMemory(60000)
 assert.equal(nodes['#memReview'].children.length,1)
