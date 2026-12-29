@@ -1153,6 +1153,11 @@ for(const errors of [3,0]){
   else keyboard.onkeydown({key:String(cards.indexOf(choice)+1)})
   assert.equal(nodes['#caseStatus'].className,i<errors?'fooled':'found')
   assert.equal(nodes['#suspects'].children.filter(c=>c.className==='found').length,1)
+  for(const card of nodes['#suspects'].children){
+   const line=card.children[1].children[1]
+   const verb=line.children.find(x=>x.className==='verbKey')
+   assert.equal(verb.textContent,trustedForms[line.textContent.trim()])
+  }
   if(!i)nodes['#caseReplay'].click()
   await settle()
   chatVoice.onended()

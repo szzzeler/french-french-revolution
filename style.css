@@ -567,19 +567,30 @@ button:not(.coin){border-radius:5px!important}
 #trust #caseReplay,#trust #caseNext{background:var(--acid);color:#10110e;display:flex;align-items:center;justify-content:center;gap:6px}
 #caseStatus{display:flex;align-items:center;min-height:46px;font:bold 16px/1.3 Arial}
 #suspects,#caseReview{display:grid;gap:7px}
-#trust #suspects button{background:#151713fa;color:#fafaf4;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;padding:11px 14px}
-#trust #suspects button:enabled:is(:hover,:focus-visible){border-color:var(--acid);background:#21251a}
-#suspects b{font:bold 13px Arial;color:var(--person,#c8cbbd)}
-#suspects .avatar{width:38px;height:38px;font-size:18px}
-.who4{--person:#ff98c1}
-#suspects .statement{font:bold clamp(16px,3.9vw,20px)/1.28 Arial;margin:2px 0}
+#suspects button[data-friend="0"]{--person:#ceb0ff}
+#suspects button[data-friend="1"]{--person:#92d5ff}
+#suspects button[data-friend="2"]{--person:#ffad81}
+#suspects button[data-friend="3"]{--person:#8de7bb}
+#suspects button[data-friend="4"]{--person:#ff98c1}
+#trust #suspects button{background:none;border:0;display:grid;grid-template-columns:62px 1fr;gap:16px;align-items:end;text-align:left;padding:0;position:relative;color:#fafaf4}
+#suspects svg{width:100%;color:var(--person);filter:drop-shadow(0 2px 4px #000)}
+#suspects .speech{--edge:#54574c;--paper:#191b17;position:relative;background:var(--paper);border:1px solid var(--edge);border-radius:17px 17px 17px 4px;padding:11px 42px 11px 16px;align-self:stretch}
+#suspects .speech:before{content:'';position:absolute;width:13px;height:13px;bottom:13px;left:-8px;background:var(--paper);border-left:1px solid var(--edge);border-bottom:1px solid var(--edge);transform:rotate(45deg)}
+#suspects button:enabled:is(:hover,:focus-visible) .speech{--edge:var(--person);--paper:#252821}
+#suspects b{font:bold 13px Arial;color:var(--person)}
+#suspects .statement{font:bold clamp(16px,3.9vw,20px)/1.28 Arial;margin-top:3px}
+#suspects .caseKey{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+#suspects .found .speech{--edge:var(--acid);--paper:#212813}
+#suspects .fooled .speech{--edge:#ff858e;--paper:#321719}
+#trust .verbKey{color:var(--acid);font-weight:900}
+#trust s{margin-right:4px}
 #trust small{display:block;font:14px/1.3 Arial;color:#c7c9bf}
 .caseKey{font:bold 14px monospace;color:#c3c7b7;border:1px solid #525746;border-radius:4px;padding:3px 6px}
-#trust #suspects .found,#trust #caseReview .found{border-color:var(--acid);background:#212813}
-#trust #suspects .fooled,#trust #caseReview .fooled{border-color:#ff858e;background:#321719}
+#trust #caseReview .found{border-color:var(--acid);background:#212813}
+#trust #caseReview .fooled{border-color:#ff858e;background:#321719}
 #trust :is(.found,.found b,.found .caseKey){color:var(--acid)}
 #trust :is(.fooled,.fooled b,s,.fooled .caseKey,.fixed .caseKey){color:#ff999f}
-#trust .statement span{color:inherit}
+
 #trust button:disabled{cursor:default;opacity:1}
 #caseResults{text-align:center;font:16px Arial}
 #caseScore{display:block;color:var(--acid);font-size:clamp(64px,16vw,100px);margin:15px 0}
@@ -589,8 +600,9 @@ button:not(.coin){border-radius:5px!important}
 #caseFilter{margin-top:10px}
 #caseNext{width:100%}
 @media(max-width:480px){
- #trust #suspects button{gap:7px;padding:7px}
- #suspects .avatar{width:29px;height:29px;font-size:15px}
+ #trust #suspects button{gap:12px;grid-template-columns:43px 1fr}
+ #suspects .speech{padding:8px 32px 8px 12px}
+ #suspects .caseKey{right:6px;padding:2px 4px}
  #trust .chatTop button{font-size:13px;padding:7px}
  #trust .chatTop{gap:5px}
  #caseStatus{font-size:14px}

@@ -567,19 +567,30 @@ button:not(.coin){border-radius:5px!important}
 #trust #caseReplay,#trust #caseNext{background:var(--acid);color:#10110e;display:flex;align-items:center;justify-content:center;gap:6px}
 #caseStatus{display:flex;align-items:center;min-height:46px;font:bold 16px/1.3 Arial}
 #suspects,#caseReview{display:grid;gap:7px}
-#trust #suspects button{background:#151713fa;color:#fafaf4;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;padding:11px 14px}
-#trust #suspects button:enabled:is(:hover,:focus-visible){border-color:var(--acid);background:#21251a}
-#suspects b{font:bold 13px Arial;color:var(--person,#c8cbbd)}
-#suspects .avatar{width:38px;height:38px;font-size:18px}
-.who4{--person:#ff98c1}
-#suspects .statement{font:bold clamp(16px,3.9vw,20px)/1.28 Arial;margin:2px 0}
+#suspects button[data-friend="0"]{--person:#ceb0ff}
+#suspects button[data-friend="1"]{--person:#92d5ff}
+#suspects button[data-friend="2"]{--person:#ffad81}
+#suspects button[data-friend="3"]{--person:#8de7bb}
+#suspects button[data-friend="4"]{--person:#ff98c1}
+#trust #suspects button{background:none;border:0;display:grid;grid-template-columns:62px 1fr;gap:16px;align-items:end;text-align:left;padding:0;position:relative;color:#fafaf4}
+#suspects svg{width:100%;color:var(--person);filter:drop-shadow(0 2px 4px #000)}
+#suspects .speech{--edge:#54574c;--paper:#191b17;position:relative;background:var(--paper);border:1px solid var(--edge);border-radius:17px 17px 17px 4px;padding:11px 42px 11px 16px;align-self:stretch}
+#suspects .speech:before{content:'';position:absolute;width:13px;height:13px;bottom:13px;left:-8px;background:var(--paper);border-left:1px solid var(--edge);border-bottom:1px solid var(--edge);transform:rotate(45deg)}
+#suspects button:enabled:is(:hover,:focus-visible) .speech{--edge:var(--person);--paper:#252821}
+#suspects b{font:bold 13px Arial;color:var(--person)}
+#suspects .statement{font:bold clamp(16px,3.9vw,20px)/1.28 Arial;margin-top:3px}
+#suspects .caseKey{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+#suspects .found .speech{--edge:var(--acid);--paper:#212813}
+#suspects .fooled .speech{--edge:#ff858e;--paper:#321719}
+#trust .verbKey{color:var(--acid);font-weight:900}
+#trust s{margin-right:4px}
 #trust small{display:block;font:14px/1.3 Arial;color:#c7c9bf}
 .caseKey{font:bold 14px monospace;color:#c3c7b7;border:1px solid #525746;border-radius:4px;padding:3px 6px}
-#trust #suspects .found,#trust #caseReview .found{border-color:var(--acid);background:#212813}
-#trust #suspects .fooled,#trust #caseReview .fooled{border-color:#ff858e;background:#321719}
+#trust #caseReview .found{border-color:var(--acid);background:#212813}
+#trust #caseReview .fooled{border-color:#ff858e;background:#321719}
 #trust :is(.found,.found b,.found .caseKey){color:var(--acid)}
 #trust :is(.fooled,.fooled b,s,.fooled .caseKey,.fixed .caseKey){color:#ff999f}
-#trust .statement span{color:inherit}
+
 #trust button:disabled{cursor:default;opacity:1}
 #caseResults{text-align:center;font:16px Arial}
 #caseScore{display:block;color:var(--acid);font-size:clamp(64px,16vw,100px);margin:15px 0}
@@ -589,8 +600,9 @@ button:not(.coin){border-radius:5px!important}
 #caseFilter{margin-top:10px}
 #caseNext{width:100%}
 @media(max-width:480px){
- #trust #suspects button{gap:7px;padding:7px}
- #suspects .avatar{width:29px;height:29px;font-size:15px}
+ #trust #suspects button{gap:12px;grid-template-columns:43px 1fr}
+ #suspects .speech{padding:8px 32px 8px 12px}
+ #suspects .caseKey{right:6px;padding:2px 4px}
  #trust .chatTop button{font-size:13px;padding:7px}
  #trust .chatTop{gap:5px}
  #caseStatus{font-size:14px}
@@ -2946,20 +2958,38 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           ask();
       }, delay);
     }
+    function portrait2(parent, i) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 64 72");
+      svg.setAttribute("aria-hidden", "true");
+      const shape = document.createElementNS(svg.namespaceURI, "path");
+      const hair = [
+        "M14 40Q9 5 32 6Q54 5 51 40L44 46L20 45Z M24 9a9 9 0 1 1 18 0a9 9 0 1 1-18 0",
+        "M16 28Q12 20 16 13L12 11Q22 11 25 5L27 8L40 4L39 8Q55 9 47 30Z",
+        "M20 44Q7 51 3 44Q11 41 9 26Q8 13 19 14Q30 0 44 12Q52 18 48 36L42 43Z",
+        "M16 28Q9 26 13 19Q11 10 20 11Q22 3 30 7Q38 0 43 9Q52 7 51 17Q58 24 48 31Z",
+        "M15 36Q8 7 32 6Q53 6 51 31Q51 40 57 45Q42 50 32 42Q19 49 7 44Q14 42 15 36"
+      ];
+      shape.setAttribute("d", "M2 70Q2 54 17 51L25 47V41Q16 35 16 23Q16 9 32 9Q48 9 48 23Q48 35 39 41V47L47 51Q62 54 62 70Z " + hair[i]);
+      shape.setAttribute("fill", "currentColor");
+      svg.append(shape);
+      parent.append(svg);
+    }
     function draw2(index, choice) {
       list.replaceChildren();
       deck[index].forEach((q, i) => {
         const reveal = choice !== void 0;
-        const card = add(list, "button", "", reveal ? q.right ? "found" : choice === i ? "fooled" : "fixed" : "");
-        const avatar = add(card, "span", q.name[0], "avatar who" + i);
-        avatar.setAttribute("aria-hidden", "true");
-        const body = add(card, "div", "");
+        const card = add(list, "button", "", reveal ? q.right ? "found" : choice === i ? "fooled" : "fixed" : "question");
+        card.setAttribute("data-friend", String(i));
+        portrait2(card, i);
+        const body = add(card, "div", "", "speech");
         add(body, "b", q.name + (reveal ? q.right ? " \xB7 \u2713 Correct" : choice === i ? " \xB7 \u2715 Your pick" : "" : ""));
         const line = add(body, "div", q.subject + " ", "statement");
         line.lang = "fr";
         if (reveal && !q.right)
           add(line, "s", q.shown + " ");
-        add(line, "span", (reveal ? q.verb : q.shown) + q.end);
+        add(line, "span", reveal ? q.verb : q.shown, reveal ? "verbKey" : "");
+        add(line, "span", q.end);
         add(card, "span", reveal ? q.right ? "\u2713" : "\u2715" : String(i + 1), "caseKey");
         card.disabled = reveal;
         card.onclick = () => choose(i);
@@ -3018,9 +3048,16 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
             return;
           const item = add(review, "button", "", chosen.right ? "found" : "fooled");
           add(item, "small", (chosen.right ? "\u2713" : "\u2715") + " Case " + (i + 1) + " \xB7 " + winner.name + " got it right");
-          add(item, "div", "\u25B6 " + winner.phrase).lang = "fr";
-          if (!chosen.right)
-            add(item, "small", "Your pick \xB7 " + chosen.name + " \xB7 " + chosen.subject + " " + chosen.shown + " \u2192 " + chosen.subject + " " + chosen.verb);
+          const answer = add(item, "div", "\u25B6 " + winner.subject + " ");
+          answer.lang = "fr";
+          add(answer, "span", winner.verb, "verbKey");
+          add(answer, "span", winner.end);
+          if (!chosen.right) {
+            const correction = add(item, "small", "Your pick \xB7 " + chosen.name + " \xB7 " + chosen.subject + " ");
+            add(correction, "s", chosen.shown);
+            add(correction, "span", " \u2192 " + chosen.subject + " ");
+            add(correction, "span", chosen.verb, "verbKey");
+          }
           item.onclick = () => {
             metrics.replay();
             audio.pronounce(winner.clip);
