@@ -981,7 +981,7 @@ const makeVoice=AudioContext.prototype.createBufferSource
 AudioContext.prototype.createBufferSource=function(){
  const source=makeVoice.call(this)
  const start=source.start
- source.start=function(t){if(!this.loop)chatVoice=this;start.call(this,t)}
+ source.start=function(t){if(!this.loop){chatVoice=this;this.scheduledAt=t}start.call(this,t)}
  return source
 }
 keyboard.setTimeout=(fn,delay)=>{chatDelay=delay;chatTimer=fn;return 1}
@@ -1017,11 +1017,13 @@ for(const mistakes of [2,0]){
   assert.equal(nodes['#chatNext'].hidden,true)
   await settle()
   assert.equal(chatTimer,undefined)
+  assert.equal(chatVoice.scheduledAt,audio.currentTime+.32)
   chatVoice.onended()
   if(!i){
    nodes['#chatReplay'].click()
    assert.equal(chatTimer,undefined)
    await settle()
+   assert.equal(chatVoice.scheduledAt,audio.currentTime)
    chatVoice.onended()
   }
   assert.equal(chatDelay,i<mistakes?1500:200)

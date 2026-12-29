@@ -77,10 +77,10 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
    else ask()
   },delay)
  }
- function speak(){
+ function speak(delay=0){
   cancelNext()
   const clip=deck[answers.length-Number(locked)].clip+(locked?'1':'0')+'.wav'
-  audio.pronounce(clip,undefined,locked?()=>queueNext(answers[answers.length-1]===deck[answers.length-1].form?200:1500):undefined)
+  audio.pronounce(clip,undefined,locked?()=>queueNext(answers[answers.length-1]===deck[answers.length-1].form?200:1500):undefined,delay)
  }
  function ask(){
   const q=deck[answers.length]
@@ -110,9 +110,9 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
   const q=deck[answers.length],correct=choice===q.form
   answers.push(choice)
   metrics.answer(correct)
-  audio.zap(correct)
+  const delay=audio.verdict(correct)
   bubble(true)
-  speak()
+  speak(delay)
   get('draft').textContent=q.reply
   for(const btn of Array.from(options.children) as HTMLButtonElement[]){
    btn.disabled=true
