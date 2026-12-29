@@ -44,7 +44,7 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
   if(locked)queueNext(1800)
   else status.textContent='Audio unavailable. You can still reply.'
  })
- let deck:ReturnType<typeof deal>=[],answers:string[]=[],english=false,locked=false
+ let deck:ReturnType<typeof deal>=[],answers:string[]=[],english=true,locked=false
  function part(parent:HTMLElement,tag:string,text:string,cls=''){
   const el=document.createElement(tag)
   el.className=cls;el.textContent=text;parent.append(el)
@@ -155,7 +155,7 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
   get('chatPercent').focus()
  }
  function enter(){
-  setEnglish(false)
+  setEnglish(true)
   metrics.start()
   audio.start()
   deck=deal(previous);answers=[]

@@ -987,23 +987,23 @@ AudioContext.prototype.createBufferSource=function(){
 keyboard.setTimeout=(fn,delay)=>{chatDelay=delay;chatTimer=fn;return 1}
 keyboard.clearTimeout=()=>{chatTimer=undefined}
 keyboard.location.hash='#etre-text-me';keyboard.onhashchange()
-assert.equal(nodes['#chatBox'].className,'frenchOnly')
-assert.equal(nodes['#translate']['aria-pressed'],'false')
-nodes['#translate'].click()
 assert.equal(nodes['#chatBox'].className,'')
 assert.equal(nodes['#translate']['aria-pressed'],'true')
+nodes['#translate'].click()
+assert.equal(nodes['#chatBox'].className,'frenchOnly')
+assert.equal(nodes['#translate']['aria-pressed'],'false')
 const lastTopics=()=>JSON.parse(storage.get('ffr.textMe.lastTopics'))
 for(const mistakes of [2,0]){
  const prior=lastTopics()
  nodes['#chatRestart'].click()
- assert.equal(nodes['#chatBox'].className,'frenchOnly')
+ assert.equal(nodes['#chatBox'].className,'')
  assert.notEqual(lastTopics()[0],prior[0])
  assert.ok(lastTopics().some(x=>!prior.includes(x)))
  let firstLine
  const used=new Set()
  for(let i=0;i<10;i++){
   const draft=nodes['#draft'].textContent
-  const line=lines.find(row=>row[3].replace(/\[.*?\]/,'___')===draft)
+  const line=lines.find((row,index)=>(i===0||index===firstLine+i)&&row[3].replace(/\[.*?\]/,'___')===draft)
   const word=line[3].match(/\[(.*?)\]/)[1]
   if(i===0)firstLine=lines.indexOf(line)
   else assert.equal(lines.indexOf(line),firstLine+i)
