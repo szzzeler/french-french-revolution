@@ -23,7 +23,22 @@
 <button id="speed0">0.5×</button><button id="speed1" aria-pressed="true">1×</button><button id="speed2">2×</button>
 </div>
 <button id="start">▶ &nbsp; Start track</button></section>
-<section id="chat" hidden aria-label="Text Me">
+<section id="swipe" hidden aria-label="Swipe It">
+<div class="tag">Être · Stage 02</div>
+<div class="connect-head"><strong role="heading" aria-level="1">Swipe It</strong><button class="restart" id="swRestart">Restart</button></div>
+<div id="swPlay">
+<div class="pair-stats"><span id="swCount"></span><b id="swHits"></b></div>
+<div class="swTrack"><div id="swProgress"></div></div>
+<div class="swStack">
+<div id="swCard" aria-live="polite"><span class="swLabel">Is the French correct?</span><div lang="fr" id="swPhrase"></div><span id="swMeaning"></span><span class="swLabel">← Swipe →</span></div>
+<div id="swFeedback" hidden role="status"><b id="swStatus"></b><div id="swAnswer" lang="fr"></div><span id="swEnglish"></span><span id="swTip"></span><button id="swReplay" class="audio-replay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button></div>
+</div>
+<div id="swChoices"><button id="swLeft">✕ Incorrect</button><button id="swRight">✓ Correct</button></div>
+<div id="swInstruction">Swipe, tap a button or use the ← and → keys.</div>
+</div>
+<div id="swResults" hidden><strong id="swScore" tabindex="-1"></strong><div id="swSummary"></div><div id="swReview"></div><button id="swNext"></button></div>
+</section>
+<section id="chat"  hidden aria-label="Text Me">
 <div class="tag">Être · Stage 04</div>
 <div class="connect-head"><strong role="heading" aria-level="1">Text Me</strong><button id="chatRestart" class="restart">Restart</button></div>
 <div id="chatBox">

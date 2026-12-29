@@ -29,7 +29,7 @@ assert.equal(choices()[1].disabled,true)
 choices()[0].onclick()
 choices()[2].onclick()
 assert.equal(choices().length,4)
-assert.ok(!choices()[3].disabled&&choices().slice(1,3).every(b=>b.disabled))
+assert.ok(!choices()[3].disabled&&!choices()[1].disabled&&choices()[2].disabled)
 choices()[0].onclick()
 assert.equal(nodes['#track'].hidden,false)
 await nodes['#start'].onclick()
@@ -45,8 +45,8 @@ for(let i=0;i<600;i++){
 audio.currentTime=60.1;frame();assert.match(nodes['#start'].textContent,/^Next Stage$/)
 assert.equal(nodes.h1.words.join(''),'0%')
 nodes['#start'].click()
-assert.equal(keyboard.location.hash,'#etre-text-me')
-assert.equal(nodes['#chat'].hidden,false)
+assert.equal(keyboard.location.hash,'#etre-swipe-it')
+assert.equal(nodes['#swipe'].hidden,false)
 keyboard.location.hash='#etre';keyboard.onhashchange()
 assert.equal(nodes['#track'].hidden,true)
 assert.ok(choices()[0].words.includes('Best 0%  ·  Last 0%'))
@@ -108,7 +108,7 @@ console.log('Title, levels, lessons, stages, exit and re-entry passed')
 
 nodes['#launch'].onclick()
 for(let depth=0;depth<2;depth++){
- assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?2:11)+" stages played"))
+ assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?3:12)+" stages played"))
  choices()[depth*2].onclick()
 }
 assert.ok(choices()[0].words.includes('Best 100%  ·  Last 50%'))
@@ -1045,3 +1045,41 @@ assert.equal(JSON.parse(storage.get('ffr.score.v1.etre-text-me')).best,100)
 nodes['#chatNext'].click()
 assert.equal(keyboard.location.hash,'#avoir-listen')
 console.log('Text Me: translations, one conversation of 10 replies, six conjugations, review, scores and next lesson passed')
+keyboard.location.hash='#etre-swipe-it';keyboard.onhashchange()
+const swCard=nodes['#swCard']
+swCard.setPointerCapture=()=>{}
+for(const mistakes of [3,0]){
+ nodes['#swRestart'].click()
+ const covered=new Set()
+ let valid=0
+ for(let i=0;i<15;i++){
+  const phrase=nodes['#swPhrase'].textContent
+  const [answer,meaning]=pairs.find(([fr])=>fr.split(' ')[0]===phrase.split(' ')[0])
+  covered.add(answer.split(' ')[1])
+  assert.equal(nodes['#swMeaning'].textContent,meaning)
+  if(phrase===answer)valid++
+  const right=(phrase===answer)===(i>=mistakes)
+  if(i%3===0){
+   const e={button:0,pointerId:1,clientX:100,clientY:50}
+   swCard.onpointerdown(e);swCard.onpointerup({...e,clientX:110})
+   assert.equal(nodes['#swFeedback'].hidden,true)
+   swCard.onpointerdown(e);swCard.onpointerup({...e,clientX:right?185:15})
+  }else if(i%3===1)keyboard.onkeydown({code:right?'ArrowRight':'ArrowLeft',preventDefault(){}})
+  else nodes[right?'#swRight':'#swLeft'].click()
+  assert.equal(nodes['#swAnswer'].textContent,answer)
+  assert.equal(nodes['#swFeedback'].hidden,false)
+  await settle()
+  if(!i){nodes['#swReplay'].click();await settle()}
+  chatVoice.onended()
+  assert.equal(chatDelay,1400)
+  const advance=chatTimer;chatTimer=undefined;advance()
+ }
+ assert.equal(covered.size,6)
+ assert.ok(valid===7||valid===8)
+ assert.equal(nodes['#swScore'].textContent,mistakes?'80%':'100%')
+ assert.equal(nodes['#swReview'].children.length,mistakes||15)
+ nodes['#swReview'].children[0].click();await settle()
+}
+nodes['#swNext'].click()
+assert.equal(keyboard.location.hash,'#etre-text-me')
+console.log('Swipe It: swipes, buttons, keys, six forms, replay, scores, review and next stage passed')

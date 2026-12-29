@@ -492,6 +492,48 @@ button:not(.coin){border-radius:5px!important}
  #chat .chatTools button{padding-inline:7px;font-size:14px;gap:5px}
  #composer .chatTop,.chatTools{gap:5px}
 }
+
+/* Être · Swipe It */
+#swipe{width:min(90vw,480px);padding:20px 0;text-align:left}
+#swipe .connect-head strong{font-size:clamp(36px,9vw,56px)}
+#swipe button{font:bold 16px Arial;min-height:46px;border:1px solid #696d5c;padding:9px 14px}
+#swipe .pair-stats{margin:20px 0 9px;font:bold 14px monospace;text-transform:uppercase}
+.swTrack{background:#414438;height:4px}
+#swProgress{background:var(--acid);height:100%}
+.swStack{position:relative;height:clamp(242px,39svh,350px);margin:30px 0 16px;text-align:center}
+.swStack:before,.swStack:after,#swCard,#swFeedback{position:absolute;inset:0;border-radius:18px;border:1px solid #737961;background:#1c2016}
+.swStack:before,.swStack:after{content:'';transform:translateY(-16px) scaleX(.89)}
+.swStack:after{transform:translateY(-8px) scaleX(.95);background:#3d4428}
+#swCard,#swFeedback{z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:18px Arial}
+#swCard{touch-action:pan-y pinch-zoom;user-select:none;cursor:grab;color:#10110e;background:#fafaf2;transform:translateX(var(--dx)) rotate(var(--tilt))}
+#swCard:active{cursor:grabbing}
+.swLabel{position:absolute;top:10%;font:bold 13px monospace;text-transform:uppercase;letter-spacing:.06em}
+.swLabel:last-child{top:auto;bottom:10%;color:#616459}
+#swPhrase,#swAnswer,#swScore{font:italic 1000 clamp(36px,11vw,64px)/1.1 Arial;letter-spacing:-.055em}
+#swFeedback{background:#161911;z-index:2}
+#swTip{font-size:15px;color:#d7daca}
+#swStatus.swMiss{color:#ffacaa}
+#swStatus{font:bold 15px Arial}
+#swCard:is(.flyLeft,.flyRight){z-index:3;pointer-events:none;opacity:0}
+#swChoices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#swipe #swLeft{color:#ffaaa3;background:#301a1b;border-color:#be6661}
+#swipe :is(#swRight,#swReplay,#swNext){background:var(--acid);color:black;border:none}
+#swipe #swReplay{display:flex;align-items:center;gap:9px}
+#swInstruction,#swSummary{text-align:center;font:14px/1.4 Arial;margin:12px 0;color:#dedfd7}
+#swResults{text-align:center}
+#swScore{display:block;color:var(--acid);margin-top:20px;font-size:clamp(68px,17vw,100px)}
+#swReview{max-height:40svh;overflow:auto;display:grid;gap:6px}
+#swReview button{text-align:left;background:#191b15}
+#swReview small{display:block;color:#d4d6ca;margin-top:4px}
+#swNext{margin-top:14px;width:100%}
+#swPlay{padding-bottom:8px}
+#swPlay:has(#swChoices[hidden]){padding-bottom:98px}
+@media(prefers-reduced-motion:no-preference){
+ #swCard.flyLeft{--exit:-120%;animation:swOut .24s ease-in both}
+ #swCard.flyRight{--exit:120%;animation:swOut .24s ease-in both}
+ #swFeedback{animation:chatPop .22s backwards}
+}
+@keyframes swOut{from{opacity:1}to{opacity:0;transform:translateX(var(--exit)) rotate(8deg)}}
 </style></head>
 <body>
 <button id="beatSwitch" hidden aria-label="Mute background music" title="Mute background music">
@@ -517,7 +559,22 @@ button:not(.coin){border-radius:5px!important}
 <button id="speed0">0.5×</button><button id="speed1" aria-pressed="true">1×</button><button id="speed2">2×</button>
 </div>
 <button id="start">▶ &nbsp; Start track</button></section>
-<section id="chat" hidden aria-label="Text Me">
+<section id="swipe" hidden aria-label="Swipe It">
+<div class="tag">Être · Stage 02</div>
+<div class="connect-head"><strong role="heading" aria-level="1">Swipe It</strong><button class="restart" id="swRestart">Restart</button></div>
+<div id="swPlay">
+<div class="pair-stats"><span id="swCount"></span><b id="swHits"></b></div>
+<div class="swTrack"><div id="swProgress"></div></div>
+<div class="swStack">
+<div id="swCard" aria-live="polite"><span class="swLabel">Is the French correct?</span><div lang="fr" id="swPhrase"></div><span id="swMeaning"></span><span class="swLabel">← Swipe →</span></div>
+<div id="swFeedback" hidden role="status"><b id="swStatus"></b><div id="swAnswer" lang="fr"></div><span id="swEnglish"></span><span id="swTip"></span><button id="swReplay" class="audio-replay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button></div>
+</div>
+<div id="swChoices"><button id="swLeft">✕ Incorrect</button><button id="swRight">✓ Correct</button></div>
+<div id="swInstruction">Swipe, tap a button or use the ← and → keys.</div>
+</div>
+<div id="swResults" hidden><strong id="swScore" tabindex="-1"></strong><div id="swSummary"></div><div id="swReview"></div><button id="swNext"></button></div>
+</section>
+<section id="chat"  hidden aria-label="Text Me">
 <div class="tag">Être · Stage 04</div>
 <div class="connect-head"><strong role="heading" aria-level="1">Text Me</strong><button id="chatRestart" class="restart">Restart</button></div>
 <div id="chatBox">
@@ -649,7 +706,7 @@ button:not(.coin){border-radius:5px!important}
         ] },
         { slug: "etre", name: "\xCAtre", description: "To be \xB7 Present tense", children: [
           { name: "Listen & Remember", description: "Tap each word on cue \xB7 0.5\xD7 / 1\xD7 / 2\xD7", game: "etre-listen" },
-          { name: "Recognise", description: "Hear the French and match its meaning" },
+          { name: "Swipe It", description: "Swipe left or right \xB7 15 conjugation cards", game: "etre-swipe-it" },
           { name: "Recall", description: "Fill in the missing verb" },
           { name: "Text Me", description: "One group chat \xB7 10 replies", game: "etre-text-me" }
         ] },
@@ -662,7 +719,7 @@ button:not(.coin){border-radius:5px!important}
   };
 
   // package.json
-  var version = "1.2.0";
+  var version = "1.3.0";
 
   // analytics.ts
   var screens = /* @__PURE__ */ new Map([["home", { page_id: "home" }], ["levels", { page_id: "levels" }]]);
@@ -1501,6 +1558,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       menu.hidden = !!mode;
       get("beatSwitch").hidden = !mode;
       get("track").hidden = get("transport").hidden = !mode || !!mode.board;
+      get("swipe").hidden = mode?.board !== "swipe";
       get("chat").hidden = mode?.board !== "chat";
       get("sound").hidden = mode?.board !== "sound";
       get("connect").hidden = mode?.board !== "connect";
@@ -2488,6 +2546,181 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     } };
   }
 
+  // swipe.ts
+  var subjects = lesson_default.pairs.map(([phrase, meaning], id) => {
+    const [subject, verb] = phrase.split(" ");
+    return { phrase, meaning, id, subject, verb, clip: "./audio/" + id + "-2.wav" };
+  });
+  var verbs2 = [...new Set(subjects.map((s) => s.verb))];
+  function deal2() {
+    const extra = verbs2.map((v) => shuffled(subjects.filter((s) => s.verb === v))[0]);
+    const moreValid = shuffled(subjects.filter((s) => !extra.includes(s))).slice(0, Math.random() < 0.5 ? 1 : 2);
+    const cards = [...subjects, ...extra].map((s, i) => {
+      const right = i < subjects.length && (extra.includes(s) || moreValid.includes(s));
+      const shown = right ? s.verb : shuffled(verbs2.filter((v) => v !== s.verb))[0];
+      return { ...s, right, text: s.subject + " " + shown };
+    });
+    return shuffled(cards);
+  }
+  function swipeIt(next, volume) {
+    const get = (id) => document.querySelector("#" + id);
+    const card = get("swCard"), feedback = get("swFeedback"), status = get("swStatus");
+    const replay = get("swReplay"), review = get("swReview");
+    const audio = boardAudio(volume, status, () => {
+      if (phase === "feedback")
+        schedule(3200);
+    });
+    let deck = [], misses = [], index = 0, timer;
+    let phase = "off";
+    let drag;
+    function cancel() {
+      if (timer !== void 0)
+        window.clearTimeout(timer);
+      timer = void 0;
+      drag = void 0;
+      card.style.setProperty("--dx", "0px");
+      card.style.setProperty("--tilt", "0deg");
+    }
+    function show2() {
+      cancel();
+      phase = "question";
+      const q = deck[index];
+      get("swCount").textContent = "Card " + (index + 1) + " / " + deck.length;
+      get("swHits").textContent = index - misses.length + " correct";
+      get("swProgress").style.setProperty("width", 100 * index / deck.length + "%");
+      get("swPhrase").textContent = q.text;
+      get("swMeaning").textContent = q.meaning;
+      card.className = "";
+      feedback.hidden = true;
+      get("swChoices").hidden = false;
+      get("swInstruction").hidden = false;
+    }
+    function schedule(ms) {
+      timer = window.setTimeout(() => {
+        timer = void 0;
+        if (++index === deck.length)
+          finish();
+        else
+          show2();
+      }, ms);
+    }
+    function speak() {
+      cancel();
+      audio.pronounce(deck[index].clip, void 0, () => schedule(1400));
+    }
+    function choose(right) {
+      if (phase !== "question")
+        return;
+      phase = "feedback";
+      const q = deck[index], hit = q.right === right;
+      if (!hit)
+        misses.push(q);
+      metrics.answer(hit);
+      audio.zap(hit);
+      card.className = right ? "flyRight" : "flyLeft";
+      get("swChoices").hidden = get("swInstruction").hidden = true;
+      feedback.hidden = false;
+      status.textContent = (hit ? "\u2713 Nice! " : "\u2715 Not quite. ") + (q.right ? "The card was correct." : "The card was incorrect.");
+      status.className = hit ? "" : "swMiss";
+      get("swAnswer").textContent = q.phrase;
+      get("swEnglish").textContent = q.meaning;
+      get("swTip").textContent = "With \u201C" + q.subject + "\u201D, use \u201C" + q.verb + "\u201D.";
+      get("swHits").textContent = index + 1 - misses.length + " correct";
+      get("swProgress").style.setProperty("width", 100 * (index + 1) / deck.length + "%");
+      speak();
+    }
+    function finish() {
+      phase = "results";
+      audio.finish();
+      audio.stop();
+      const hits = deck.length - misses.length, score = Math.round(100 * hits / deck.length);
+      saveScore("etre-swipe-it", score);
+      get("swPlay").hidden = true;
+      get("swResults").hidden = false;
+      get("swScore").textContent = score + "%";
+      get("swScore").focus();
+      get("swSummary").textContent = hits + " of " + deck.length + " correct \xB7 " + (misses.length ? "Review your misses" : "Perfect! Replay the phrases");
+      review.replaceChildren();
+      for (const q of misses.length ? misses : deck) {
+        const button = document.createElement("button");
+        const label = document.createElement("small");
+        label.textContent = (q.right ? "Correct as shown" : "Card showed \u201C" + q.text + "\u201D") + " \xB7 " + q.meaning;
+        button.textContent = "\u25B6 " + q.phrase;
+        button.append(label);
+        button.onclick = () => {
+          metrics.replay();
+          audio.pronounce(q.clip);
+        };
+        review.append(button);
+      }
+      const action = next();
+      get("swNext").textContent = action.label;
+      get("swNext").onclick = action.run;
+    }
+    function enter() {
+      cancel();
+      audio.stop();
+      audio.start();
+      metrics.start();
+      deck = deal2();
+      misses = [];
+      index = 0;
+      get("swResults").hidden = true;
+      get("swPlay").hidden = false;
+      show2();
+    }
+    get("swRestart").onclick = () => {
+      metrics.restart();
+      enter();
+    };
+    get("swLeft").onclick = () => choose(false);
+    get("swRight").onclick = () => choose(true);
+    replay.onclick = () => {
+      if (phase === "feedback") {
+        metrics.replay();
+        speak();
+      }
+    };
+    card.onpointerdown = (e) => {
+      if (phase !== "question" || e.button !== 0 || drag)
+        return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      card.setPointerCapture(e.pointerId);
+    };
+    card.onpointermove = (e) => {
+      if (!drag || drag.id !== e.pointerId)
+        return;
+      const dx = e.clientX - drag.x;
+      card.style.setProperty("--dx", dx + "px");
+      card.style.setProperty("--tilt", dx / 12 + "deg");
+    };
+    card.onpointerup = (e) => {
+      if (!drag || drag.id !== e.pointerId)
+        return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy))
+        choose(dx > 0);
+      else
+        cancel();
+    };
+    card.onpointercancel = card.onlostpointercapture = () => {
+      if (drag)
+        cancel();
+    };
+    return { board: "swipe", enter, setMusic: audio.setMusic, leave() {
+      phase = "off";
+      cancel();
+      audio.leave();
+      return true;
+    }, keydown(e) {
+      if (e.altKey || e.ctrlKey || e.metaKey || !["ArrowLeft", "ArrowRight"].includes(e.code))
+        return;
+      e.preventDefault();
+      if (!e.repeat)
+        choose(e.code === "ArrowRight");
+    } };
+  }
+
   // invaders.ts
   var waves = 25;
   var alphabet2 = alphabet_default.map((row) => row[0]);
@@ -3224,7 +3457,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       advance.onclick = action.run;
       result.focus();
     }
-    function deal2() {
+    function deal3() {
       audio.stop();
       result.hidden = true;
       board.hidden = false;
@@ -3313,7 +3546,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           advance.textContent = "Next Round";
           advance.onclick = () => {
             round++;
-            deal2();
+            deal3();
           };
           advance.focus();
         } else
@@ -3413,7 +3646,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       rounds3 = starts.map((start2, i) => deck.slice(start2, starts[i + 1]));
       review.reset();
       round = firstTry = 0;
-      deal2();
+      deal3();
       audio.start();
     }
     get("retryPairs").onclick = () => {
@@ -4557,6 +4790,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       waveFrame = requestAnimationFrame(animateWave);
     draw(waveTime);
   }
+  var swipe = swipeIt(() => finishAction(), () => Number(vol.value) / 100);
   var chat = textMe(() => finishAction(), () => Number(vol.value) / 100);
   var passport = passportControl(() => finishAction(), () => Number(vol.value) / 100);
   var arcade = invaders(() => finishAction(), () => Number(vol.value) / 100);
@@ -4580,6 +4814,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       player.music.gain.value = musicMuted ? 0 : 1;
     connect.setMusic(!musicMuted);
     checkout.setMusic(!musicMuted);
+    swipe.setMusic(!musicMuted);
     chat.setMusic(!musicMuted);
     passport.setMusic(!musicMuted);
     arcade.setMusic(!musicMuted);
@@ -4608,6 +4843,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     "numbers-listen": lessonMode("numbers-listen"),
     "alphabet-listen": lessonMode("alphabet-listen"),
     "avoir-listen": lessonMode("avoir-listen"),
+    "etre-swipe-it": swipe,
     "etre-text-me": chat,
     "etre-listen": lessonMode("etre-listen")
   }, refreshBackground);

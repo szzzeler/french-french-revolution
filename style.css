@@ -492,3 +492,45 @@ button:not(.coin){border-radius:5px!important}
  #chat .chatTools button{padding-inline:7px;font-size:14px;gap:5px}
  #composer .chatTop,.chatTools{gap:5px}
 }
+
+/* Être · Swipe It */
+#swipe{width:min(90vw,480px);padding:20px 0;text-align:left}
+#swipe .connect-head strong{font-size:clamp(36px,9vw,56px)}
+#swipe button{font:bold 16px Arial;min-height:46px;border:1px solid #696d5c;padding:9px 14px}
+#swipe .pair-stats{margin:20px 0 9px;font:bold 14px monospace;text-transform:uppercase}
+.swTrack{background:#414438;height:4px}
+#swProgress{background:var(--acid);height:100%}
+.swStack{position:relative;height:clamp(242px,39svh,350px);margin:30px 0 16px;text-align:center}
+.swStack:before,.swStack:after,#swCard,#swFeedback{position:absolute;inset:0;border-radius:18px;border:1px solid #737961;background:#1c2016}
+.swStack:before,.swStack:after{content:'';transform:translateY(-16px) scaleX(.89)}
+.swStack:after{transform:translateY(-8px) scaleX(.95);background:#3d4428}
+#swCard,#swFeedback{z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:18px Arial}
+#swCard{touch-action:pan-y pinch-zoom;user-select:none;cursor:grab;color:#10110e;background:#fafaf2;transform:translateX(var(--dx)) rotate(var(--tilt))}
+#swCard:active{cursor:grabbing}
+.swLabel{position:absolute;top:10%;font:bold 13px monospace;text-transform:uppercase;letter-spacing:.06em}
+.swLabel:last-child{top:auto;bottom:10%;color:#616459}
+#swPhrase,#swAnswer,#swScore{font:italic 1000 clamp(36px,11vw,64px)/1.1 Arial;letter-spacing:-.055em}
+#swFeedback{background:#161911;z-index:2}
+#swTip{font-size:15px;color:#d7daca}
+#swStatus.swMiss{color:#ffacaa}
+#swStatus{font:bold 15px Arial}
+#swCard:is(.flyLeft,.flyRight){z-index:3;pointer-events:none;opacity:0}
+#swChoices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#swipe #swLeft{color:#ffaaa3;background:#301a1b;border-color:#be6661}
+#swipe :is(#swRight,#swReplay,#swNext){background:var(--acid);color:black;border:none}
+#swipe #swReplay{display:flex;align-items:center;gap:9px}
+#swInstruction,#swSummary{text-align:center;font:14px/1.4 Arial;margin:12px 0;color:#dedfd7}
+#swResults{text-align:center}
+#swScore{display:block;color:var(--acid);margin-top:20px;font-size:clamp(68px,17vw,100px)}
+#swReview{max-height:40svh;overflow:auto;display:grid;gap:6px}
+#swReview button{text-align:left;background:#191b15}
+#swReview small{display:block;color:#d4d6ca;margin-top:4px}
+#swNext{margin-top:14px;width:100%}
+#swPlay{padding-bottom:8px}
+#swPlay:has(#swChoices[hidden]){padding-bottom:98px}
+@media(prefers-reduced-motion:no-preference){
+ #swCard.flyLeft{--exit:-120%;animation:swOut .24s ease-in both}
+ #swCard.flyRight{--exit:120%;animation:swOut .24s ease-in both}
+ #swFeedback{animation:chatPop .22s backwards}
+}
+@keyframes swOut{from{opacity:1}to{opacity:0;transform:translateX(var(--exit)) rotate(8deg)}}

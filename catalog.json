@@ -16,7 +16,7 @@
    ]},
    {"slug":"etre","name":"Être","description":"To be · Present tense","children":[
     {"name":"Listen & Remember","description":"Tap each word on cue · 0.5× / 1× / 2×","game":"etre-listen"},
-    {"name":"Recognise","description":"Hear the French and match its meaning"},
+    {"name":"Swipe It","description":"Swipe left or right · 15 conjugation cards","game":"etre-swipe-it"},
     {"name":"Recall","description":"Fill in the missing verb"},
     {"name":"Text Me","description":"One group chat · 10 replies","game":"etre-text-me"}
    ]},
