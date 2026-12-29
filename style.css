@@ -679,19 +679,22 @@ button:not(.coin){border-radius:5px!important}
 #pond:before,#pond:after{content:'';position:absolute;pointer-events:none;inset:auto 0 0;height:18%;background:radial-gradient(ellipse at bottom,#2d7082 69%,transparent 72%) 0 0/36px 100%;border-bottom:12px solid #2d7082}
 #pond:before{bottom:8%;opacity:.55;background-position:16px 0;z-index:-1}
 .duckLane{position:absolute;width:33.3333%;bottom:17%;left:0;animation:duckSwim var(--pace) linear var(--start) infinite}
-.duckStyle0{color:#ffce44}.duckStyle1{color:#ffa4d6}.duckStyle2{color:#81daff}
+.duckLane{color:#000;--duck-line:#fff}
 .duckLane>span{position:absolute;top:-16px;left:50%;transform:translateX(-50%);color:white;border:1px solid #819391;border-radius:5px;background:#101416;padding:2px 6px;pointer-events:none}
 #pond button{position:relative;width:100%;aspect-ratio:148/114;padding:0;border:0;background:none;cursor:crosshair;color:inherit;display:block}
 #pond svg{width:100%;height:100%;pointer-events:none;display:block}
-#pond button span{position:absolute;top:70%;left:50%;transform:translate(-50%,-50%);padding:3px 7px;border-radius:18px;background:#101210;color:white;font:900 clamp(16px,4.6vw,24px)/1.05 Arial}
+#pond button span{position:absolute;top:70%;left:50%;transform:translate(-50%,-50%);padding:3px 7px;border-radius:18px;background:transparent;color:white;font:900 clamp(16px,4.6vw,24px)/1.05 Arial}
 #pond:is(.still,:has(button:focus-visible)) .duckLane{animation:none}
 #pond:is(.still,:has(button:focus-visible)) .duckLane:nth-child(2){left:33.3333%}
 #pond:is(.still,:has(button:focus-visible)) .duckLane:nth-child(3){left:66.6666%}
 #pond button:focus-visible{outline:2px dashed white;outline-offset:-3px}
-#pond button:hover svg{filter:drop-shadow(0 0 4px white)}
+#pond button:enabled:hover svg{filter:drop-shadow(0 0 4px white)}
 #blaster .bullseye{color:var(--acid);border-color:var(--acid)}
 #blaster .offTarget{color:#ff9298;border-color:#ff9298}
-#pond button:is(.bullseye,.offTarget) span{color:inherit}
+#pond button:is(.bullseye,.offTarget){--duck-line:#101210}
+#pond button.offTarget{color:#ff5965}
+#pond button:is(.bullseye,.offTarget) span{white-space:nowrap;padding:0;color:#000;top:68%;font-size:clamp(13px,4vw,23px)}
+#pond button.offTarget svg{filter:drop-shadow(0 0 6px #ff465499)}
 #pond button:is(.bullseye,.offTarget) span:before{content:'✓ ';font-size:.7em}
 #pond button.offTarget span:before{content:'✕ '}
 #pond button.bullseye svg{filter:drop-shadow(0 0 6px #daff0099)}

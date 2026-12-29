@@ -679,19 +679,22 @@ button:not(.coin){border-radius:5px!important}
 #pond:before,#pond:after{content:'';position:absolute;pointer-events:none;inset:auto 0 0;height:18%;background:radial-gradient(ellipse at bottom,#2d7082 69%,transparent 72%) 0 0/36px 100%;border-bottom:12px solid #2d7082}
 #pond:before{bottom:8%;opacity:.55;background-position:16px 0;z-index:-1}
 .duckLane{position:absolute;width:33.3333%;bottom:17%;left:0;animation:duckSwim var(--pace) linear var(--start) infinite}
-.duckStyle0{color:#ffce44}.duckStyle1{color:#ffa4d6}.duckStyle2{color:#81daff}
+.duckLane{color:#000;--duck-line:#fff}
 .duckLane>span{position:absolute;top:-16px;left:50%;transform:translateX(-50%);color:white;border:1px solid #819391;border-radius:5px;background:#101416;padding:2px 6px;pointer-events:none}
 #pond button{position:relative;width:100%;aspect-ratio:148/114;padding:0;border:0;background:none;cursor:crosshair;color:inherit;display:block}
 #pond svg{width:100%;height:100%;pointer-events:none;display:block}
-#pond button span{position:absolute;top:70%;left:50%;transform:translate(-50%,-50%);padding:3px 7px;border-radius:18px;background:#101210;color:white;font:900 clamp(16px,4.6vw,24px)/1.05 Arial}
+#pond button span{position:absolute;top:70%;left:50%;transform:translate(-50%,-50%);padding:3px 7px;border-radius:18px;background:transparent;color:white;font:900 clamp(16px,4.6vw,24px)/1.05 Arial}
 #pond:is(.still,:has(button:focus-visible)) .duckLane{animation:none}
 #pond:is(.still,:has(button:focus-visible)) .duckLane:nth-child(2){left:33.3333%}
 #pond:is(.still,:has(button:focus-visible)) .duckLane:nth-child(3){left:66.6666%}
 #pond button:focus-visible{outline:2px dashed white;outline-offset:-3px}
-#pond button:hover svg{filter:drop-shadow(0 0 4px white)}
+#pond button:enabled:hover svg{filter:drop-shadow(0 0 4px white)}
 #blaster .bullseye{color:var(--acid);border-color:var(--acid)}
 #blaster .offTarget{color:#ff9298;border-color:#ff9298}
-#pond button:is(.bullseye,.offTarget) span{color:inherit}
+#pond button:is(.bullseye,.offTarget){--duck-line:#101210}
+#pond button.offTarget{color:#ff5965}
+#pond button:is(.bullseye,.offTarget) span{white-space:nowrap;padding:0;color:#000;top:68%;font-size:clamp(13px,4vw,23px)}
+#pond button.offTarget svg{filter:drop-shadow(0 0 6px #ff465499)}
 #pond button:is(.bullseye,.offTarget) span:before{content:'✓ ';font-size:.7em}
 #pond button.offTarget span:before{content:'✕ '}
 #pond button.bullseye svg{filter:drop-shadow(0 0 6px #daff0099)}
@@ -3081,16 +3084,13 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     return first.concat(second).map((q) => ({ ...q, options: shuffled([q.verb, ...shuffled(forms2.filter((v) => v !== q.verb)).slice(0, 2)]) }));
   }
   var costumes = [
-    '<path fill="#ff506c" d="M71 12Q77-14 101-11Q118-9 120 9L134 12Q128 18 106 14Z"/><path stroke="white" d="M85 2h12"/>',
-    '<path fill="#ffdc38" d="M75 11L69-12L85-4L94-18L104-4L119-13L115 11Z"/><circle cx="95" cy="2" r="4" fill="#ff548f"/>',
-    '<path fill="#1c2238" d="M76 17H125L121 30Q107 37 98 25Q85 37 79 26Z"/><path d="M89 20l-5 5m29-5-6 6" stroke="white"/>'
+    '<path d="M71 12Q77-14 101-11Q118-9 120 9L134 12Q128 18 106 14Z"/>',
+    '<path d="M75 11L69-12L85-4L94-18L104-4L119-13L115 11Z"/>',
+    '<path d="M76 17H125L121 30Q107 37 98 25Q85 37 79 26Z"/><path d="M89 20l-5 5m29-5-6 6" stroke-width="2"/>'
   ];
-  var duckArt = (style) => `<svg aria-hidden="true" viewBox="0 -22 148 114" stroke="#11140d" stroke-width="3" stroke-linejoin="round">
-<path fill="currentColor" d="M7 39Q25 52 48 42Q60 38 79 40C67 23 78 5 98 5C122 4 128 26 119 41Q141 71 107 84H43Q9 81 7 39Z"/>
-<path fill="#ff9044" d="M117 26Q131 30 143 25Q142 43 118 39L112 33Z"/>
-<circle cx="103" cy="22" r="6" fill="#10120c"/><circle cx="105" cy="20" r="2" fill="white" stroke="none"/>
-<path d="M31 48Q13 52 28 71Q40 84 84 74" fill="none" opacity=".35"/>
-<path d="M80 17Q87 7 98 10" stroke="white" stroke-linecap="round" fill="none" opacity=".8"/>
+  var duckArt = (style) => `<svg aria-hidden="true" viewBox="0 -22 148 114" fill="currentColor" stroke="var(--duck-line)" stroke-width="3.5" stroke-linejoin="round">
+<path d="M7 39Q25 52 48 42Q60 38 79 40C67 23 78 5 98 5Q118 4 122 27Q132 30 143 25Q142 41 119 41Q141 71 107 84H43Q9 81 7 39Z"/>
+<circle cx="103" cy="22" r="4" fill="var(--duck-line)" stroke="none"/>
 ${costumes[style]}</svg>`;
   function blasterGame(next, volume) {
     const get = (id) => document.querySelector("#" + id);
