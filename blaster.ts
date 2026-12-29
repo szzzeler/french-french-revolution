@@ -14,10 +14,12 @@ function deal(){
  const first=freshOpening(stage,shuffled(prompts),p=>p.subject)
  const second=shuffled(prompts)
  if(first[first.length-1]===second[0])second.push(second.shift()!)
- return first.concat(second).map(q=>({...q,options:shuffled([q.verb,...shuffled(forms.filter(v=>v!==q.verb)).slice(0,2)])}))
+ return first.concat(second).map(q=>({...q,options:shuffled([q.verb,...shuffled(forms.filter(v=>v!==q.verb)).slice(0,4)])}))
 }
 // The outline and label stay separate from the feedback fill.
 const costumes=[
+ '<path d="M70 9H125V3H114L112-17H81L79 3H70Z"/>',
+ '<path d="M82 6Q50-20 55 4Q51 24 82 10Q110 22 106 1Q107-18 82 6Z"/><circle cx="82" cy="8" r="6"/>',
  '<path d="M71 12Q77-14 101-11Q118-9 120 9L134 12Q128 18 106 14Z"/>',
  '<path d="M75 11L69-12L85-4L94-18L104-4L119-13L115 11Z"/>',
  '<path d="M76 17H125L121 30Q107 37 98 25Q85 37 79 26Z"/><path d="M89 20l-5 5m29-5-6 6" stroke-width="2"/>'
@@ -44,27 +46,25 @@ export function blasterGame(next:()=>{label:string,run:()=>void},volume:()=>numb
   get('duckSubject').textContent=q.subject
   get('duckVerb').textContent='___'
   hint.className=''
-  hint.textContent='Shoot the matching verb. Tap a duck or press 1–3.'
+  hint.textContent='Pick the duck with the correct form of avoir.'
   pond.className=''
   pond.replaceChildren()
-  const styles=shuffled([0,1,2])
-  const pace=4.2-answers.length*.09
+  const styles=shuffled([0,1,2,3,4])
+  const pace=1.65-answers.length*.05
   buttons=q.options.map((verb,i)=>{
    const lane=document.createElement('div')
    lane.className='duckLane duckStyle'+styles[i]
    lane.style.setProperty('--pace',pace+'s')
-   lane.style.setProperty('--start',(-(i+1)*pace/4)+'s')
-   const key=document.createElement('span')
-   key.textContent=String(i+1)
+   lane.style.setProperty('--start',(-i*pace/5)+'s')
    const b=document.createElement('button')
    b.setAttribute('aria-keyshortcuts',String(i+1))
-   b.setAttribute('aria-label',verb+', '+(i+1))
+   b.setAttribute('aria-label',verb)
    b.lang='fr'
    b.innerHTML=duckArt(styles[i])
    const label=document.createElement('span')
    label.textContent=verb;b.append(label)
    b.onclick=()=>shoot(i)
-   lane.append(key);lane.append(b);pond.append(lane)
+   lane.append(b);pond.append(lane)
    return b
   })
  }
@@ -91,7 +91,7 @@ export function blasterGame(next:()=>{label:string,run:()=>void},volume:()=>numb
   phase='results';audio.finish()
   const score=Math.round(100*hits/deck.length)
   saveScore(stage,score)
-  get('duckPlay').hidden=true;get('duckResults').hidden=false
+  get('duckStats').hidden=true;get('duckPlay').hidden=true;get('duckResults').hidden=false
   get('duckScore').textContent=score+'%';get('duckScore').focus()
   get('duckSummary').textContent=hits+' / '+deck.length+' hits · Best combo '+best
   const filter=get('duckFilter'),review=get('duckReview')
@@ -119,13 +119,13 @@ export function blasterGame(next:()=>{label:string,run:()=>void},volume:()=>numb
  function enter(){
   window.clearTimeout(timer);audio.stop();audio.start();metrics.start()
   deck=deal();answers=[];hits=combo=best=0
-  get('duckPlay').hidden=false;get('duckResults').hidden=true
+  get('duckStats').hidden=false;get('duckPlay').hidden=false;get('duckResults').hidden=true
   stats();ask()
  }
  get('duckRestart').onclick=()=>{metrics.restart();enter()}
  return {board:'blaster',enter,setMusic:audio.setMusic,leave(){
   phase='off';window.clearTimeout(timer);audio.leave();return true
  },keydown(e:KeyboardEvent){
-  if(!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&/^[1-3]$/.test(e.key))shoot(Number(e.key)-1)
+  if(!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&/^[1-5]$/.test(e.key))shoot(Number(e.key)-1)
  }}
 }

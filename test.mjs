@@ -1259,7 +1259,7 @@ console.log('Memory Match: preview, 8 matches, combo, refill, restart, timeout, 
 assert.equal(keyboard.location.hash,'#avoir-blaster')
 const duckForms={...targets,On:'a'}
 const duckCounts={}
-const ducks=()=>nodes['#pond'].children.map(lane=>lane.children[1])
+const ducks=()=>nodes['#pond'].children.map(lane=>lane.children[0])
 ducks()[0].click()
 nodes['#duckRestart'].click()
 assert.equal(tasks.size,0)
@@ -1267,10 +1267,12 @@ for(let i=0;i<18;i++){
  const subject=nodes['#duckSubject'].textContent.trim()
  duckCounts[subject]=(duckCounts[subject]||0)+1
  const verb=duckForms[subject]
- assert.equal(new Set(nodes['#pond'].children.map(l=>l.className)).size,3)
+ assert.equal(new Set(nodes['#pond'].children.map(l=>l.className)).size,5)
  const opts=ducks().map(b=>b.children[0].textContent)
- assert.equal(new Set(opts).size,3)
+ assert.equal(new Set(opts).size,5)
+ assert.equal(opts.length,5)
  assert.ok(opts.includes(verb))
+ assert.ok(ducks().every(b=>b['aria-label']===b.children[0].textContent))
  const index=opts.findIndex(v=>(v===verb)===(i!==0))
  if(i%2)keyboard.onkeydown({key:String(index+1)})
  else ducks()[index].click()

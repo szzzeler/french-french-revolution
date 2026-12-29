@@ -559,10 +559,10 @@ button:not(.coin){border-radius:5px!important}
 #chat #chatReview button::after{content:"▶";color:var(--acid);position:absolute;top:50%;right:12px;margin:0;transform:translateY(-50%)}
 
 /* Spot the right one */
-#trust{width:min(92vw,560px);padding:16px 0;text-align:left}
-#trust .connect-head strong{font-size:clamp(18px,5.5vw,42px);text-wrap:balance}
-#trust button{min-height:42px;border:1px solid #55594c;font:bold 15px Arial;padding:9px 12px}
-#trust .chatTop{margin:10px 0 5px;justify-content:flex-end;flex-wrap:wrap}
+:is(#trust,#blaster){width:min(92vw,560px);padding:16px 0;text-align:left}
+:is(#trust,#blaster) .connect-head strong{font-size:clamp(18px,5.5vw,42px);text-wrap:balance}
+:is(#trust,#blaster) button{min-height:42px;border:1px solid #55594c;font:bold 15px Arial;padding:9px 12px}
+:is(#trust,#blaster) .chatTop{margin:10px 0 5px;justify-content:flex-end;flex-wrap:wrap}
 #caseCount{margin-right:auto;text-transform:uppercase}
 #trust #caseReplay,#trust #caseNext{background:var(--acid);color:#10110e;display:flex;align-items:center;justify-content:center;gap:6px}
 #caseStatus{display:flex;align-items:center;min-height:46px;font:bold 16px/1.3 Arial}
@@ -603,8 +603,8 @@ button:not(.coin){border-radius:5px!important}
  #trust #suspects button{gap:12px;grid-template-columns:43px 1fr}
  #suspects .speech{padding:8px 32px 8px 12px}
  #suspects .caseKey{right:6px;padding:2px 4px}
- #trust .chatTop button{font-size:13px;padding:7px}
- #trust .chatTop{gap:5px}
+ :is(#trust,#blaster) .chatTop button{font-size:13px;padding:7px}
+ :is(#trust,#blaster) .chatTop{gap:5px}
  #caseStatus{font-size:14px}
  #trust small{font-size:13px}
 }
@@ -669,45 +669,32 @@ button:not(.coin){border-radius:5px!important}
  @keyframes memFlip{from{transform:scaleX(.1)}}
  @keyframes memClear{65%{transform:scale(.96);opacity:1}to{opacity:0;transform:scale(.5)}}
 }
-#blaster{width:min(92vw,570px);padding:16px 0;text-align:left}
-#blaster .connect-head strong{font-size:clamp(23px,7.5vw,52px)}
-#blaster button{font:bold clamp(13px,3.6vw,16px) Arial;min-height:42px;border:1px solid #65685b;background:#151613;padding:8px 10px;touch-action:manipulation}
-#duckStats{display:flex;justify-content:space-between;text-transform:uppercase;margin-top:16px;color:var(--acid)}
-#duckPrompt{text-align:center;font:italic 900 clamp(34px,9vw,56px)/1.05 Arial;letter-spacing:-.05em}
-#duckHint{text-align:center;font:bold clamp(13px,3.5vw,17px)/1.3 Arial;margin:8px 0 14px;text-shadow:0 1px 3px black}
-#pond{position:relative;isolation:isolate;overflow:hidden;cursor:crosshair;border-radius:12px;border:1px solid #526362;height:clamp(156px,40vw,235px);background:radial-gradient(#bcecee22 1px,transparent 1px) center/14px 14px,linear-gradient(#101816,#193d43)}
-#pond:before,#pond:after{content:'';position:absolute;pointer-events:none;inset:auto 0 0;height:18%;background:radial-gradient(ellipse at bottom,#2d7082 69%,transparent 72%) 0 0/36px 100%;border-bottom:12px solid #2d7082}
-#pond:before{bottom:8%;opacity:.55;background-position:16px 0;z-index:-1}
-.duckLane{position:absolute;width:33.3333%;bottom:17%;left:0;animation:duckSwim var(--pace) linear var(--start) infinite}
-.duckLane{color:#000;--duck-line:#fff}
-.duckLane>span{position:absolute;top:-16px;left:50%;transform:translateX(-50%);color:white;border:1px solid #819391;border-radius:5px;background:#101416;padding:2px 6px;pointer-events:none}
-#pond button{position:relative;width:100%;aspect-ratio:148/114;padding:0;border:0;background:none;cursor:crosshair;color:inherit;display:block}
-#pond svg{width:100%;height:100%;pointer-events:none;display:block}
-#pond button span{position:absolute;top:70%;left:50%;transform:translate(-50%,-50%);padding:3px 7px;border-radius:18px;background:transparent;color:white;font:900 clamp(16px,4.6vw,24px)/1.05 Arial}
-#pond:is(.still,:has(button:focus-visible)) .duckLane{animation:none}
-#pond:is(.still,:has(button:focus-visible)) .duckLane:nth-child(2){left:33.3333%}
-#pond:is(.still,:has(button:focus-visible)) .duckLane:nth-child(3){left:66.6666%}
-#pond button:focus-visible{outline:2px dashed white;outline-offset:-3px}
-#pond button:enabled:hover svg{filter:drop-shadow(0 0 4px white)}
-#blaster .bullseye{color:var(--acid);border-color:var(--acid)}
-#blaster .offTarget{color:#ff9298;border-color:#ff9298}
+#duckStats{display:flex;flex:1;justify-content:space-between;gap:5px;text-transform:uppercase;color:var(--acid);margin-right:5%}
+#duckPrompt{text-align:center;font:italic 900 clamp(36px,9vw,56px)/1.05 Arial;letter-spacing:-.05em;margin:24px 0}
+#duckHint{display:flex;align-items:center;min-height:46px;font:bold 16px/1.3 Arial}
+#pond{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(3px,1vw,8px);padding:10px 0 0;border-bottom:2px solid #54574c;cursor:crosshair}
+.duckLane{color:black;--duck-line:white}
+#pond button{position:relative;width:100%;padding:0;border:0;background:none;cursor:crosshair;color:inherit;display:flex;flex-direction:column-reverse;gap:9px;align-items:center;touch-action:manipulation}
+#pond svg{width:100%;display:block;pointer-events:none;filter:drop-shadow(0 2px 4px black)}
+#pond button span{position:relative;width:100%;background:#191b17;color:#fafaf4;border:1px solid #54574c;border-radius:15px 15px 15px 4px;padding:12px 0;font:bold clamp(14px,4vw,22px)/1.1 Arial}
+#pond button span:after{content:'';position:absolute;bottom:-6px;left:34%;width:10px;height:10px;background:inherit;border:inherit;border-top:none;border-left:none;transform:rotate(45deg)}
+#pond button:enabled:is(:hover,:focus-visible) span{border-color:var(--acid);background:#252821}
+#blaster .bullseye,#pond button.bullseye span{color:var(--acid);border-color:var(--acid);background:#212813}
+#blaster .offTarget,#pond button.offTarget span{color:#ff999f;border-color:#ff858e;background:#321719}
+#blaster #duckHint{background:none}
 #pond button:is(.bullseye,.offTarget){--duck-line:#101210}
 #pond button.offTarget{color:#ff5965}
-#pond button:is(.bullseye,.offTarget) span{white-space:nowrap;padding:0;color:#000;top:68%;font-size:clamp(13px,4vw,23px)}
-#pond button.offTarget svg{filter:drop-shadow(0 0 6px #ff465499)}
-#pond button:is(.bullseye,.offTarget) span:before{content:'✓ ';font-size:.7em}
-#pond button.offTarget span:before{content:'✕ '}
-#pond button.bullseye svg{filter:drop-shadow(0 0 6px #daff0099)}
-@keyframes duckSwim{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+#pond button:is(.bullseye,.offTarget):after{content:'✓';position:absolute;bottom:9%;left:40%;color:black;font:900 clamp(14px,4vw,24px) Arial}
+#pond button.offTarget:after{content:'✕'}
+#pond button:disabled{cursor:default;opacity:1}
+#pond button.dim{opacity:.58}
 @media(prefers-reduced-motion:no-preference){
+ #pond:not(.still) button{animation:duckSwim var(--pace) ease-in-out var(--start) infinite}
+ @keyframes duckSwim{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
  #pond button.bullseye svg{animation:duckPop .42s ease-out}
  @keyframes duckPop{40%{transform:translateY(-10%) rotate(-8deg)}}
 }
-@media(prefers-reduced-motion:reduce){
- #pond .duckLane{animation:none}
- #pond .duckLane:nth-child(2){left:33.3333%}
- #pond .duckLane:nth-child(3){left:66.6666%}
-}
+@media(max-width:400px){#duckStats{font-size:10px;margin-right:1%}#duckHint{font-size:14px}}
 #duckResults{margin-top:16px;font:16px/1.6 Arial}
 #duckScore{font-size:clamp(64px,18vw,100px);color:var(--acid)}
 #duckSummary{font-weight:bold}
@@ -743,9 +730,10 @@ button:not(.coin){border-radius:5px!important}
 <button id="start">▶ &nbsp; Start track</button></section>
 <section id="blaster" hidden aria-label="Avoir Blaster">
 <div class="tag">Avoir · Stage 04</div>
-<div class="connect-head"><strong role="heading" aria-level="1">Avoir Blaster</strong><button id="duckRestart" class="restart">Restart</button></div>
+<div class="connect-head"><strong role="heading" aria-level="1">Avoir Blaster</strong></div>
+<div class="chatTop">
+<div id="duckStats"><span id="duckCount"></span><span id="duckHits"></span><span id="duckCombo"></span></div><button id="duckRestart" class="restart">Restart</button></div>
 <div id="duckPlay">
-<div id="duckStats"><span id="duckCount"></span><span id="duckHits"></span><span id="duckCombo"></span></div>
 <progress id="duckBar" max="18" value="0" aria-label="Shots taken"></progress>
 <div id="duckPrompt" lang="fr"><span id="duckSubject"></span><b id="duckVerb"></b></div>
 <div id="duckHint" role="status"></div>
@@ -3081,9 +3069,11 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     const second = shuffled(prompts);
     if (first[first.length - 1] === second[0])
       second.push(second.shift());
-    return first.concat(second).map((q) => ({ ...q, options: shuffled([q.verb, ...shuffled(forms2.filter((v) => v !== q.verb)).slice(0, 2)]) }));
+    return first.concat(second).map((q) => ({ ...q, options: shuffled([q.verb, ...shuffled(forms2.filter((v) => v !== q.verb)).slice(0, 4)]) }));
   }
   var costumes = [
+    '<path d="M70 9H125V3H114L112-17H81L79 3H70Z"/>',
+    '<path d="M82 6Q50-20 55 4Q51 24 82 10Q110 22 106 1Q107-18 82 6Z"/><circle cx="82" cy="8" r="6"/>',
     '<path d="M71 12Q77-14 101-11Q118-9 120 9L134 12Q128 18 106 14Z"/>',
     '<path d="M75 11L69-12L85-4L94-18L104-4L119-13L115 11Z"/>',
     '<path d="M76 17H125L121 30Q107 37 98 25Q85 37 79 26Z"/><path d="M89 20l-5 5m29-5-6 6" stroke-width="2"/>'
@@ -3111,28 +3101,25 @@ ${costumes[style]}</svg>`;
       get("duckSubject").textContent = q.subject;
       get("duckVerb").textContent = "___";
       hint3.className = "";
-      hint3.textContent = "Shoot the matching verb. Tap a duck or press 1\u20133.";
+      hint3.textContent = "Pick the duck with the correct form of avoir.";
       pond.className = "";
       pond.replaceChildren();
-      const styles = shuffled([0, 1, 2]);
-      const pace = 4.2 - answers.length * 0.09;
+      const styles = shuffled([0, 1, 2, 3, 4]);
+      const pace = 1.65 - answers.length * 0.05;
       buttons = q.options.map((verb, i) => {
         const lane = document.createElement("div");
         lane.className = "duckLane duckStyle" + styles[i];
         lane.style.setProperty("--pace", pace + "s");
-        lane.style.setProperty("--start", -(i + 1) * pace / 4 + "s");
-        const key2 = document.createElement("span");
-        key2.textContent = String(i + 1);
+        lane.style.setProperty("--start", -i * pace / 5 + "s");
         const b = document.createElement("button");
         b.setAttribute("aria-keyshortcuts", String(i + 1));
-        b.setAttribute("aria-label", verb + ", " + (i + 1));
+        b.setAttribute("aria-label", verb);
         b.lang = "fr";
         b.innerHTML = duckArt(styles[i]);
         const label = document.createElement("span");
         label.textContent = verb;
         b.append(label);
         b.onclick = () => shoot(i);
-        lane.append(key2);
         lane.append(b);
         pond.append(lane);
         return b;
@@ -3167,6 +3154,7 @@ ${costumes[style]}</svg>`;
       audio.finish();
       const score = Math.round(100 * hits / deck.length);
       saveScore(stage, score);
+      get("duckStats").hidden = true;
       get("duckPlay").hidden = true;
       get("duckResults").hidden = false;
       get("duckScore").textContent = score + "%";
@@ -3214,6 +3202,7 @@ ${costumes[style]}</svg>`;
       deck = deal3();
       answers = [];
       hits = combo = best2 = 0;
+      get("duckStats").hidden = false;
       get("duckPlay").hidden = false;
       get("duckResults").hidden = true;
       stats();
@@ -3229,7 +3218,7 @@ ${costumes[style]}</svg>`;
       audio.leave();
       return true;
     }, keydown(e) {
-      if (!e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && /^[1-3]$/.test(e.key))
+      if (!e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && /^[1-5]$/.test(e.key))
         shoot(Number(e.key) - 1);
     } };
   }
