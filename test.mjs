@@ -294,6 +294,8 @@ for(const [lesson,total] of [[0,84],[2,60]]){
 console.log('Both timelines: preview, forward, paused rewind, resume, practice scores and restart passed')
 if(fs.existsSync('index.html')){
  const page=fs.readFileSync('index.html','utf8').split('<script>')[0]
+ assert.ok(page.indexOf('id="boot"')>0 && page.indexOf('id="boot"')<page.indexOf('<main>'))
+ assert.ok(page.includes('#boot:not([hidden])~*{visibility:hidden}'))
  assert.ok(page.indexOf('<footer id="credits">')>page.indexOf('id="transport"'))
  assert.ok(page.indexOf('</main>')<page.indexOf('id="homeHeader"'))
  assert.ok(page.indexOf('id="homeHeader"')<page.indexOf('id="credits"'))
@@ -303,6 +305,7 @@ if(fs.existsSync('index.html')){
  for(const [hash,expected] of [['#alphabet-listen','A–Z'],['#numbers-listen','0–100'],['#etre-listen','Être']]){
  const ui={}
  vm.runInNewContext(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0],{localStorage,AudioContext,atob,console,window:{location:{hash}},matchMedia:()=>({matches:true}),document:{querySelector:k=>ui[k]??=node(),createElement:node,createElementNS:node},requestAnimationFrame:f=>frame=f,cancelAnimationFrame(){}})
+ assert.equal(ui['#boot'].hidden,true)
  assert.equal(ui['#track'].hidden,false)
  assert.equal(ui['#share'].textContent,'Copy exercise link')
  assert.equal(ui.h1.words.join(''),expected)

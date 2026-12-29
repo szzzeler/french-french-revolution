@@ -462,3 +462,6 @@ window.onkeydown=e=>{
  if(e.code==='Space'&&!e.repeat&&!(e.target instanceof HTMLButtonElement||e.target instanceof HTMLInputElement)){e.preventDefault();toggle()}}
 window.onresize=refreshBackground
 motionPreference.addEventListener?.('change',refreshBackground)
+
+// Reveal only after createMenu has resolved the initial exercise link.
+el('#boot').hidden=true
