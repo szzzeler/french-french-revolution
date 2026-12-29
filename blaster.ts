@@ -50,12 +50,11 @@ export function blasterGame(next:()=>{label:string,run:()=>void},volume:()=>numb
   pond.className=''
   pond.replaceChildren()
   const styles=shuffled([0,1,2,3,4])
-  const pace=5.4-answers.length*.12
+  // A second, pointer-only copy fills the edge as the first row wraps.
+  pond.style.setProperty('--pace',((5.4-answers.length*.12)*5/6)+'s')
   buttons=q.options.map((verb,i)=>{
    const lane=document.createElement('div')
    lane.className='duckLane duckStyle'+styles[i]
-   lane.style.setProperty('--pace',pace+'s')
-   lane.style.setProperty('--start',(-(i+1)*pace/6)+'s')
    const b=document.createElement('button')
    b.setAttribute('aria-keyshortcuts',String(i+1))
    b.setAttribute('aria-label',verb)
@@ -66,6 +65,18 @@ export function blasterGame(next:()=>{label:string,run:()=>void},volume:()=>numb
    b.onclick=()=>shoot(i)
    lane.append(b);pond.append(lane)
    return b
+  })
+  q.options.forEach((verb,i)=>{
+   const wrap=document.createElement('div')
+   wrap.className='duckLane wrapDuck'
+   wrap.setAttribute('aria-hidden','true')
+   const copy=document.createElement('button')
+   copy.tabIndex=-1;copy.lang='fr'
+   const label=document.createElement('span')
+   label.textContent=verb
+   copy.innerHTML=duckArt(styles[i]);copy.append(label)
+   copy.onclick=()=>shoot(i)
+   wrap.append(copy);pond.append(wrap)
   })
  }
  function shoot(i:number){
