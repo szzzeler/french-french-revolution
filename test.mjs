@@ -1166,4 +1166,4 @@ for(const errors of [3,0]){
 }
 nodes['#caseNext'].click()
 assert.equal(keyboard.location.hash,'#etre-text-me')
-console.log('Trust Issues: five friends, exactly one correct sentence, feedback, scores, review and progression passed')
+console.log('Spot the right one: five friends, exactly one correct sentence, feedback, scores, review and progression passed')

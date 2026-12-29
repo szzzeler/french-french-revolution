@@ -558,9 +558,9 @@ button:not(.coin){border-radius:5px!important}
 #chat #chatReview button{padding-right:34px;position:relative}
 #chat #chatReview button::after{content:"▶";color:var(--acid);position:absolute;top:50%;right:12px;margin:0;transform:translateY(-50%)}
 
-/* Trust Issues */
+/* Spot the right one */
 #trust{width:min(92vw,560px);padding:16px 0;text-align:left}
-#trust .connect-head strong{font-size:clamp(26px,7.3vw,48px)}
+#trust .connect-head strong{font-size:clamp(18px,5.5vw,42px);text-wrap:balance}
 #trust button{min-height:42px;border:1px solid #55594c;font:bold 15px Arial;padding:9px 12px}
 #trust .chatTop{margin:10px 0 5px}
 #caseCount{margin-right:auto;text-transform:uppercase}

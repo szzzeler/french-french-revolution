@@ -558,9 +558,9 @@ button:not(.coin){border-radius:5px!important}
 #chat #chatReview button{padding-right:34px;position:relative}
 #chat #chatReview button::after{content:"▶";color:var(--acid);position:absolute;top:50%;right:12px;margin:0;transform:translateY(-50%)}
 
-/* Trust Issues */
+/* Spot the right one */
 #trust{width:min(92vw,560px);padding:16px 0;text-align:left}
-#trust .connect-head strong{font-size:clamp(26px,7.3vw,48px)}
+#trust .connect-head strong{font-size:clamp(18px,5.5vw,42px);text-wrap:balance}
 #trust button{min-height:42px;border:1px solid #55594c;font:bold 15px Arial;padding:9px 12px}
 #trust .chatTop{margin:10px 0 5px}
 #caseCount{margin-right:auto;text-transform:uppercase}
@@ -623,9 +623,9 @@ button:not(.coin){border-radius:5px!important}
 <button id="speed0">0.5×</button><button id="speed1" aria-pressed="true">1×</button><button id="speed2">2×</button>
 </div>
 <button id="start">▶ &nbsp; Start track</button></section>
-<section id="trust" hidden aria-label="Trust Issues">
+<section id="trust" hidden aria-label="Spot the right one">
 <div class="tag">Être · Stage 03</div>
-<div class="connect-head"><strong role="heading" aria-level="1">Trust Issues</strong><button id="caseRestart" class="restart">Restart</button></div>
+<div class="connect-head"><strong role="heading" aria-level="1">Spot the right one</strong><button id="caseRestart" class="restart">Restart</button></div>
 <div id="caseBoard">
 <div class="chatTop"><b id="caseCount"></b><button id="caseReplay" hidden class="audio-replay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button><button id="caseEnglish" aria-pressed="true">English</button></div>
 <div id="caseStatus" role="status"></div>
@@ -782,7 +782,7 @@ button:not(.coin){border-radius:5px!important}
         { slug: "etre", name: "\xCAtre", description: "To be \xB7 Present tense", children: [
           { name: "Listen & Remember", description: "Tap each word on cue \xB7 0.5\xD7 / 1\xD7 / 2\xD7", game: "etre-listen" },
           { name: "Swipe It", description: "Swipe left or right \xB7 15 conjugation cards", game: "etre-swipe-it" },
-          { name: "Trust Issues", description: "Five friends \xB7 Find the one correct sentence", game: "etre-trust-issues" },
+          { name: "Spot the right one", description: "Five friends \xB7 Find the one correct sentence", game: "etre-trust-issues" },
           { name: "Text Me", description: "One group chat \xB7 10 replies", game: "etre-text-me" }
         ] },
         { slug: "avoir", name: "Avoir", description: "To have \xB7 Present tense", children: [
