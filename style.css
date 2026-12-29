@@ -550,3 +550,10 @@ button:not(.coin){border-radius:5px!important}
 #swReview button.swWrong span:first-child{color:#ff919a}
 #swReview small{grid-column:2;font-weight:400}
 #swReview button span:last-child{grid-column:3;grid-row:1/3;color:var(--acid)}
+#chat #chatFilter{color:var(--acid);margin-bottom:12px}
+#chat #chatReview .chatMiss{border:2px solid #ff858e;background:#2e1116}
+#chat #chatReview .reviewLabel{font:bold 14px Arial;opacity:1;margin:0 0 6px}
+#chat #chatReview .chatMiss .reviewLabel,#chatReview s{color:#ff9ea5}
+#chatReview .correction{font:bold 20px Arial;margin-bottom:7px}
+#chat #chatReview button{padding-right:34px;position:relative}
+#chat #chatReview button::after{content:"▶";color:var(--acid);position:absolute;top:50%;right:12px;margin:0;transform:translateY(-50%)}

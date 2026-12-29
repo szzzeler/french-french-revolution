@@ -1,16 +1,17 @@
 import {shuffled} from './shuffle'
 
 import names from './names.json'
-const previousKey='ffr.spell.previous'
-let previous:string[]=[]
-try{previous=(localStorage.getItem(previousKey)||'').split(',')}catch{}
-export function nameDeck(){
+const lastNames=new Map<string,string[]>()
+export function nameDeck(stage='spell'){
+ const previousKey='ffr.'+stage+'.previous'
+ let previous=lastNames.get(stage)??[]
+ if(!previous.length)try{previous=(localStorage.getItem(previousKey)||'').split(',')}catch{}
  const deck=names.flatMap((group,i)=>{
   const count=[3,3,3,1][i]
   const fresh=group.filter(name=>!previous.includes(name))
   return shuffled(fresh.length>=count?fresh:group).slice(0,count)
  })
- previous=deck
+ lastNames.set(stage,deck)
  try{localStorage.setItem(previousKey,deck.join(','))}catch{}
  return deck
 }

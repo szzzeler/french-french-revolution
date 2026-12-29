@@ -1,7 +1,7 @@
 import {metrics} from './analytics'
 import {numberReview} from './numberReview'
 import numbers from './numbers.json'
-import {shuffled} from './shuffle'
+import {freshOpening,shuffled} from './shuffle'
 import {saveScore} from './scores'
 import {boardAudio} from './boardAudio'
 
@@ -115,8 +115,10 @@ export function createBingo(next:()=>{label:string,run:()=>void},volume:()=>numb
   get('bingoRound').textContent='Round '+round+' of '+rounds
   const deck=shuffled(numbers)
   if(card.length&&deck.slice(0,16).every(row=>card.includes(row)))deck.reverse()
+  if(round===1)freshOpening('numbers-bingo',deck,row=>String(row[0]),16)
   card=deck.slice(0,16)
   order=shuffled(card.map((_,i)=>i))
+  if(round===1)freshOpening('numbers-bingo-call',order,i=>String(card[i][0]))
   turn=0
   won=false
   marked.clear()

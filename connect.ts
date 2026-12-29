@@ -1,6 +1,6 @@
 import {metrics} from './analytics'
 import {numberReview} from './numberReview'
-import {shuffled} from './shuffle'
+import {freshOpening,shuffled} from './shuffle'
 import {boardAudio} from './boardAudio'
 import numbers from './numbers.json'
 import {saveScore} from './scores'
@@ -177,8 +177,7 @@ function matchingGame(id:string,pool:Pair[],starts:number[],next:()=>Action,volu
  function enter(){
   metrics.start()
   const deck=shuffled(pool)
-  // Even if the shuffle repeats the opening set, give the player a fresh round.
-  if(rounds.length&&deck.slice(0,starts[1]).every(p=>rounds[0].includes(p)))deck.reverse()
+  freshOpening(id,deck,p=>p.right,starts[1])
   rounds=starts.map((start,i)=>deck.slice(start,starts[i+1]))
   review.reset()
   round=firstTry=0

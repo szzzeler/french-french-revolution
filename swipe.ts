@@ -1,5 +1,5 @@
 import lesson from './lesson.json'
-import {shuffled} from './shuffle'
+import {freshOpening,shuffled} from './shuffle'
 import {boardAudio} from './boardAudio'
 import {metrics} from './analytics'
 import {saveScore} from './scores'
@@ -18,7 +18,7 @@ function deal(){
   const shown=right?s.verb:shuffled(verbs.filter(v=>v!==s.verb))[0]
   return {...s,right,text:s.subject+' '+shown}
  })
- return shuffled(cards)
+ return freshOpening('etre-swipe-it',shuffled(cards),c=>c.subject)
 }
 type Card=ReturnType<typeof deal>[number]
 export function swipeIt(next:()=>{label:string,run:()=>void},volume:()=>number){

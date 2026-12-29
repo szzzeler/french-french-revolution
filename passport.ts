@@ -148,7 +148,7 @@ export function passportControl(next:()=>{label:string,run:()=>void},volume:()=>
  function enter(){
   metrics.start()
   const valid=shuffled([true,true,true,true,true,false,false,false,false,false])
-  deck=nameDeck().map((name,i)=>issue(name,valid[i]))
+  deck=nameDeck('passport').map((name,i)=>issue(name,valid[i]))
   faces=shuffled(Array.from({length:20},(_,i)=>i))
   decisions.length=index=hits=0
   get('sound').className='inspection'

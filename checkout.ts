@@ -1,3 +1,4 @@
+import {freshOpening} from './shuffle'
 import {metrics} from './analytics'
 import {numberReview} from './numberReview'
 import prices from './checkout.json'
@@ -21,13 +22,11 @@ const purchases=prices.flatMap((group,r)=>group.map(([amount,phrase],i)=>({
  cents:Number(amount),phrase:String(phrase),item:items[r][i],shop:shops[r]??mixed[i]
 })))
 
-function makeOrders(previousFirst?:number){
+function makeOrders(){
  // Draw prices without replacement, then choose an item for each price.
  const pool=[...new Set(purchases.map(p=>p.cents))]
- if(previousFirst!==undefined)pool.push(...pool.splice(pool.indexOf(previousFirst),1))
- return Array.from({length:count},(_,i)=>{
-  const available=pool.length-(i===0&&previousFirst!==undefined?1:0)
-  const [price]=pool.splice(Math.floor(Math.random()*available),1)
+ return Array.from({length:count},()=>{
+  const [price]=pool.splice(Math.floor(Math.random()*pool.length),1)
   const choices=purchases.filter(p=>p.cents===price)
   return choices[Math.floor(Math.random()*choices.length)]
  })
@@ -169,7 +168,7 @@ export function createCheckout(next:()=>{label:string,run:()=>void},volume:()=>n
  function enter(){
   metrics.start()
   review.reset()
-  orders=makeOrders(orders[0]?.cents)
+  orders=freshOpening('numbers-checkout',makeOrders(),p=>String(p.cents))
   index=correct=skipped=0
   audio.start()
   show()

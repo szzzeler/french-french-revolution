@@ -1,7 +1,7 @@
 import {metrics} from './analytics'
 import {nameDeck,spellingInput} from './spell'
 import letters from './alphabet.json'
-import {shuffled} from './shuffle'
+import {freshOpening,shuffled} from './shuffle'
 import {boardAudio} from './boardAudio'
 import {saveScore} from './scores'
 
@@ -130,7 +130,7 @@ export function soundMatch(next:()=>{label:string,run:()=>void},volume:()=>numbe
   metrics.start()
   get('Again').onclick=get('Restart').onclick=()=>{metrics.restart();enter()}
   replay.onclick=()=>{metrics.replay();play()}
-  deck=spelling?nameDeck():shuffled(alphabet).slice(0,rounds)
+  deck=spelling?nameDeck():freshOpening('alphabet-sound-match',shuffled(alphabet),ch=>ch).slice(0,rounds)
   const title=spelling?'Spell It':'Sound Match'
   get('').setAttribute('aria-label',title)
   get('Title').textContent=title

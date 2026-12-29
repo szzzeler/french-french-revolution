@@ -1,6 +1,6 @@
 import {metrics} from './analytics'
 import letters from './alphabet.json'
-import {shuffled} from './shuffle'
+import {freshOpening,shuffled} from './shuffle'
 import {boardAudio} from './boardAudio'
 import {saveScore} from './scores'
 
@@ -69,8 +69,13 @@ export function secretCode(next:()=>{label:string,run:()=>void},volume:()=>numbe
  function ask(){
   const round=history.length
   const choices=shuffled(alphabet).slice(0,9)
-  do{code=shuffled(choices).slice(0,2+Math.floor(round/2)).join('')}
-  while(history.some(h=>h.code===code))
+  if(round===0){
+   const first=freshOpening('alphabet-secret-code',shuffled(choices),ch=>ch)
+   code=first.slice(0,2).join('')
+  }else{
+   do{code=shuffled(choices).slice(0,2+Math.floor(round/2)).join('')}
+   while(history.some(h=>h.code===code))
+  }
   get('Round').textContent='Round '+(round+1)+' of '+rounds
   status()
   grid.replaceChildren()

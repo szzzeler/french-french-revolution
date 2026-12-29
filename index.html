@@ -550,6 +550,13 @@ button:not(.coin){border-radius:5px!important}
 #swReview button.swWrong span:first-child{color:#ff919a}
 #swReview small{grid-column:2;font-weight:400}
 #swReview button span:last-child{grid-column:3;grid-row:1/3;color:var(--acid)}
+#chat #chatFilter{color:var(--acid);margin-bottom:12px}
+#chat #chatReview .chatMiss{border:2px solid #ff858e;background:#2e1116}
+#chat #chatReview .reviewLabel{font:bold 14px Arial;opacity:1;margin:0 0 6px}
+#chat #chatReview .chatMiss .reviewLabel,#chatReview s{color:#ff9ea5}
+#chatReview .correction{font:bold 20px Arial;margin-bottom:7px}
+#chat #chatReview button{padding-right:34px;position:relative}
+#chat #chatReview button::after{content:"▶";color:var(--acid);position:absolute;top:50%;right:12px;margin:0;transform:translateY(-50%)}
 </style></head>
 <body>
 <button id="beatSwitch" hidden aria-label="Mute background music" title="Mute background music">
@@ -604,7 +611,7 @@ button:not(.coin){border-radius:5px!important}
 <div id="chatOptions"></div>
 <p id="chatStatus" role="status"></p>
 </div></div>
-<div id="chatResults" hidden><strong id="chatPercent" tabindex="-1"></strong><h2 id="chatPraise"></h2><p id="chatTotal"></p><div id="chatReview"></div></div>
+<div id="chatResults" hidden><strong id="chatPercent" tabindex="-1"></strong><h2 id="chatPraise"></h2><p id="chatTotal"></p><button id="chatFilter" aria-controls="chatReview" hidden></button><div id="chatReview"></div></div>
 <button id="chatNext" hidden></button>
 </section>
 <section id="sound" hidden aria-label="Sound Match">
@@ -1731,6 +1738,30 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     }
     return copy;
   }
+  var openings = /* @__PURE__ */ new Map();
+  function freshOpening(stage, deck, key2, count2 = 1) {
+    const storageKey = "ffr.opening." + stage;
+    let previous2 = openings.get(stage);
+    if (previous2 === void 0) {
+      try {
+        previous2 = localStorage.getItem(storageKey) ?? void 0;
+      } catch {
+      }
+    }
+    const signature = () => JSON.stringify(deck.slice(0, count2).map(key2).sort());
+    if (signature() === previous2) {
+      const other = deck.findIndex((item, i) => i >= count2 && key2(item) !== key2(deck[0]));
+      if (other >= 0)
+        [deck[0], deck[other]] = [deck[other], deck[0]];
+    }
+    const current = signature();
+    openings.set(stage, current);
+    try {
+      localStorage.setItem(storageKey, current);
+    } catch {
+    }
+    return deck;
+  }
 
   // names.json
   var names_default = [
@@ -1741,19 +1772,21 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   ];
 
   // spell.ts
-  var previousKey = "ffr.spell.previous";
-  var previous = [];
-  try {
-    previous = (localStorage.getItem(previousKey) || "").split(",");
-  } catch {
-  }
-  function nameDeck() {
+  var lastNames = /* @__PURE__ */ new Map();
+  function nameDeck(stage = "spell") {
+    const previousKey = "ffr." + stage + ".previous";
+    let previous2 = lastNames.get(stage) ?? [];
+    if (!previous2.length)
+      try {
+        previous2 = (localStorage.getItem(previousKey) || "").split(",");
+      } catch {
+      }
     const deck = names_default.flatMap((group, i) => {
       const count2 = [3, 3, 3, 1][i];
-      const fresh = group.filter((name) => !previous.includes(name));
+      const fresh = group.filter((name) => !previous2.includes(name));
       return shuffled(fresh.length >= count2 ? fresh : group).slice(0, count2);
     });
-    previous = deck;
+    lastNames.set(stage, deck);
     try {
       localStorage.setItem(previousKey, deck.join(","));
     } catch {
@@ -2221,7 +2254,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     function enter() {
       metrics.start();
       const valid2 = shuffled([true, true, true, true, true, false, false, false, false, false]);
-      deck = nameDeck().map((name, i) => issue(name, valid2[i]));
+      deck = nameDeck("passport").map((name, i) => issue(name, valid2[i]));
       faces = shuffled(Array.from({ length: 20 }, (_, i) => i));
       decisions.length = index = hits = 0;
       get("sound").className = "inspection";
@@ -2392,18 +2425,18 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       reply: line.replace(/[\[\]]/g, "")
     };
   }));
-  function deal(previous3) {
-    return shuffled(exchanges.filter((scene) => scene[0].topic !== previous3[0]))[0];
+  function deal(previous2) {
+    return shuffled(exchanges.filter((scene) => scene[0].topic !== previous2[0]))[0];
   }
   function textMe(next, volume) {
     const get = (key2) => document.querySelector("#" + key2);
     const thread = get("thread"), status = get("chatStatus"), options = get("chatOptions"), advance = get("chatNext");
     const storageKey = "ffr.textMe.lastTopics";
-    let previous3 = [], timer;
+    let previous2 = [], timer;
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
       if (Array.isArray(saved) && [1, 3, 5].includes(saved.length) && saved.every((x) => topics.includes(x)))
-        previous3 = saved;
+        previous2 = saved;
     } catch {
     }
     const audio = boardAudio(volume, status, () => {
@@ -2520,21 +2553,39 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       get("chatResults").hidden = false;
       get("chatPercent").textContent = score + "%";
       get("chatPraise").textContent = score === 100 ? "Perfect replies!" : score >= 70 ? "Nice work!" : "Keep practising!";
-      get("chatTotal").textContent = hits + " of " + deck.length + " correct \xB7 Tap " + (missed.length ? "a correction" : "a reply") + " to listen.";
-      const review = get("chatReview");
-      review.replaceChildren();
-      for (const q of missed.length ? missed : deck) {
-        const item = part(review, "button", "");
-        const index = deck.indexOf(q);
-        part(item, "small", "Reply " + (index + 1) + (missed.length ? " \xB7 " + answers[index] + " \u2192 " + q.form : ""));
-        part(item, "span", q.reply).lang = "fr";
-        if (english)
-          part(item, "small", q.meaning);
-        item.onclick = () => {
-          metrics.replay();
-          audio.pronounce(q.clip + "1.wav");
-        };
+      const review = get("chatReview"), filter = get("chatFilter");
+      let all = !missed.length;
+      filter.hidden = !hits || !missed.length;
+      function renderReview() {
+        get("chatTotal").textContent = hits + " of " + deck.length + " correct \xB7 " + (all ? "All answers" : "Mistakes only") + " \xB7 Tap to replay";
+        filter.textContent = all ? "Show mistakes only" : "Show all answers";
+        review.replaceChildren();
+        review.scrollTop = 0;
+        deck.forEach((q, index) => {
+          const wrong = answers[index] !== q.form;
+          if (!wrong && !all)
+            return;
+          const item = part(review, "button", "", wrong ? "chatMiss" : "chatHit");
+          part(item, "small", (wrong ? "\u2715 Missed" : "\u2713 Correct") + " \xB7 Reply " + (index + 1), "reviewLabel");
+          if (wrong) {
+            const correction = part(item, "div", "", "correction");
+            part(correction, "s", answers[index]).lang = "fr";
+            part(correction, "b", " \u2192 " + q.form).lang = "fr";
+          }
+          part(item, "span", q.reply).lang = "fr";
+          if (english)
+            part(item, "small", q.meaning);
+          item.onclick = () => {
+            metrics.replay();
+            audio.pronounce(q.clip + "1.wav");
+          };
+        });
       }
+      filter.onclick = () => {
+        all = !all;
+        renderReview();
+      };
+      renderReview();
       const action = next();
       advance.hidden = false;
       advance.textContent = action.label;
@@ -2545,11 +2596,11 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       setEnglish(true);
       metrics.start();
       audio.start();
-      deck = deal(previous3);
+      deck = deal(previous2);
       answers = [];
-      previous3 = [deck[0].topic];
+      previous2 = [deck[0].topic];
       try {
-        localStorage.setItem(storageKey, JSON.stringify(previous3));
+        localStorage.setItem(storageKey, JSON.stringify(previous2));
       } catch {
       }
       advance.onclick = null;
@@ -2596,7 +2647,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       const shown = right ? s.verb : shuffled(verbs2.filter((v) => v !== s.verb))[0];
       return { ...s, right, text: s.subject + " " + shown };
     });
-    return shuffled(cards);
+    return freshOpening("etre-swipe-it", shuffled(cards), (c) => c.subject);
   }
   function swipeIt(next, volume) {
     const get = (id) => document.querySelector("#" + id);
@@ -2798,11 +2849,11 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     let phase = "off", deck = [], tiles = [];
     let lives = 3, hits = 0, points = 0, streak = 0, best = 0, progress = 0, last2 = 0, frame2 = 0;
     const runKey = "ffr.invaders.lastRun";
-    let previous3 = [], previousOpening = [];
+    let previous2 = [], previousOpening = [];
     try {
       const saved = JSON.parse(localStorage.getItem(runKey) || "null");
       if (Array.isArray(saved?.order) && saved.order.length === alphabet2.length && alphabet2.every((ch) => saved.order.includes(ch)))
-        previous3 = saved.order;
+        previous2 = saved.order;
       if (Array.isArray(saved?.opening) && saved.opening.length === 3)
         previousOpening = saved.opening;
     } catch {
@@ -2810,13 +2861,13 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     function newDeck() {
       const order = shuffled(alphabet2);
       for (let i = 0; i < order.length; i++) {
-        if (order[i] !== previous3[i])
+        if (order[i] !== previous2[i])
           continue;
-        const j = order.findIndex((ch, k) => k !== i && ch !== previous3[i] && order[i] !== previous3[k]);
+        const j = order.findIndex((ch, k) => k !== i && ch !== previous2[i] && order[i] !== previous2[k]);
         [order[i], order[j]] = [order[j], order[i]];
       }
       if (previousOpening.includes(order[0])) {
-        const j = order.findIndex((ch, k) => !previousOpening.includes(ch) && ch !== previous3[0] && order[0] !== previous3[k]);
+        const j = order.findIndex((ch, k) => !previousOpening.includes(ch) && ch !== previous2[0] && order[0] !== previous2[k]);
         [order[0], order[j]] = [order[j], order[0]];
       }
       return order;
@@ -2859,15 +2910,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       frame2 = requestAnimationFrame(tick2);
     }
     function launch() {
-      if (phase === "ready") {
+      if (phase === "ready")
         metrics.start();
-        previousOpening = tiles.map((tile) => tile.textContent);
-        previous3 = deck;
-        try {
-          localStorage.setItem(runKey, JSON.stringify({ order: deck, opening: previousOpening }));
-        } catch {
-        }
-      }
       phase = "loading";
       control.hidden = true;
       message.textContent = "Listen\u2026";
@@ -3048,6 +3092,12 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       control.onclick = () => phase === "falling" ? pause() : launch();
       advance.onclick = null;
       prepare();
+      previousOpening = tiles.map((tile) => tile.textContent);
+      previous2 = deck;
+      try {
+        localStorage.setItem(runKey, JSON.stringify({ order: deck, opening: previousOpening }));
+      } catch {
+      }
       control.focus({ preventScroll: true });
       window.addEventListener?.("blur", pause);
     }
@@ -3141,9 +3191,14 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     function ask() {
       const round = history.length;
       const choices = shuffled(alphabet3).slice(0, 9);
-      do {
-        code = shuffled(choices).slice(0, 2 + Math.floor(round / 2)).join("");
-      } while (history.some((h) => h.code === code));
+      if (round === 0) {
+        const first = freshOpening("alphabet-secret-code", shuffled(choices), (ch) => ch);
+        code = first.slice(0, 2).join("");
+      } else {
+        do {
+          code = shuffled(choices).slice(0, 2 + Math.floor(round / 2)).join("");
+        } while (history.some((h) => h.code === code));
+      }
       get("Round").textContent = "Round " + (round + 1) + " of " + rounds;
       status();
       grid2.replaceChildren();
@@ -3387,7 +3442,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         metrics.replay();
         play2();
       };
-      deck = spelling ? nameDeck() : shuffled(alphabet4).slice(0, rounds2);
+      deck = spelling ? nameDeck() : freshOpening("alphabet-sound-match", shuffled(alphabet4), (ch) => ch).slice(0, rounds2);
       const title2 = spelling ? "Spell It" : "Sound Match";
       get("").setAttribute("aria-label", title2);
       get("Title").textContent = title2;
@@ -3556,22 +3611,22 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
             clear(other);
         if (card.word)
           audio.pronounce(card.pair.clip);
-        const previous3 = selected;
-        if (previous3)
-          clear(previous3);
+        const previous2 = selected;
+        if (previous2)
+          clear(previous2);
         selected = void 0;
-        if (previous3 === card) {
+        if (previous2 === card) {
           message.textContent = "Selection cleared.";
           return;
         }
-        if (!previous3 || previous3.word === card.word) {
+        if (!previous2 || previous2.word === card.word) {
           selected = card;
           card.button.className = "picked";
           card.button.setAttribute("aria-pressed", "true");
           message.textContent = card.word ? "Choose the matching number." : "Choose the French word.";
           return;
         }
-        const [left2, right2] = card.word ? [card, previous3] : [previous3, card];
+        const [left2, right2] = card.word ? [card, previous2] : [previous2, card];
         metrics.answer(left2.pair === right2.pair);
         if (left2.pair !== right2.pair) {
           if (!missed.has(left2.pair))
@@ -3706,8 +3761,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     function enter() {
       metrics.start();
       const deck = shuffled(pool);
-      if (rounds3.length && deck.slice(0, starts[1]).every((p) => rounds3[0].includes(p)))
-        deck.reverse();
+      freshOpening(id, deck, (p) => p.right, starts[1]);
       rounds3 = starts.map((start2, i) => deck.slice(start2, starts[i + 1]));
       review.reset();
       round = firstTry = 0;
@@ -3957,13 +4011,10 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     item: items[r][i],
     shop: shops[r] ?? mixed[i]
   })));
-  function makeOrders(previousFirst) {
+  function makeOrders() {
     const pool = [...new Set(purchases.map((p) => p.cents))];
-    if (previousFirst !== void 0)
-      pool.push(...pool.splice(pool.indexOf(previousFirst), 1));
-    return Array.from({ length: count }, (_, i) => {
-      const available = pool.length - (i === 0 && previousFirst !== void 0 ? 1 : 0);
-      const [price] = pool.splice(Math.floor(Math.random() * available), 1);
+    return Array.from({ length: count }, () => {
+      const [price] = pool.splice(Math.floor(Math.random() * pool.length), 1);
       const choices = purchases.filter((p) => p.cents === price);
       return choices[Math.floor(Math.random() * choices.length)];
     });
@@ -4132,7 +4183,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     function enter() {
       metrics.start();
       review.reset();
-      orders = makeOrders(orders[0]?.cents);
+      orders = freshOpening("numbers-checkout", makeOrders(), (p) => String(p.cents));
       index = correct = skipped = 0;
       audio.start();
       show2();
@@ -4280,8 +4331,12 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       const deck = shuffled(numbers_default);
       if (card.length && deck.slice(0, 16).every((row) => card.includes(row)))
         deck.reverse();
+      if (round === 1)
+        freshOpening("numbers-bingo", deck, (row) => String(row[0]), 16);
       card = deck.slice(0, 16);
       order = shuffled(card.map((_, i) => i));
+      if (round === 1)
+        freshOpening("numbers-bingo-call", order, (i) => String(card[i][0]));
       turn = 0;
       won = false;
       marked.clear();
@@ -4356,7 +4411,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   var busy = false;
   var frame = 0;
   var last = "";
-  var previous2 = -1;
+  var previous = -1;
   function updateVolume() {
     vol.style.setProperty("--level", vol.value + "%");
     vol.setAttribute("aria-valuetext", vol.value + "%");
@@ -4603,9 +4658,9 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     player.speak(t);
     paint(t);
     position(t);
-    if (Math.floor(t / beat) !== previous2) {
-      previous2 = Math.floor(t / beat);
-      el("#beats").textContent = [0, 1, 2, 3].map((i) => i === previous2 % 4 ? "\u25A0" : "\u25AB").join(" ");
+    if (Math.floor(t / beat) !== previous) {
+      previous = Math.floor(t / beat);
+      el("#beats").textContent = [0, 1, 2, 3].map((i) => i === previous % 4 ? "\u25A0" : "\u25AB").join(" ");
     }
     if (t >= end) {
       speeds.hide();
@@ -4798,7 +4853,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         translation.className = counting ? "number-name" : alphabet ? "phonetic" : "";
         translation.dir = hint2.dir = lang === "fa" ? "rtl" : "ltr";
         last = "";
-        previous2 = -1;
+        previous = -1;
         scrubbing = false;
         queued = 0;
         setPractice(false);

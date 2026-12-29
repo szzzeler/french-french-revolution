@@ -1040,6 +1040,18 @@ for(const mistakes of [2,0]){
  assert.equal(used.size,6)
  assert.equal(nodes['#chatPercent'].textContent,(100-10*mistakes)+'%')
  assert.equal(nodes['#chatReview'].children.length,mistakes||10)
+ const chatFilter=nodes['#chatFilter'],chatReview=nodes['#chatReview']
+ assert.equal(chatFilter.hidden,!mistakes)
+ if(mistakes){
+  assert.ok(chatReview.children.every(b=>b.className==='chatMiss'))
+  assert.equal(chatFilter.textContent,'Show all answers')
+  chatFilter.click()
+  assert.equal(chatReview.children.length,10)
+  assert.equal(chatReview.children.filter(b=>b.className==='chatHit').length,8)
+  assert.equal(chatFilter.textContent,'Show mistakes only')
+  chatFilter.click()
+  assert.equal(chatReview.children.length,mistakes)
+ }
  nodes['#chatReview'].children[0].click()
  await settle()
 }
@@ -1100,3 +1112,21 @@ for(const mistakes of [3,0]){
 nodes['#swNext'].click()
 assert.equal(keyboard.location.hash,'#etre-text-me')
 console.log('Swipe It: swipes, buttons, keys, six forms, replay, scores, review and next stage passed')
+for(const [route,key] of [
+ ['alphabet-sound-match'],['alphabet-spell-it','spell.previous'],
+ ['alphabet-passport-control','passport.previous'],['alphabet-secret-code'],
+ ['numbers-connect'],['numbers-checkout'],['numbers-bingo'],['etre-swipe-it'],
+ ['alphabet-invaders','invaders.lastRun'],['etre-text-me','textMe.lastTopics']
+]){
+ const storageKey='ffr.'+(key||'opening.'+route)
+ let previous
+ for(let i=0;i<5;i++){
+  keyboard.location.hash='#levels';keyboard.onhashchange()
+  keyboard.location.hash='#'+route;keyboard.onhashchange()
+  const current=storage.get(storageKey)
+  assert.ok(current,route)
+  assert.notEqual(current,previous,route)
+  previous=current
+ }
+}
+console.log('Fresh openings on five entries for all ten non-rhythm games passed')

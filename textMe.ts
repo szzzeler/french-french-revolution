@@ -138,17 +138,31 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
   get('chatResults').hidden=false
   get('chatPercent').textContent=score+'%'
   get('chatPraise').textContent=score===100?'Perfect replies!':score>=70?'Nice work!':'Keep practising!'
-  get('chatTotal').textContent=hits+' of '+deck.length+' correct · Tap '+(missed.length?'a correction':'a reply')+' to listen.'
-  const review=get('chatReview')
-  review.replaceChildren()
-  for(const q of missed.length?missed:deck){
-   const item=part(review,'button','')
-   const index=deck.indexOf(q)
-   part(item,'small','Reply '+(index+1)+(missed.length?' · '+answers[index]+' → '+q.form:''))
-   part(item,'span',q.reply).lang='fr'
-   if(english)part(item,'small',q.meaning)
-   item.onclick=()=>{metrics.replay();audio.pronounce(q.clip+'1.wav')}
+  const review=get('chatReview'),filter=get('chatFilter')
+  let all=!missed.length
+  filter.hidden=!hits||!missed.length
+  function renderReview(){
+   get('chatTotal').textContent=hits+' of '+deck.length+' correct · '+(all?'All answers':'Mistakes only')+' · Tap to replay'
+   filter.textContent=all?'Show mistakes only':'Show all answers'
+   review.replaceChildren()
+   review.scrollTop=0
+   deck.forEach((q,index)=>{
+    const wrong=answers[index]!==q.form
+    if(!wrong&&!all)return
+    const item=part(review,'button','',wrong?'chatMiss':'chatHit')
+    part(item,'small',(wrong?'✕ Missed':'✓ Correct')+' · Reply '+(index+1),'reviewLabel')
+    if(wrong){
+     const correction=part(item,'div','', 'correction')
+     part(correction,'s',answers[index]).lang='fr'
+     part(correction,'b',' → '+q.form).lang='fr'
+    }
+    part(item,'span',q.reply).lang='fr'
+    if(english)part(item,'small',q.meaning)
+    item.onclick=()=>{metrics.replay();audio.pronounce(q.clip+'1.wav')}
+   })
   }
+  filter.onclick=()=>{all=!all;renderReview()}
+  renderReview()
   const action=next()
   advance.hidden=false
   advance.textContent=action.label;advance.onclick=action.run

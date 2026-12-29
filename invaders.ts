@@ -62,12 +62,7 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
   frame=requestAnimationFrame(tick)
  }
  function launch(){
-  if(phase==='ready'){
-   metrics.start()
-   previousOpening=tiles.map(tile=>tile.textContent!)
-   previous=deck
-   try{localStorage.setItem(runKey,JSON.stringify({order:deck,opening:previousOpening}))}catch{/* In-memory fallback. */}
-  }
+  if(phase==='ready')metrics.start()
   phase='loading'
   control.hidden=true
   message.textContent='Listen…'
@@ -214,6 +209,9 @@ export function invaders(next:()=>{label:string,run:()=>void},volume:()=>number)
   control.onclick=()=>phase==='falling'?pause():launch()
   advance.onclick=null
   prepare()
+  previousOpening=tiles.map(tile=>tile.textContent!)
+  previous=deck
+  try{localStorage.setItem(runKey,JSON.stringify({order:deck,opening:previousOpening}))}catch{/* In-memory fallback. */}
   control.focus({preventScroll:true})
   window.addEventListener?.('blur',pause)
  }
