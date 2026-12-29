@@ -108,7 +108,7 @@ console.log('Title, levels, lessons, stages, exit and re-entry passed')
 
 nodes['#launch'].onclick()
 for(let depth=0;depth<2;depth++){
- assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?4:13)+" stages played"))
+ assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?4:14)+" stages played"))
  choices()[depth*2].onclick()
 }
 assert.ok(choices()[0].words.includes('Best 100%  ·  Last 50%'))
@@ -674,7 +674,7 @@ for(const [index,rate] of [[0,.5],[2,2],[1,1]]){
  })
  audio.currentTime=60/rate+.2;frame()
  assert.match(nodes['#hint'].textContent,/87 \/ 87 words hit/)
- assert.equal(nodes['#start'].textContent,'Back to Menu')
+ assert.equal(nodes['#start'].textContent,'Next Stage')
  escapeMenu()
 }
 assert.equal(JSON.parse(storage.get('ffr.score.v1.avoir-listen')).best,100)
@@ -1115,7 +1115,7 @@ console.log('Swipe It: swipes, buttons, keys, six forms, replay, scores, review 
 for(const [route,key] of [
  ['alphabet-sound-match'],['alphabet-spell-it','spell.previous'],
  ['alphabet-passport-control','passport.previous'],['alphabet-secret-code'],
- ['etre-trust-issues'],['numbers-connect'],['numbers-checkout'],['numbers-bingo'],['etre-swipe-it'],
+ ['avoir-bag'],['etre-trust-issues'],['numbers-connect'],['numbers-checkout'],['numbers-bingo'],['etre-swipe-it'],
  ['alphabet-invaders','invaders.lastRun'],['etre-text-me','textMe.lastTopics']
 ]){
  const storageKey='ffr.'+(key||'opening.'+route)
@@ -1129,7 +1129,7 @@ for(const [route,key] of [
   previous=current
  }
 }
-console.log('Fresh openings on five entries for all eleven non-rhythm games passed')
+console.log('Fresh openings on five entries for all twelve non-rhythm games passed')
 keyboard.location.hash='#etre-trust-issues';keyboard.onhashchange()
 const trustedForms=Object.fromEntries(pairs.map(([phrase])=>phrase.split(' ')))
 for(const errors of [3,0]){
@@ -1173,3 +1173,36 @@ for(const errors of [3,0]){
 nodes['#caseNext'].click()
 assert.equal(keyboard.location.hash,'#etre-text-me')
 console.log('Spot the right one: five friends, exactly one correct sentence, feedback, scores, review and progression passed')
+keyboard.location.hash='#avoir-bag';keyboard.onhashchange()
+const bagData=JSON.parse(fs.readFileSync('bag.json'))
+nodes['#bagEnglish'].click()
+assert.equal(nodes['#bagHint'].hidden,true)
+nodes['#bagEnglish'].click()
+nodes['#bagRestart'].click()
+const bagWords=new Set(),bagForms=new Set()
+for(let i=0;i<10;i++){
+ const subject=nodes['#bagSubject'].textContent.trim()
+ const verb=bagData.people.find(p=>p[0]===subject)[1]
+ bagForms.add(verb);bagWords.add(nodes['#bagNoun'].textContent)
+ const opts=nodes['#bagOptions'].children
+ assert.equal(new Set(opts.map(x=>x.textContent)).size,4)
+ opts.find(b=>(b.textContent===verb)===(i!==0)).click()
+ assert.equal(nodes['#bagVerb'].textContent,verb)
+ await settle()
+ chatVoice.onended()
+ if(!i){
+  nodes['#bagReplay'].click()
+  assert.equal(chatTimer,undefined)
+  await settle();chatVoice.onended()
+ }
+ assert.equal(chatDelay,i?1800:2800)
+ const advance=chatTimer;chatTimer=undefined;advance()
+}
+assert.equal(bagForms.size,6)
+assert.equal(bagWords.size,10)
+assert.equal(nodes['#bagScore'].textContent,'90%')
+assert.equal(nodes['#bagReview'].children.length,1)
+nodes['#bagFilter'].click()
+assert.equal(nodes['#bagReview'].children.length,10)
+assert.equal(nodes['#bagNext'].textContent,'Back to Menu')
+console.log('Bag: ten items, six forms, English hints, replay, score and review passed')
