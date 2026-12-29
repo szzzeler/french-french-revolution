@@ -29,7 +29,7 @@ assert.equal(choices()[1].disabled,true)
 choices()[0].onclick()
 choices()[2].onclick()
 assert.equal(choices().length,4)
-assert.ok(!choices()[3].disabled&&!choices()[1].disabled&&choices()[2].disabled)
+assert.ok(!choices()[3].disabled&&!choices()[1].disabled&&!choices()[2].disabled)
 choices()[0].onclick()
 assert.equal(nodes['#track'].hidden,false)
 await nodes['#start'].onclick()
@@ -108,7 +108,7 @@ console.log('Title, levels, lessons, stages, exit and re-entry passed')
 
 nodes['#launch'].onclick()
 for(let depth=0;depth<2;depth++){
- assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?3:12)+" stages played"))
+ assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?4:13)+" stages played"))
  choices()[depth*2].onclick()
 }
 assert.ok(choices()[0].words.includes('Best 100%  ·  Last 50%'))
@@ -1110,12 +1110,12 @@ for(const mistakes of [3,0]){
  review.children[0].click();await settle()
 }
 nodes['#swNext'].click()
-assert.equal(keyboard.location.hash,'#etre-text-me')
+assert.equal(keyboard.location.hash,'#etre-trust-issues')
 console.log('Swipe It: swipes, buttons, keys, six forms, replay, scores, review and next stage passed')
 for(const [route,key] of [
  ['alphabet-sound-match'],['alphabet-spell-it','spell.previous'],
  ['alphabet-passport-control','passport.previous'],['alphabet-secret-code'],
- ['numbers-connect'],['numbers-checkout'],['numbers-bingo'],['etre-swipe-it'],
+ ['etre-trust-issues'],['numbers-connect'],['numbers-checkout'],['numbers-bingo'],['etre-swipe-it'],
  ['alphabet-invaders','invaders.lastRun'],['etre-text-me','textMe.lastTopics']
 ]){
  const storageKey='ffr.'+(key||'opening.'+route)
@@ -1129,4 +1129,41 @@ for(const [route,key] of [
   previous=current
  }
 }
-console.log('Fresh openings on five entries for all ten non-rhythm games passed')
+console.log('Fresh openings on five entries for all eleven non-rhythm games passed')
+keyboard.location.hash='#etre-trust-issues';keyboard.onhashchange()
+const trustedForms=Object.fromEntries(pairs.map(([phrase])=>phrase.split(' ')))
+for(const errors of [3,0]){
+ nodes['#caseRestart'].click()
+ nodes['#caseEnglish'].click()
+ assert.equal(nodes['#caseBoard'].className,'frenchOnly')
+ nodes['#caseEnglish'].click()
+ const winners=new Set(),verbsUsed=new Set()
+ for(let i=0;i<10;i++){
+  const cards=nodes['#suspects'].children
+  assert.equal(cards.length,5)
+  const correct=cards.filter(card=>{
+   const line=card.children[1].children[1]
+   return trustedForms[line.textContent.trim()]===line.children[0].textContent.split(' ')[0]
+  })
+  assert.equal(correct.length,1)
+  winners.add(cards.indexOf(correct[0]))
+  verbsUsed.add(correct[0].children[1].children[1].children[0].textContent.split(' ')[0])
+  const choice=i<errors?cards.find(c=>c!==correct[0]):correct[0]
+  if(i%2)choice.click()
+  else keyboard.onkeydown({key:String(cards.indexOf(choice)+1)})
+  assert.equal(nodes['#caseStatus'].className,i<errors?'fooled':'found')
+  assert.equal(nodes['#suspects'].children.filter(c=>c.className==='found').length,1)
+  if(!i)nodes['#caseReplay'].click()
+  await settle()
+  chatVoice.onended()
+  const nextCase=chatTimer;chatTimer=undefined;nextCase()
+ }
+ assert.equal(winners.size,5)
+ assert.equal(verbsUsed.size,6)
+ assert.equal(nodes['#caseScore'].textContent,(100-errors*10)+'%')
+ assert.equal(nodes['#caseReview'].children.length,errors||10)
+ if(errors){nodes['#caseFilter'].click();assert.equal(nodes['#caseReview'].children.length,10)}
+}
+nodes['#caseNext'].click()
+assert.equal(keyboard.location.hash,'#etre-text-me')
+console.log('Trust Issues: five friends, exactly one correct sentence, feedback, scores, review and progression passed')

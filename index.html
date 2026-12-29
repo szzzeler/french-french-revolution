@@ -557,6 +557,47 @@ button:not(.coin){border-radius:5px!important}
 #chatReview .correction{font:bold 20px Arial;margin-bottom:7px}
 #chat #chatReview button{padding-right:34px;position:relative}
 #chat #chatReview button::after{content:"▶";color:var(--acid);position:absolute;top:50%;right:12px;margin:0;transform:translateY(-50%)}
+
+/* Trust Issues */
+#trust{width:min(92vw,560px);padding:16px 0;text-align:left}
+#trust .connect-head strong{font-size:clamp(26px,7.3vw,48px)}
+#trust button{min-height:42px;border:1px solid #55594c;font:bold 15px Arial;padding:9px 12px}
+#trust .chatTop{margin:10px 0 5px}
+#caseCount{margin-right:auto;text-transform:uppercase}
+#trust #caseEnglish[aria-pressed=true]{color:var(--acid);border-color:var(--acid)}
+#caseEnglish[aria-pressed=true]:before{content:'✓ '}
+#trust #caseReplay,#trust #caseNext{background:var(--acid);color:#10110e;display:flex;align-items:center;justify-content:center;gap:6px}
+#caseStatus{display:flex;align-items:center;min-height:46px;font:bold 16px/1.3 Arial}
+#suspects,#caseReview{display:grid;gap:7px}
+#trust #suspects button{background:#151713fa;color:#fafaf4;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;padding:11px 14px}
+#trust #suspects button:enabled:is(:hover,:focus-visible){border-color:var(--acid);background:#21251a}
+#suspects b{font:bold 13px Arial;color:var(--person,#c8cbbd)}
+#suspects .avatar{width:38px;height:38px;font-size:18px}
+.who4{--person:#ff98c1}
+#suspects .statement{font:bold clamp(16px,3.9vw,20px)/1.28 Arial;margin:2px 0}
+#trust small{display:block;font:14px/1.3 Arial;color:#c7c9bf}
+.caseKey{font:bold 14px monospace;color:#c3c7b7;border:1px solid #525746;border-radius:4px;padding:3px 6px}
+#trust #suspects .found,#trust #caseReview .found{border-color:var(--acid);background:#212813}
+#trust #suspects .fooled,#trust #caseReview .fooled{border-color:#ff858e;background:#321719}
+#trust :is(.found,.found b,.found .caseKey){color:var(--acid)}
+#trust :is(.fooled,.fooled b,s,.fooled .caseKey,.fixed .caseKey){color:#ff999f}
+#trust .statement span{color:inherit}
+#trust button:disabled{cursor:default;opacity:1}
+#caseResults{text-align:center;font:16px Arial}
+#caseScore{display:block;color:var(--acid);font-size:clamp(64px,16vw,100px);margin:15px 0}
+#caseReview{margin:12px 0;max-height:43svh;overflow:auto}
+#trust #caseReview button{font-size:18px;text-align:left}
+#caseReview small{margin:4px 0}
+#caseFilter{margin-top:10px}
+#caseNext{width:100%}
+@media(max-width:480px){
+ #trust #suspects button{gap:7px;padding:7px}
+ #suspects .avatar{width:29px;height:29px;font-size:15px}
+ #trust .chatTop button{font-size:13px;padding:7px}
+ #trust .chatTop{gap:5px}
+ #caseStatus{font-size:14px}
+ #trust small{font-size:13px}
+}
 </style></head>
 <body>
 <button id="beatSwitch" hidden aria-label="Mute background music" title="Mute background music">
@@ -582,7 +623,18 @@ button:not(.coin){border-radius:5px!important}
 <button id="speed0">0.5×</button><button id="speed1" aria-pressed="true">1×</button><button id="speed2">2×</button>
 </div>
 <button id="start">▶ &nbsp; Start track</button></section>
-<section id="swipe" hidden aria-label="Swipe It">
+<section id="trust" hidden aria-label="Trust Issues">
+<div class="tag">Être · Stage 03</div>
+<div class="connect-head"><strong role="heading" aria-level="1">Trust Issues</strong><button id="caseRestart" class="restart">Restart</button></div>
+<div id="caseBoard">
+<div class="chatTop"><b id="caseCount"></b><button id="caseReplay" hidden class="audio-replay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button><button id="caseEnglish" aria-pressed="true">English</button></div>
+<div id="caseStatus" role="status"></div>
+<div id="suspects"></div>
+</div>
+<div id="caseResults" hidden><strong id="caseScore" tabindex="-1"></strong><div>Tap a sentence to hear it again.</div>
+<button id="caseFilter" hidden></button><div id="caseReview"></div><button id="caseNext"></button></div>
+</section>
+<section id="swipe"  hidden aria-label="Swipe It">
 <div class="tag">Être · Stage 02</div>
 <div class="connect-head"><strong role="heading" aria-level="1">Swipe It</strong><button class="restart" id="swRestart">Restart</button></div>
 <div id="swPlay">
@@ -730,7 +782,7 @@ button:not(.coin){border-radius:5px!important}
         { slug: "etre", name: "\xCAtre", description: "To be \xB7 Present tense", children: [
           { name: "Listen & Remember", description: "Tap each word on cue \xB7 0.5\xD7 / 1\xD7 / 2\xD7", game: "etre-listen" },
           { name: "Swipe It", description: "Swipe left or right \xB7 15 conjugation cards", game: "etre-swipe-it" },
-          { name: "Recall", description: "Fill in the missing verb" },
+          { name: "Trust Issues", description: "Five friends \xB7 Find the one correct sentence", game: "etre-trust-issues" },
           { name: "Text Me", description: "One group chat \xB7 10 replies", game: "etre-text-me" }
         ] },
         { slug: "avoir", name: "Avoir", description: "To have \xB7 Present tense", children: [
@@ -1581,6 +1633,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       menu.hidden = !!mode;
       get("beatSwitch").hidden = !mode;
       get("track").hidden = get("transport").hidden = !mode || !!mode.board;
+      get("trust").hidden = mode?.board !== "trust";
       get("swipe").hidden = mode?.board !== "swipe";
       get("chat").hidden = mode?.board !== "chat";
       get("sound").hidden = mode?.board !== "sound";
@@ -2837,6 +2890,192 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     } };
   }
 
+  // trust.ts
+  var friends = ["Camille", "Lucas", "L\xE9a", "Hugo", "Noa"];
+  var forms2 = ["suis", "es", "est", "sommes", "\xEAtes", "sont"];
+  var pool = chat_default.flatMap((scene, i) => scene.flatMap((row, j) => {
+    const [, , , fr, en] = row;
+    const match = fr.match(/^(Je|Tu|Il|Elle|Nous|Vous|Ils|Elles) \[(\w+|êtes)\](.+)$/);
+    if (!match || fr.includes("Lucas") || fr.includes("pr\xEAt pour") || fr.includes("partant") || fr.length > 36)
+      return [];
+    const [, subject, verb, end2] = match;
+    return [{ subject, verb, end: end2, en, clip: "./audio/chat-" + i + "-" + j + "-1.wav" }];
+  }));
+  function deal3() {
+    const verbs3 = freshOpening("etre-trust-issues", shuffled(forms2), (x) => x);
+    const targets = [...verbs3, ...shuffled(forms2).slice(0, 4)];
+    const positions = shuffled([...friends, ...friends]);
+    const decks = Object.fromEntries(forms2.map((v) => [v, shuffled(pool.filter((q) => q.verb === v))]));
+    return targets.map((target, i) => {
+      const others = shuffled(forms2.filter((v) => v !== target));
+      return friends.map((name) => {
+        const right = name === positions[i];
+        const verb = right ? target : others.pop();
+        const group = decks[verb];
+        const q = group.shift();
+        group.push(q);
+        const shown = right ? verb : shuffled(forms2.filter((v) => v !== verb))[0];
+        return { ...q, name, right, shown, phrase: q.subject + " " + verb + q.end };
+      });
+    });
+  }
+  function trustIssues(next, volume) {
+    const get = (id) => document.querySelector("#" + id);
+    const list = get("suspects"), status = get("caseStatus"), replay = get("caseReplay");
+    let deck = [], answers = [], english = true, phase = "off", timer;
+    const audio = boardAudio(volume, status, () => {
+      if (phase === "feedback")
+        schedule(4500);
+    });
+    function add(parent, tag, text, cls = "") {
+      const item = document.createElement(tag);
+      item.className = cls;
+      item.textContent = text;
+      parent.append(item);
+      return item;
+    }
+    function cancel() {
+      if (timer !== void 0)
+        window.clearTimeout(timer);
+      timer = void 0;
+    }
+    function schedule(delay) {
+      timer = window.setTimeout(() => {
+        timer = void 0;
+        if (answers.length === deck.length)
+          finish();
+        else
+          ask();
+      }, delay);
+    }
+    function draw2(index, choice) {
+      list.replaceChildren();
+      deck[index].forEach((q, i) => {
+        const reveal = choice !== void 0;
+        const card = add(list, "button", "", reveal ? q.right ? "found" : choice === i ? "fooled" : "fixed" : "");
+        const avatar = add(card, "span", q.name[0], "avatar who" + i);
+        avatar.setAttribute("aria-hidden", "true");
+        const body = add(card, "div", "");
+        add(body, "b", q.name + (reveal ? q.right ? " \xB7 \u2713 Correct" : choice === i ? " \xB7 \u2715 Your pick" : "" : ""));
+        const line = add(body, "div", q.subject + " ", "statement");
+        line.lang = "fr";
+        if (reveal && !q.right)
+          add(line, "s", q.shown + " ");
+        add(line, "span", (reveal ? q.verb : q.shown) + q.end);
+        add(body, "small", q.en, "translation");
+        add(card, "span", reveal ? q.right ? "\u2713" : "\u2715" : String(i + 1), "caseKey");
+        card.disabled = reveal;
+        card.onclick = () => choose(i);
+      });
+    }
+    function ask() {
+      phase = "ask";
+      replay.hidden = true;
+      get("caseCount").textContent = "Case " + (answers.length + 1) + " / 10";
+      status.className = "";
+      status.textContent = "Pick the only friend using \xEAtre correctly.";
+      draw2(answers.length);
+    }
+    function speak(delay = 0) {
+      cancel();
+      const winner = deck[answers.length - 1].find((q) => q.right);
+      audio.pronounce(winner.clip, void 0, () => schedule(2600), delay);
+    }
+    function choose(i) {
+      if (phase !== "ask")
+        return;
+      phase = "feedback";
+      const index = answers.length, group = deck[index], winner = group.find((q) => q.right);
+      const hit = group[i].right;
+      answers.push(i);
+      metrics.answer(hit);
+      draw2(index, i);
+      status.className = hit ? "found" : "fooled";
+      status.textContent = (hit ? "\u2713 You got it! " : "\u2715 Fooled! ") + winner.name + " got it right. With \u201C" + winner.subject + "\u201D, use \u201C" + winner.verb + "\u201D.";
+      replay.hidden = false;
+      speak(audio.verdict(hit));
+    }
+    function finish() {
+      phase = "results";
+      audio.finish();
+      audio.stop();
+      const missed = answers.filter((a, i) => !deck[i][a].right).length;
+      const score = (answers.length - missed) * 10;
+      saveScore("etre-trust-issues", score);
+      get("caseBoard").hidden = true;
+      get("caseResults").hidden = false;
+      get("caseScore").textContent = score + "%";
+      get("caseScore").focus();
+      const filter = get("caseFilter"), review = get("caseReview");
+      filter.hidden = !missed || !score;
+      let all = !missed;
+      function render() {
+        filter.textContent = all ? "Show mistakes only" : "Show all answers";
+        review.replaceChildren();
+        review.scrollTop = 0;
+        answers.forEach((a, i) => {
+          const chosen = deck[i][a], winner = deck[i].find((q) => q.right);
+          if (!all && chosen.right)
+            return;
+          const item = add(review, "button", "", chosen.right ? "found" : "fooled");
+          add(item, "small", (chosen.right ? "\u2713" : "\u2715") + " Case " + (i + 1) + " \xB7 " + winner.name + " got it right");
+          add(item, "div", "\u25B6 " + winner.phrase).lang = "fr";
+          if (!chosen.right)
+            add(item, "small", "Your pick \xB7 " + chosen.name + " \xB7 " + chosen.subject + " " + chosen.shown + " \u2192 " + chosen.subject + " " + chosen.verb);
+          item.onclick = () => {
+            metrics.replay();
+            audio.pronounce(winner.clip);
+          };
+        });
+      }
+      filter.onclick = () => {
+        all = !all;
+        render();
+      };
+      render();
+      const action = next();
+      get("caseNext").textContent = action.label;
+      get("caseNext").onclick = action.run;
+    }
+    function translate2(on) {
+      english = on;
+      get("caseEnglish").setAttribute("aria-pressed", String(on));
+      get("caseBoard").className = on ? "" : "frenchOnly";
+    }
+    function enter() {
+      cancel();
+      audio.stop();
+      audio.start();
+      metrics.start();
+      deck = deal3();
+      answers = [];
+      translate2(true);
+      get("caseResults").hidden = true;
+      get("caseBoard").hidden = false;
+      ask();
+    }
+    get("caseRestart").onclick = () => {
+      metrics.restart();
+      enter();
+    };
+    get("caseEnglish").onclick = () => translate2(!english);
+    replay.onclick = () => {
+      if (phase === "feedback") {
+        metrics.replay();
+        speak();
+      }
+    };
+    return { board: "trust", enter, setMusic: audio.setMusic, leave() {
+      phase = "off";
+      cancel();
+      audio.leave();
+      return true;
+    }, keydown(e) {
+      if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-5]$/.test(e.key))
+        choose(Number(e.key) - 1);
+    } };
+  }
+
   // invaders.ts
   var waves = 25;
   var alphabet2 = alphabet_default.map((row) => row[0]);
@@ -3552,10 +3791,10 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     const pairs2 = numbers_default.map(([n, word]) => ({ left: word, right: n, clip: "./audio/number-" + n + ".wav" }));
     return matchingGame("numbers-connect", pairs2, [0, 4, 9, 15, 22], next, volume);
   }
-  function matchingGame(id, pool, starts, next, volume) {
+  function matchingGame(id, pool2, starts, next, volume) {
     const get = (key2) => document.querySelector("#" + key2);
     const board = get("pairGame"), message = get("pairMessage"), advance = get("advancePairs"), result = get("pairScore");
-    const total = pool.length;
+    const total = pool2.length;
     let rounds3 = [];
     let round = 0, firstTry = 0;
     const audio = boardAudio(volume, message, () => {
@@ -3577,7 +3816,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       advance.onclick = action.run;
       result.focus();
     }
-    function deal3() {
+    function deal4() {
       audio.stop();
       result.hidden = true;
       board.hidden = false;
@@ -3666,7 +3905,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           advance.textContent = "Next Round";
           advance.onclick = () => {
             round++;
-            deal3();
+            deal4();
           };
           advance.focus();
         } else
@@ -3760,12 +3999,12 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     }
     function enter() {
       metrics.start();
-      const deck = shuffled(pool);
+      const deck = shuffled(pool2);
       freshOpening(id, deck, (p) => p.right, starts[1]);
       rounds3 = starts.map((start2, i) => deck.slice(start2, starts[i + 1]));
       review.reset();
       round = firstTry = 0;
-      deal3();
+      deal4();
       audio.start();
     }
     get("retryPairs").onclick = () => {
@@ -4012,9 +4251,9 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     shop: shops[r] ?? mixed[i]
   })));
   function makeOrders() {
-    const pool = [...new Set(purchases.map((p) => p.cents))];
+    const pool2 = [...new Set(purchases.map((p) => p.cents))];
     return Array.from({ length: count }, () => {
-      const [price] = pool.splice(Math.floor(Math.random() * pool.length), 1);
+      const [price] = pool2.splice(Math.floor(Math.random() * pool2.length), 1);
       const choices = purchases.filter((p) => p.cents === price);
       return choices[Math.floor(Math.random() * choices.length)];
     });
@@ -4910,6 +5149,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       waveFrame = requestAnimationFrame(animateWave);
     draw(waveTime);
   }
+  var trust = trustIssues(() => finishAction(), () => Number(vol.value) / 100);
   var swipe = swipeIt(() => finishAction(), () => Number(vol.value) / 100);
   var chat = textMe(() => finishAction(), () => Number(vol.value) / 100);
   var passport = passportControl(() => finishAction(), () => Number(vol.value) / 100);
@@ -4934,6 +5174,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       player.music.gain.value = musicMuted ? 0 : 1;
     connect.setMusic(!musicMuted);
     checkout.setMusic(!musicMuted);
+    trust.setMusic(!musicMuted);
     swipe.setMusic(!musicMuted);
     chat.setMusic(!musicMuted);
     passport.setMusic(!musicMuted);
@@ -4963,6 +5204,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     "numbers-listen": lessonMode("numbers-listen"),
     "alphabet-listen": lessonMode("alphabet-listen"),
     "avoir-listen": lessonMode("avoir-listen"),
+    "etre-trust-issues": trust,
     "etre-swipe-it": swipe,
     "etre-text-me": chat,
     "etre-listen": lessonMode("etre-listen")

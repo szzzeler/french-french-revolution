@@ -557,3 +557,44 @@ button:not(.coin){border-radius:5px!important}
 #chatReview .correction{font:bold 20px Arial;margin-bottom:7px}
 #chat #chatReview button{padding-right:34px;position:relative}
 #chat #chatReview button::after{content:"▶";color:var(--acid);position:absolute;top:50%;right:12px;margin:0;transform:translateY(-50%)}
+
+/* Trust Issues */
+#trust{width:min(92vw,560px);padding:16px 0;text-align:left}
+#trust .connect-head strong{font-size:clamp(26px,7.3vw,48px)}
+#trust button{min-height:42px;border:1px solid #55594c;font:bold 15px Arial;padding:9px 12px}
+#trust .chatTop{margin:10px 0 5px}
+#caseCount{margin-right:auto;text-transform:uppercase}
+#trust #caseEnglish[aria-pressed=true]{color:var(--acid);border-color:var(--acid)}
+#caseEnglish[aria-pressed=true]:before{content:'✓ '}
+#trust #caseReplay,#trust #caseNext{background:var(--acid);color:#10110e;display:flex;align-items:center;justify-content:center;gap:6px}
+#caseStatus{display:flex;align-items:center;min-height:46px;font:bold 16px/1.3 Arial}
+#suspects,#caseReview{display:grid;gap:7px}
+#trust #suspects button{background:#151713fa;color:#fafaf4;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;padding:11px 14px}
+#trust #suspects button:enabled:is(:hover,:focus-visible){border-color:var(--acid);background:#21251a}
+#suspects b{font:bold 13px Arial;color:var(--person,#c8cbbd)}
+#suspects .avatar{width:38px;height:38px;font-size:18px}
+.who4{--person:#ff98c1}
+#suspects .statement{font:bold clamp(16px,3.9vw,20px)/1.28 Arial;margin:2px 0}
+#trust small{display:block;font:14px/1.3 Arial;color:#c7c9bf}
+.caseKey{font:bold 14px monospace;color:#c3c7b7;border:1px solid #525746;border-radius:4px;padding:3px 6px}
+#trust #suspects .found,#trust #caseReview .found{border-color:var(--acid);background:#212813}
+#trust #suspects .fooled,#trust #caseReview .fooled{border-color:#ff858e;background:#321719}
+#trust :is(.found,.found b,.found .caseKey){color:var(--acid)}
+#trust :is(.fooled,.fooled b,s,.fooled .caseKey,.fixed .caseKey){color:#ff999f}
+#trust .statement span{color:inherit}
+#trust button:disabled{cursor:default;opacity:1}
+#caseResults{text-align:center;font:16px Arial}
+#caseScore{display:block;color:var(--acid);font-size:clamp(64px,16vw,100px);margin:15px 0}
+#caseReview{margin:12px 0;max-height:43svh;overflow:auto}
+#trust #caseReview button{font-size:18px;text-align:left}
+#caseReview small{margin:4px 0}
+#caseFilter{margin-top:10px}
+#caseNext{width:100%}
+@media(max-width:480px){
+ #trust #suspects button{gap:7px;padding:7px}
+ #suspects .avatar{width:29px;height:29px;font-size:15px}
+ #trust .chatTop button{font-size:13px;padding:7px}
+ #trust .chatTop{gap:5px}
+ #caseStatus{font-size:14px}
+ #trust small{font-size:13px}
+}

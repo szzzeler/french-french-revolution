@@ -114,6 +114,7 @@ export function createMenu(modes:Record<string,Mode>,redraw:()=>void){
  menu.hidden=!!mode
  get('beatSwitch').hidden=!mode
  get('track').hidden=get('transport').hidden=!mode||!!mode.board
+ get('trust').hidden=mode?.board!=='trust'
  get('swipe').hidden=mode?.board!=='swipe'
  get('chat').hidden=mode?.board!=='chat'
  get('sound').hidden=mode?.board!=='sound'
