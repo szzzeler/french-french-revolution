@@ -379,6 +379,8 @@ function refreshBackground(){
 import {passportControl} from './passport'
 import {textMe} from './textMe'
 import {swipeIt} from './swipe'
+import {memoryGame} from './memory'
+const memory=memoryGame(()=>finishAction(),()=>Number(vol.value)/100)
 import {bagGame} from './bag'
 const bag=bagGame(()=>finishAction(),()=>Number(vol.value)/100)
 import {trustIssues} from './trust'
@@ -409,6 +411,7 @@ function applyMusic(){
  if(player)player.music.gain.value=musicMuted?0:1
  connect.setMusic(!musicMuted)
  checkout.setMusic(!musicMuted)
+ memory.setMusic(!musicMuted)
  bag.setMusic(!musicMuted)
  trust.setMusic(!musicMuted)
  swipe.setMusic(!musicMuted)
@@ -436,6 +439,7 @@ const {menuKey,finishAction}=createMenu({
  'numbers-bingo':bingo,
  'numbers-listen':lessonMode('numbers-listen'),
  'alphabet-listen':lessonMode('alphabet-listen'),
+ 'avoir-memory':memory,
  'avoir-bag':bag,
  'avoir-listen':lessonMode('avoir-listen'),
  'etre-trust-issues':trust,

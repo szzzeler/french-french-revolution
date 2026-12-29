@@ -23,8 +23,23 @@
 <button id="speed0">0.5×</button><button id="speed1" aria-pressed="true">1×</button><button id="speed2">2×</button>
 </div>
 <button id="start">▶ &nbsp; Start track</button></section>
-<section id="bag" hidden aria-label="What’s in My Bag?">
+<section id="memory" hidden aria-label="Memory Match">
 <div class="tag">Avoir · Stage 02</div>
+<div class="connect-head"><strong role="heading" aria-level="1">Memory Match</strong><button id="memRestart" class="restart">Restart</button></div>
+<div id="memPlay">
+<div class="memStats"><span>Time <b id="memTime"></b></span><span>Points <b id="memPoints"></b></span><span>Combo <b id="memCombo"></b></span></div>
+<progress id="memBar" max="60" value="60" aria-label="Seconds remaining"></progress>
+<div id="memPrompt" role="status"></div>
+<div id="memGrid"></div>
+<div class="memLegend"><span>Pronoun</span><span>Verb</span></div>
+</div>
+<div id="memResults" hidden>
+<strong id="memTotal" tabindex="-1"></strong> points
+<div id="memBest"></div><div id="memSummary"></div>
+<button id="memFilter"></button><div id="memReview"></div><button id="memNext"></button>
+</div></section>
+<section id="bag" hidden aria-label="What’s in My Bag?">
+<div class="tag">Avoir · Stage 03</div>
 <div class="connect-head"><strong role="heading" aria-level="1">What’s in My Bag?</strong></div>
 <div class="chatTop"><b id="bagCount"></b><button id="bagEnglish" aria-pressed="true">English</button><button id="bagReplay" hidden class="audio-replay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button><button id="bagRestart" class="restart">Restart</button></div>
 <div id="bagBoard">

@@ -108,7 +108,7 @@ console.log('Title, levels, lessons, stages, exit and re-entry passed')
 
 nodes['#launch'].onclick()
 for(let depth=0;depth<2;depth++){
- assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?4:14)+" stages played"))
+ assert.ok(choices()[depth*2].words.includes("Avg. best 100%  ·  1/"+(depth?4:15)+" stages played"))
  choices()[depth*2].onclick()
 }
 assert.ok(choices()[0].words.includes('Best 100%  ·  Last 50%'))
@@ -977,6 +977,7 @@ console.log('Invaders: all waves, keyboard, touch, pause, timeout, lives, combo 
 await import('./analytics.test.mjs')
 const lines=JSON.parse(fs.readFileSync('chat.json')).flat()
 let chatVoice,chatTimer,chatDelay
+keyboard.performance={now:()=>0}
 const makeVoice=AudioContext.prototype.createBufferSource
 AudioContext.prototype.createBufferSource=function(){
  const source=makeVoice.call(this)
@@ -1115,7 +1116,7 @@ console.log('Swipe It: swipes, buttons, keys, six forms, replay, scores, review 
 for(const [route,key] of [
  ['alphabet-sound-match'],['alphabet-spell-it','spell.previous'],
  ['alphabet-passport-control','passport.previous'],['alphabet-secret-code'],
- ['avoir-bag'],['etre-trust-issues'],['numbers-connect'],['numbers-checkout'],['numbers-bingo'],['etre-swipe-it'],
+ ['avoir-memory'],['avoir-bag'],['etre-trust-issues'],['numbers-connect'],['numbers-checkout'],['numbers-bingo'],['etre-swipe-it'],
  ['alphabet-invaders','invaders.lastRun'],['etre-text-me','textMe.lastTopics']
 ]){
  const storageKey='ffr.'+(key||'opening.'+route)
@@ -1129,7 +1130,7 @@ for(const [route,key] of [
   previous=current
  }
 }
-console.log('Fresh openings on five entries for all twelve non-rhythm games passed')
+console.log('Fresh openings on five entries for all thirteen non-rhythm games passed')
 keyboard.location.hash='#etre-trust-issues';keyboard.onhashchange()
 const trustedForms=Object.fromEntries(pairs.map(([phrase])=>phrase.split(' ')))
 for(const errors of [3,0]){
@@ -1206,3 +1207,44 @@ nodes['#bagFilter'].click()
 assert.equal(nodes['#bagReview'].children.length,10)
 assert.equal(nodes['#bagNext'].textContent,'Back to Menu')
 console.log('Bag: ten items, six forms, English hints, replay, score and review passed')
+let memNow=0,tid=0
+const tasks=new Map()
+keyboard.performance.now=()=>memNow
+keyboard.setTimeout=(fn,ms)=>{tasks.set(++tid,{fn,at:memNow+ms});return tid}
+keyboard.clearTimeout=id=>tasks.delete(id)
+function advanceMemory(ms){
+ const until=memNow+ms
+ while(tasks.size){
+  const [id,t]=[...tasks].sort((a,b)=>a[1].at-b[1].at)[0]
+  if(t.at>until)break
+  tasks.delete(id);memNow=t.at;t.fn()
+ }
+ memNow=until
+}
+keyboard.location.hash='#avoir-memory';keyboard.onhashchange()
+const tiles=nodes['#memGrid'].children
+assert.equal(tiles.length,16)
+const targets={'J’':'ai',Tu:'as',Il:'a',Elle:'a',On:'a',Nous:'avons',Vous:'avez',Ils:'ont',Elles:'ont'}
+const pronouns=tiles.filter(t=>targets[t.textContent])
+const verbs=tiles.filter(t=>!targets[t.textContent])
+const matches=pronouns.map(p=>[p,verbs.splice(verbs.findIndex(v=>v.textContent===targets[p.textContent]),1)[0]])
+assert.equal(matches.length,8)
+advanceMemory(3000)
+assert.ok(tiles.every(t=>!t.textContent))
+for(const [p,v] of matches){
+ v.click();p.click();assert.match(p.className,/hit/);advanceMemory(700)
+}
+assert.equal(nodes['#memPoints'].textContent,'1300')
+assert.ok(tiles.every(t=>t.className.endsWith('back')))
+nodes['#memRestart'].click()
+const reset=nodes['#memGrid'].children
+const wrong=reset.find(t=>t.textContent==='Tu'),bad=reset.find(t=>t.textContent==='ai')
+advanceMemory(3000);wrong.click();bad.click()
+assert.match(wrong.className,/miss/)
+advanceMemory(60000)
+assert.equal(nodes['#memReview'].children.length,1)
+assert.equal(nodes['#memNext'].textContent,'Next Stage')
+nodes['#memNext'].click()
+assert.equal(keyboard.location.hash,'#avoir-bag')
+assert.equal(tasks.size,0)
+console.log('Memory Match: preview, 8 matches, combo, refill, restart, timeout, review and routing passed')

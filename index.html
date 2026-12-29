@@ -644,6 +644,37 @@ button:not(.coin){border-radius:5px!important}
 #bagFilter{margin-top:10px}
 #bagNext{width:100%}
 @media(max-width:480px){#bag .chatTop{gap:4px}#bag .chatTop button{font-size:12px;padding:6px}#bagCount{font-size:10px}#bagBoard{padding:9px}}
+#memory{width:min(92vw,510px);padding:16px 0;text-align:left}
+#memory .connect-head strong{font-size:clamp(22px,7vw,44px)}
+#memory button{font:bold clamp(13px,3.5vw,16px) Arial;min-height:42px;border:1px solid #65685b;background:#151613;padding:8px 10px;touch-action:manipulation}
+.memStats,.memLegend{display:flex;justify-content:space-between;align-items:center;text-transform:uppercase;margin-top:16px}
+.memStats b{display:block;font:italic 900 clamp(22px,6vw,32px) Arial}
+#memPrompt{text-align:center;font:bold clamp(14px,3.7vw,18px) Arial;margin:12px 0;text-shadow:0 1px 4px black}
+#memGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(5px,1vw,9px)}
+#memGrid button{height:clamp(52px,min(20vw,11svh),104px);padding:0;display:grid;place-items:center;font-size:clamp(16px,4.7vw,26px);border:2px solid var(--acid);color:var(--acid);background:#10110e;opacity:1}
+#memGrid .pronoun{background:var(--acid);color:#10110e}
+#memGrid .back:before{content:'';width:45%;aspect-ratio:1;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M6 15C18 4 22 22 32 32S46 60 58 49M6 49C18 60 22 42 32 32S46 4 58 15' fill='none' stroke='black' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#memGrid .open{border-color:white}
+#memGrid .empty{visibility:hidden}
+#memGrid .hit,#memNext{background:var(--acid);color:black;box-shadow:0 0 18px #daff0066}
+#memory .miss{background:#45171e;color:#ffacb1;border-color:#ff7883}
+#memGrid button:focus-visible{outline:3px solid white;outline-offset:1px}
+.memLegend{justify-content:center;gap:24px;margin-top:12px}
+.memLegend span:before{content:'';display:inline-block;width:12px;height:12px;border-radius:3px;background:#10110e;border:1px solid var(--acid);vertical-align:middle;margin-right:7px}
+.memLegend span:first-child:before{background:var(--acid)}
+#memTotal{font-size:72px;color:var(--acid)}
+#memResults{margin-top:24px;font:bold 17px/1.6 Arial}
+#memSummary{margin-bottom:14px}
+#memReview{display:grid;gap:6px;max-height:37svh;overflow:auto;margin:12px 0}
+#memReview button{text-align:left}
+#memory #memNext{width:100%;color:black;background:var(--acid)}
+@media(prefers-reduced-motion:no-preference){
+ #memGrid .open{animation:memFlip .19s ease-out}
+ #memGrid .hit{animation:memClear .65s ease-in forwards}
+ #memGrid .back{animation:memFlip .16s ease-out}
+ @keyframes memFlip{from{transform:scaleX(.1)}}
+ @keyframes memClear{65%{transform:scale(.96);opacity:1}to{opacity:0;transform:scale(.5)}}
+}
 </style></head>
 <body>
 <button id="beatSwitch" hidden aria-label="Mute background music" title="Mute background music">
@@ -669,8 +700,23 @@ button:not(.coin){border-radius:5px!important}
 <button id="speed0">0.5×</button><button id="speed1" aria-pressed="true">1×</button><button id="speed2">2×</button>
 </div>
 <button id="start">▶ &nbsp; Start track</button></section>
-<section id="bag" hidden aria-label="What’s in My Bag?">
+<section id="memory" hidden aria-label="Memory Match">
 <div class="tag">Avoir · Stage 02</div>
+<div class="connect-head"><strong role="heading" aria-level="1">Memory Match</strong><button id="memRestart" class="restart">Restart</button></div>
+<div id="memPlay">
+<div class="memStats"><span>Time <b id="memTime"></b></span><span>Points <b id="memPoints"></b></span><span>Combo <b id="memCombo"></b></span></div>
+<progress id="memBar" max="60" value="60" aria-label="Seconds remaining"></progress>
+<div id="memPrompt" role="status"></div>
+<div id="memGrid"></div>
+<div class="memLegend"><span>Pronoun</span><span>Verb</span></div>
+</div>
+<div id="memResults" hidden>
+<strong id="memTotal" tabindex="-1"></strong> points
+<div id="memBest"></div><div id="memSummary"></div>
+<button id="memFilter"></button><div id="memReview"></div><button id="memNext"></button>
+</div></section>
+<section id="bag" hidden aria-label="What’s in My Bag?">
+<div class="tag">Avoir · Stage 03</div>
 <div class="connect-head"><strong role="heading" aria-level="1">What’s in My Bag?</strong></div>
 <div class="chatTop"><b id="bagCount"></b><button id="bagEnglish" aria-pressed="true">English</button><button id="bagReplay" hidden class="audio-replay"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2Z" fill="currentColor"/><path d="M13 7q3 3 0 6M16 4q6 6 0 12"/></svg>Replay</button><button id="bagRestart" class="restart">Restart</button></div>
 <div id="bagBoard">
@@ -857,6 +903,7 @@ button:not(.coin){border-radius:5px!important}
         ] },
         { slug: "avoir", name: "Avoir", description: "To have \xB7 Present tense", children: [
           { name: "Listen & Repeat", description: "French then English \xB7 60 seconds at 1\xD7", game: "avoir-listen" },
+          { name: "Memory Match", description: "Flip and match pronouns with avoir \xB7 60 seconds", game: "avoir-memory" },
           { name: "What\u2019s in My Bag?", description: "Choose the right form of avoir \xB7 10 rounds", game: "avoir-bag" }
         ] }
       ] },
@@ -877,9 +924,9 @@ button:not(.coin){border-radius:5px!important}
     for (const lesson of level.children || []) {
       const lesson_id = lesson.slug;
       screens.set(lesson_id, { page_id: lesson_id, level_id, lesson_id });
-      for (const stage of lesson.children) {
-        if ("game" in stage && stage.game)
-          screens.set(stage.game, { page_id: stage.game, level_id, lesson_id, stage_id: stage.game });
+      for (const stage2 of lesson.children) {
+        if ("game" in stage2 && stage2.game)
+          screens.set(stage2.game, { page_id: stage2.game, level_id, lesson_id, stage_id: stage2.game });
       }
     }
   }
@@ -1097,8 +1144,9 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   }
 
   // avoir.json
+  var pairs = [["J\u2019ai", "I have"], ["Tu as", "You have"], ["Il a", "He has"], ["Elle a", "She has"], ["On a", "We have"], ["Nous avons", "We have"], ["Vous avez", "You have"], ["Ils ont", "They have"], ["Elles ont", "They have"]];
   var avoir_default = {
-    pairs: [["J\u2019ai", "I have"], ["Tu as", "You have"], ["Il a", "He has"], ["Elle a", "She has"], ["On a", "We have"], ["Nous avons", "We have"], ["Vous avez", "You have"], ["Ils ont", "They have"], ["Elles ont", "They have"]],
+    pairs,
     secondWordMs: [[0, 310], [300, 310], [280, 300], [300, 320], [300, 310], [310, 310], [310, 310], [300, 320], [300, 320]]
   };
 
@@ -1201,7 +1249,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     }))
   ]).sort((a, b) => a.time - b.time);
   var avoir = false;
-  var pairs = lesson_default.pairs;
+  var pairs2 = lesson_default.pairs;
   var secondWordMs = lesson_default.secondWordMs;
   var haveCues = avoir_default.pairs.flatMap((_, i) => {
     const intro = 8 + 8 * i, review = 8 + 8 * avoir_default.pairs.length + 4 * i;
@@ -1227,7 +1275,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   function chooseLesson(id) {
     avoir = id === "avoir-listen";
     const lesson = avoir ? avoir_default : lesson_default;
-    pairs = lesson.pairs;
+    pairs2 = lesson.pairs;
     secondWordMs = lesson.secondWordMs;
     alphabet = id === "alphabet-listen";
     counting = id === "numbers-listen";
@@ -1237,7 +1285,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       return;
     }
     speech = alphabet ? alphabetCues : avoir ? haveCues : verbs;
-    end = alphabet ? (12 + alphabet_default.length * 6) * beat : avoir ? (12 + 12 * pairs.length) * beat : verbEnd;
+    end = alphabet ? (12 + alphabet_default.length * 6) * beat : avoir ? (12 + 12 * pairs2.length) * beat : verbEnd;
   }
   function persianVoice() {
     return typeof speechSynthesis === "undefined" ? void 0 : speechSynthesis.getVoices().find((v) => /^fa([-_]|$)/i.test(v.lang));
@@ -1405,7 +1453,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       const row = Math.floor(id / (avoir ? 2 : 4)), part = avoir ? 2 + id % 2 : id % 4;
       if (part < 2)
         return [{ time, word: part }];
-      return pairs[row][part - 2].trim().split(/\s+/).map((_, index) => ({
+      return pairs2[row][part - 2].trim().split(/\s+/).map((_, index) => ({
         time: time + (index ? part === 3 && lang !== "en" && !repeatFrench ? 0.43 : secondWordMs[row][repeatFrench ? 0 : part - 2] / 1e3 : 0),
         word: (part - 2) * 2 + index
       }));
@@ -1495,7 +1543,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   function speedPicker(update) {
     const panel = document.querySelector("#speeds");
     const buttons = rates.map((_, i) => document.querySelector("#speed" + i));
-    let stage = "", current = 1;
+    let stage2 = "", current = 1;
     function choose(rate) {
       buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(rates[i] === rate)));
       current = rate;
@@ -1508,16 +1556,16 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         metrics.speed(rates[i]);
       choose(rates[i]);
       try {
-        localStorage.setItem("ffr.speed." + stage, String(rates[i]));
+        localStorage.setItem("ffr.speed." + stage2, String(rates[i]));
       } catch {
       }
     });
     return {
       open(id) {
-        stage = id;
+        stage2 = id;
         let rate = 1;
         try {
-          rate = Number(localStorage.getItem("ffr.speed." + stage));
+          rate = Number(localStorage.getItem("ffr.speed." + stage2));
         } catch {
         }
         choose(rate === 0.5 || rate === 2 ? rate : 1);
@@ -1704,6 +1752,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       menu.hidden = !!mode;
       get("beatSwitch").hidden = !mode;
       get("track").hidden = get("transport").hidden = !mode || !!mode.board;
+      get("memory").hidden = mode?.board !== "memory";
       get("bag").hidden = mode?.board !== "bag";
       get("trust").hidden = mode?.board !== "trust";
       get("swipe").hidden = mode?.board !== "swipe";
@@ -1793,7 +1842,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         }
         for (const [ji, lesson] of (level.children || []).entries()) {
           const stageId2 = activeStage(target);
-          const si = lesson.children.findIndex((stage) => "game" in stage && stage.game === stageId2);
+          const si = lesson.children.findIndex((stage2) => "game" in stage2 && stage2.game === stageId2);
           if (lesson.slug !== target && si < 0)
             continue;
           path.push(catalog_default, level, lesson);
@@ -1864,9 +1913,9 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     return copy;
   }
   var openings = /* @__PURE__ */ new Map();
-  function freshOpening(stage, deck, key2, count2 = 1) {
-    const storageKey = "ffr.opening." + stage;
-    let previous2 = openings.get(stage);
+  function freshOpening(stage2, deck, key2, count2 = 1) {
+    const storageKey = "ffr.opening." + stage2;
+    let previous2 = openings.get(stage2);
     if (previous2 === void 0) {
       try {
         previous2 = localStorage.getItem(storageKey) ?? void 0;
@@ -1880,7 +1929,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
         [deck[0], deck[other]] = [deck[other], deck[0]];
     }
     const current = signature();
-    openings.set(stage, current);
+    openings.set(stage2, current);
     try {
       localStorage.setItem(storageKey, current);
     } catch {
@@ -1898,9 +1947,9 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
 
   // spell.ts
   var lastNames = /* @__PURE__ */ new Map();
-  function nameDeck(stage = "spell") {
-    const previousKey = "ffr." + stage + ".previous";
-    let previous2 = lastNames.get(stage) ?? [];
+  function nameDeck(stage2 = "spell") {
+    const previousKey = "ffr." + stage2 + ".previous";
+    let previous2 = lastNames.get(stage2) ?? [];
     if (!previous2.length)
       try {
         previous2 = (localStorage.getItem(previousKey) || "").split(",");
@@ -1911,7 +1960,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       const fresh = group.filter((name) => !previous2.includes(name));
       return shuffled(fresh.length >= count2 ? fresh : group).slice(0, count2);
     });
-    lastNames.set(stage, deck);
+    lastNames.set(stage2, deck);
     try {
       localStorage.setItem(previousKey, deck.join(","));
     } catch {
@@ -2767,12 +2816,12 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
   function deal2() {
     const extra = verbs2.map((v) => shuffled(subjects.filter((s) => s.verb === v))[0]);
     const moreValid = shuffled(subjects.filter((s) => !extra.includes(s))).slice(0, Math.random() < 0.5 ? 1 : 2);
-    const cards = [...subjects, ...extra].map((s, i) => {
+    const cards2 = [...subjects, ...extra].map((s, i) => {
       const right = i < subjects.length && (extra.includes(s) || moreValid.includes(s));
       const shown = right ? s.verb : shuffled(verbs2.filter((v) => v !== s.verb))[0];
       return { ...s, right, text: s.subject + " " + shown };
     });
-    return freshOpening("etre-swipe-it", shuffled(cards), (c) => c.subject);
+    return freshOpening("etre-swipe-it", shuffled(cards2), (c) => c.subject);
   }
   function swipeIt(next, volume) {
     const get = (id) => document.querySelector("#" + id);
@@ -2959,6 +3008,225 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       e.preventDefault();
       if (!e.repeat)
         choose(e.code === "ArrowRight");
+    } };
+  }
+
+  // memory.ts
+  var stage = "avoir-memory";
+  var words = pairs.map(([phrase], id) => {
+    const [subject, verb] = id === 0 ? ["J\u2019", "ai"] : phrase.split(" ");
+    return { subject, verb, phrase, id };
+  });
+  function cards(ids) {
+    return shuffled(ids.flatMap((id) => [{ id, subject: true }, { id, subject: false }]));
+  }
+  var best = 0;
+  function memoryGame(next, volume) {
+    const get = (id) => document.querySelector("#" + id);
+    const grid2 = get("memGrid"), prompt = get("memPrompt");
+    const audio = boardAudio(volume, prompt, () => {
+    });
+    const buttons = [];
+    let deck = [], log = [], empty = [];
+    let phase = "off", first = -1, points = 0, combo = 0, peak = 0, deadline = 0;
+    let clock2, feedback;
+    function clear() {
+      window.clearTimeout(clock2);
+      window.clearTimeout(feedback);
+    }
+    function paint2(i, state = "back") {
+      const b = buttons[i], c = deck[i], w = words[c.id];
+      b.className = (c.subject ? "pronoun " : "verb ") + state;
+      const label = c.subject ? "Pronoun" : "Verb";
+      b.textContent = state === "back" || state === "empty" ? "" : c.subject ? w.subject : w.verb;
+      b.setAttribute("aria-label", (state === "empty" ? "Matched" : label + " " + (b.textContent || "card")) + ", " + (i + 1));
+      b.disabled = state === "empty" || phase === "preview";
+    }
+    function stats() {
+      get("memPoints").textContent = String(points);
+      get("memCombo").textContent = String(combo) + (combo >= 5 ? " \xD72" : combo >= 3 ? " \xD71.5" : "");
+    }
+    function timeLeft(ms) {
+      get("memTime").textContent = Math.ceil(ms / 1e3) + "s";
+      get("memBar").value = ms / 1e3;
+    }
+    function tick2() {
+      const left = deadline - window.performance.now();
+      if (phase === "preview") {
+        if (left > 0)
+          prompt.textContent = "Memorise the cards \xB7 " + Math.ceil(left / 1e3);
+        else {
+          phase = "play";
+          deadline = window.performance.now() + 6e4;
+          deck.forEach((_, i) => paint2(i));
+          prompt.textContent = "Match a yellow pronoun with a dark verb.";
+        }
+      } else if (left <= 0) {
+        finish();
+        return;
+      } else
+        timeLeft(left);
+      clock2 = window.setTimeout(tick2, 100);
+    }
+    function refill() {
+      const remaining = new Set(deck.filter((c, i) => c.subject && !empty.includes(i)).map((c) => c.id));
+      const pool2 = shuffled(words.filter((w) => !remaining.has(w.id)));
+      const a = pool2[0], b = pool2.find((w) => w.verb !== a.verb) ?? pool2[1];
+      const fresh = cards([a.id, b.id]);
+      empty.forEach((i, k) => {
+        deck[i] = fresh[k];
+        paint2(i);
+      });
+      empty = [];
+    }
+    function flip(i) {
+      if (phase !== "play" || empty.includes(i))
+        return;
+      if (window.performance.now() >= deadline) {
+        finish();
+        return;
+      }
+      if (first === i) {
+        paint2(i);
+        first = -1;
+        prompt.textContent = "Pick one of each colour.";
+        return;
+      }
+      if (first < 0 || deck[first].subject === deck[i].subject) {
+        if (first >= 0)
+          paint2(first);
+        first = i;
+        paint2(i, "open");
+        prompt.textContent = deck[i].subject ? "Find the matching verb." : "Find a matching pronoun.";
+        return;
+      }
+      phase = "feedback";
+      const other = first;
+      first = -1;
+      const [p, v] = deck[i].subject ? [i, other] : [other, i];
+      const w = words[deck[p].id], pick = words[deck[v].id].verb, hit = w.verb === pick;
+      log.push({ id: w.id, pick, hit });
+      metrics.answer(hit);
+      combo = hit ? combo + 1 : 0;
+      peak = Math.max(peak, combo);
+      const gain = hit ? combo >= 5 ? 200 : combo >= 3 ? 150 : 100 : 0;
+      points += gain;
+      stats();
+      paint2(p, hit ? "hit" : "miss");
+      paint2(v, hit ? "hit" : "miss");
+      prompt.textContent = hit ? "\u2713 " + w.phrase + "  +" + gain : "\u2715 Correct form \xB7 " + w.phrase;
+      const delay = audio.verdict(hit);
+      if (hit)
+        audio.pronounce("./audio/avoir-" + w.id + "-0.wav", void 0, void 0, delay);
+      feedback = window.setTimeout(() => {
+        phase = "play";
+        if (hit) {
+          empty.push(p, v);
+          paint2(p, "empty");
+          paint2(v, "empty");
+          if (empty.length === 4)
+            refill();
+        } else {
+          paint2(p);
+          paint2(v);
+        }
+      }, hit ? 660 : 900);
+    }
+    function finish() {
+      clear();
+      phase = "results";
+      audio.finish();
+      const hits = log.filter((x) => x.hit).length;
+      const accuracy = log.length ? Math.round(100 * hits / log.length) : 0;
+      saveScore(stage, accuracy);
+      const key2 = "ffr.points." + stage;
+      best = Math.max(points, best);
+      try {
+        const saved = Number(localStorage.getItem(key2));
+        if (Number.isSafeInteger(saved))
+          best = Math.max(best, saved);
+        localStorage.setItem(key2, String(best));
+      } catch {
+      }
+      get("memPlay").hidden = true;
+      get("memResults").hidden = false;
+      get("memTotal").textContent = String(points);
+      get("memTotal").focus();
+      get("memBest").textContent = "Personal best \xB7 " + best + " points";
+      get("memSummary").textContent = hits + " matched \xB7 " + accuracy + "% accuracy \xB7 Best combo " + peak;
+      const filter = get("memFilter"), review = get("memReview");
+      let all = hits === log.length;
+      filter.hidden = !hits || all;
+      function render() {
+        filter.textContent = all ? "Show mistakes only" : "Show all answers";
+        review.replaceChildren();
+        review.scrollTop = 0;
+        if (!log.length)
+          review.textContent = "Try flipping one yellow card and one dark card.";
+        log.forEach(({ id, pick, hit }, i) => {
+          if (hit && !all)
+            return;
+          const b = document.createElement("button");
+          b.className = hit ? "hit" : "miss";
+          b.textContent = (hit ? "\u2713 " : "\u2715 ") + (i + 1) + " \xB7 " + (hit ? "" : "Your pick \xB7 " + pick + " \u2192 ");
+          const answer = document.createElement("b");
+          answer.lang = "fr";
+          answer.textContent = words[id].phrase;
+          b.append(answer);
+          b.onclick = () => {
+            metrics.replay();
+            audio.pronounce("./audio/avoir-" + id + "-0.wav");
+          };
+          review.append(b);
+        });
+      }
+      filter.onclick = () => {
+        all = !all;
+        render();
+      };
+      render();
+      const action = next();
+      get("memNext").textContent = action.label;
+      get("memNext").onclick = action.run;
+    }
+    function enter() {
+      clear();
+      audio.stop();
+      audio.start();
+      metrics.start();
+      phase = "preview";
+      first = -1;
+      points = combo = peak = 0;
+      empty = [];
+      log = [];
+      get("memPlay").hidden = false;
+      get("memResults").hidden = true;
+      const omitted = shuffled([2, 3, 4, 7, 8])[0];
+      deck = freshOpening(stage, cards(words.filter((w) => w.id !== omitted).map((w) => w.id)), (c) => c.subject ? words[c.id].subject : words[c.id].verb);
+      grid2.replaceChildren();
+      buttons.length = 0;
+      deck.forEach((_, i) => {
+        const b = document.createElement("button");
+        b.lang = "fr";
+        b.onclick = () => flip(i);
+        buttons.push(b);
+        grid2.append(b);
+        paint2(i, "open");
+      });
+      stats();
+      timeLeft(6e4);
+      deadline = window.performance.now() + 3e3;
+      tick2();
+    }
+    get("memRestart").onclick = () => {
+      metrics.restart();
+      enter();
+    };
+    return { board: "memory", enter, setMusic: audio.setMusic, leave() {
+      phase = "off";
+      clear();
+      audio.leave();
+      return true;
     } };
   }
 
@@ -3383,7 +3651,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     const message = get("soundMessage"), advance = get("soundNext"), replay = get("soundReplay");
     const history = [];
     let phase = "off", deck = [], tiles = [];
-    let lives = 3, hits = 0, points = 0, streak = 0, best = 0, progress = 0, last2 = 0, frame2 = 0;
+    let lives = 3, hits = 0, points = 0, streak = 0, best2 = 0, progress = 0, last2 = 0, frame2 = 0;
     const runKey = "ffr.invaders.lastRun";
     let previous2 = [], previousOpening = [];
     try {
@@ -3516,7 +3784,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       if (correct) {
         hits++;
         streak++;
-        best = Math.max(best, streak);
+        best2 = Math.max(best2, streak);
         const gain = 100 * multiplier();
         points += gain;
         message.textContent = "Hit! " + target + " \xB7 +" + gain + " pts";
@@ -3567,7 +3835,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       get("soundSummary").hidden = get("soundAgain").hidden = false;
       get("soundResult").textContent = hits * 100 / waves + "%";
       get("soundPraise").textContent = !lives ? "Out of lives" : hits === waves ? "Perfect defence!" : "Waves cleared!";
-      get("soundTotal").textContent = hits + " / " + waves + " hit \xB7 " + points + " pts \xB7 Best combo " + best;
+      get("soundTotal").textContent = hits + " / " + waves + " hit \xB7 " + points + " pts \xB7 Best combo " + best2;
       const review = get("soundReview");
       review.className = "invaderReview";
       review.setAttribute("aria-label", "Replay targets in wave order");
@@ -3601,7 +3869,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       phase = "ready";
       deck = newDeck();
       lives = 3;
-      hits = streak = best = points = history.length = 0;
+      hits = streak = best2 = points = history.length = 0;
       get("sound").className = "invaders";
       get("sound").setAttribute("aria-label", "Alphabet Invaders");
       get("soundTag").textContent = "L\u2019alphabet \xB7 Stage 04";
@@ -4085,8 +4353,8 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
 
   // connect.ts
   function numberConnect(next, volume) {
-    const pairs2 = numbers_default.map(([n, word]) => ({ left: word, right: n, clip: "./audio/number-" + n + ".wav" }));
-    return matchingGame("numbers-connect", pairs2, [0, 4, 9, 15, 22], next, volume);
+    const pairs3 = numbers_default.map(([n, word]) => ({ left: word, right: n, clip: "./audio/number-" + n + ".wav" }));
+    return matchingGame("numbers-connect", pairs3, [0, 4, 9, 15, 22], next, volume);
   }
   function matchingGame(id, pool2, starts, next, volume) {
     const get = (key2) => document.querySelector("#" + key2);
@@ -4118,9 +4386,9 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       result.hidden = true;
       board.hidden = false;
       advance.hidden = true;
-      const pairs2 = rounds3[round], n = pairs2.length;
-      const words = get("words"), digits = get("digits"), wires = get("wires");
-      words.replaceChildren();
+      const pairs3 = rounds3[round], n = pairs3.length;
+      const words2 = get("words"), digits = get("digits"), wires = get("wires");
+      words2.replaceChildren();
       digits.replaceChildren();
       wires.replaceChildren();
       get("roundNo").textContent = "Round " + (round + 1) + " / " + rounds3.length;
@@ -4132,7 +4400,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       }
       progress();
       let selected;
-      const cards = [];
+      const cards2 = [];
       function clear(card) {
         card.button.className = "";
         card.button.setAttribute("aria-pressed", "false");
@@ -4142,7 +4410,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           return;
         audio.unlock();
         audio.startBeat();
-        for (const other of cards)
+        for (const other of cards2)
           if (other.button.className === "wrong")
             clear(other);
         if (card.word)
@@ -4206,7 +4474,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           };
           advance.focus();
         } else
-          cards.find((c) => !c.button.disabled)?.button.focus({ preventScroll: true });
+          cards2.find((c) => !c.button.disabled)?.button.focus({ preventScroll: true });
       }
       let dragging = false;
       function wireCard(card) {
@@ -4240,7 +4508,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
               wires.append(preview2);
             }
             target?.button.classList.remove("drop");
-            target = cards.find((c) => {
+            target = cards2.find((c) => {
               if (c.word === card.word || c.button.disabled)
                 return false;
               const r2 = c.button.getBoundingClientRect();
@@ -4277,22 +4545,22 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
           button.onpointerup = button.onpointercancel = button.onlostpointercapture = end2;
         };
       }
-      const left = shuffled(pairs2), right = shuffled(pairs2);
+      const left = shuffled(pairs3), right = shuffled(pairs3);
       if (left.every((p, i) => right[i] === p))
         right.push(right.shift());
       for (const word of [true, false]) {
-        const column = word ? words : digits;
+        const column = word ? words2 : digits;
         (word ? left : right).forEach((pair, index) => {
           const button = document.createElement("button");
           const card = { button, pair, word, index };
-          cards.push(card);
+          cards2.push(card);
           button.textContent = word ? pair.left : pair.right;
           clear(card);
           wireCard(card);
           column.append(button);
         });
       }
-      cards[0].button.focus({ preventScroll: true });
+      cards2[0].button.focus({ preventScroll: true });
     }
     function enter() {
       metrics.start();
@@ -5233,17 +5501,17 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       previewLetter(t);
     else if (b < 8)
       show(avoir ? "Avoir" : "\xCAtre", avoir ? "To have" : tr("To be"), tr("Listen & repeat") + "  \u2022  " + Math.ceil(4 - b / 2));
-    else if (b < 8 + 12 * pairs.length) {
-      const fast = b >= 8 + 8 * pairs.length, step = fast ? 4 : 8;
-      const local = b - 8 - (fast ? 8 * pairs.length : 0), i = Math.floor(local / step), p = local % step;
-      const [fr, en] = pairs[i];
+    else if (b < 8 + 12 * pairs2.length) {
+      const fast = b >= 8 + 8 * pairs2.length, step = fast ? 4 : 8;
+      const local = b - 8 - (fast ? 8 * pairs2.length : 0), i = Math.floor(local / step), p = local % step;
+      const [fr, en] = pairs2[i];
       let word = 0;
       for (const cue of notes) {
         if (cue.time > t)
           break;
         word = cue.word;
       }
-      show(fr, translate(i, en), tr(fast ? "Quick review" : "Listen & repeat") + "  \xB7  " + (i + 1) + " / " + pairs.length, word);
+      show(fr, translate(i, en), tr(fast ? "Quick review" : "Listen & repeat") + "  \xB7  " + (i + 1) + " / " + pairs2.length, word);
     } else
       show(avoir ? "Avoir" : "\xCAtre", avoir ? "To have" : tr("To be"), tr("One last beat\u2026"));
   }
@@ -5446,6 +5714,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       waveFrame = requestAnimationFrame(animateWave);
     draw(waveTime);
   }
+  var memory = memoryGame(() => finishAction(), () => Number(vol.value) / 100);
   var bag = bagGame(() => finishAction(), () => Number(vol.value) / 100);
   var trust = trustIssues(() => finishAction(), () => Number(vol.value) / 100);
   var swipe = swipeIt(() => finishAction(), () => Number(vol.value) / 100);
@@ -5472,6 +5741,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       player.music.gain.value = musicMuted ? 0 : 1;
     connect.setMusic(!musicMuted);
     checkout.setMusic(!musicMuted);
+    memory.setMusic(!musicMuted);
     bag.setMusic(!musicMuted);
     trust.setMusic(!musicMuted);
     swipe.setMusic(!musicMuted);
@@ -5502,6 +5772,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     "numbers-bingo": bingo,
     "numbers-listen": lessonMode("numbers-listen"),
     "alphabet-listen": lessonMode("alphabet-listen"),
+    "avoir-memory": memory,
     "avoir-bag": bag,
     "avoir-listen": lessonMode("avoir-listen"),
     "etre-trust-issues": trust,
