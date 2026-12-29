@@ -41,7 +41,7 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
   if(Array.isArray(saved)&&[1,3,5].includes(saved.length)&&saved.every(x=>topics.includes(x)))previous=saved
  }catch{/* Keep the last selection in memory if storage is blocked. */}
  const audio=boardAudio(volume,status,()=>{
-  if(locked)queueNext(1800)
+  if(locked)queueNext(3000)
   else status.textContent='Audio unavailable. You can still reply.'
  })
  let deck:ReturnType<typeof deal>=[],answers:string[]=[],english=true,locked=false
@@ -80,7 +80,7 @@ export function textMe(next:()=>{label:string,run:()=>void},volume:()=>number){
  function speak(delay=0){
   cancelNext()
   const clip=deck[answers.length-Number(locked)].clip+(locked?'1':'0')+'.wav'
-  audio.pronounce(clip,undefined,locked?()=>queueNext(answers[answers.length-1]===deck[answers.length-1].form?200:1500):undefined,delay)
+  audio.pronounce(clip,undefined,locked?()=>queueNext(answers[answers.length-1]===deck[answers.length-1].form?1800:2800):undefined,delay)
  }
  function ask(){
   const q=deck[answers.length]

@@ -1026,7 +1026,7 @@ for(const mistakes of [2,0]){
    assert.equal(chatVoice.scheduledAt,audio.currentTime)
    chatVoice.onended()
   }
-  assert.equal(chatDelay,i<mistakes?1500:200)
+  assert.equal(chatDelay,i<mistakes?2800:1800)
   assert.ok(opts.every(x=>x.disabled))
   assert.equal(opts.some(x=>x.className==='chatWrong'),i<mistakes)
   assert.equal(opts.find(x=>x.className==='chatRight').textContent,'✓ '+word)

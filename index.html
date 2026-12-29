@@ -2504,7 +2504,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     }
     const audio = boardAudio(volume, status, () => {
       if (locked)
-        queueNext(1800);
+        queueNext(3e3);
       else
         status.textContent = "Audio unavailable. You can still reply.";
     });
@@ -2553,7 +2553,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     function speak(delay = 0) {
       cancelNext();
       const clip2 = deck[answers.length - Number(locked)].clip + (locked ? "1" : "0") + ".wav";
-      audio.pronounce(clip2, void 0, locked ? () => queueNext(answers[answers.length - 1] === deck[answers.length - 1].form ? 200 : 1500) : void 0, delay);
+      audio.pronounce(clip2, void 0, locked ? () => queueNext(answers[answers.length - 1] === deck[answers.length - 1].form ? 1800 : 2800) : void 0, delay);
     }
     function ask() {
       const q = deck[answers.length];
