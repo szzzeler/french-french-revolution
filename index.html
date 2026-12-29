@@ -2602,7 +2602,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
     const get = (id) => document.querySelector("#" + id);
     const card = get("swCard"), feedback = get("swFeedback"), status = get("swStatus");
     const replay = get("swReplay"), review = get("swReview");
-    let feedbackDelay = 2200;
+    let feedbackDelay = 1800;
     const audio = boardAudio(volume, status, () => {
       if (phase === "feedback")
         schedule(feedbackDelay + 1e3);
@@ -2657,7 +2657,7 @@ Right|\u53F3|Direita|\u0631\u0627\u0633\u062A
       card.className = right ? "flyRight" : "flyLeft";
       get("swChoices").hidden = get("swInstruction").hidden = true;
       feedback.hidden = false;
-      feedbackDelay = hit ? 2200 : 3200;
+      feedbackDelay = hit ? 1800 : 2800;
       feedback.className = hit ? "" : "swMiss";
       status.textContent = hit ? "\u2713 You got it!" : "\u2715 Not quite!";
       get("swVerdict").textContent = hit ? q.right ? "The card was correct." : "You spotted the mistake!" : right ? "You chose Correct. The card was incorrect." : "You chose Incorrect. The card was correct.";

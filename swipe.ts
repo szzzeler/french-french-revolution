@@ -25,7 +25,7 @@ export function swipeIt(next:()=>{label:string,run:()=>void},volume:()=>number){
  const get=(id:string)=>document.querySelector<HTMLElement>('#'+id)!
  const card=get('swCard'),feedback=get('swFeedback'),status=get('swStatus')
  const replay=get('swReplay'),review=get('swReview')
- let feedbackDelay=2200
+ let feedbackDelay=1800
  const audio=boardAudio(volume,status,()=>{if(phase==='feedback')schedule(feedbackDelay+1000)})
  let deck:Card[]=[],misses:Card[]=[],index=0,timer:number|undefined
  let phase:'off'|'question'|'feedback'|'results'='off'
@@ -72,7 +72,7 @@ export function swipeIt(next:()=>{label:string,run:()=>void},volume:()=>number){
   card.className=right?'flyRight':'flyLeft'
   get('swChoices').hidden=get('swInstruction').hidden=true
   feedback.hidden=false
-  feedbackDelay=hit?2200:3200
+  feedbackDelay=hit?1800:2800
   feedback.className=hit?'':'swMiss'
   status.textContent=hit?'✓ You got it!':'✕ Not quite!'
   get('swVerdict').textContent=hit?(q.right?'The card was correct.':'You spotted the mistake!'):
