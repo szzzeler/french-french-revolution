@@ -512,8 +512,17 @@ button:not(.coin){border-radius:5px!important}
 #swPhrase,#swAnswer,#swScore{font:italic 1000 clamp(36px,11vw,64px)/1.1 Arial;letter-spacing:-.055em}
 #swFeedback{background:#161911;z-index:2}
 #swTip{font-size:15px;color:#d7daca}
-#swStatus.swMiss{color:#ffacaa}
-#swStatus{font:bold 15px Arial}
+#swFeedback{gap:7px;padding:10px}
+#swStatus{font:bold 22px Arial}
+#swFeedback.swMiss{background:#2e1116;border:2px solid #ff858e}
+.swMiss #swStatus{color:#ff969e}
+#swVerdict{font:15px/1.25 Arial}
+#swOriginal{font:bold 18px Arial;color:#ffb5bc;text-decoration-thickness:2px}
+.swMiss #swAnswer{color:var(--acid)}
+@media(max-width:420px),(max-height:760px){
+ #swipe .swStack{min-height:285px}
+ #swFeedback #swAnswer{font-size:clamp(32px,10vw,46px)}
+}
 #swCard:is(.flyLeft,.flyRight){z-index:3;pointer-events:none;opacity:0}
 #swChoices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #swipe #swLeft{color:#ffaaa3;background:#301a1b;border-color:#be6661}

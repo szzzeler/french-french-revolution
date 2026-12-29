@@ -1071,7 +1071,10 @@ for(const mistakes of [3,0]){
   await settle()
   if(!i){nodes['#swReplay'].click();await settle()}
   chatVoice.onended()
-  assert.equal(chatDelay,1400)
+  assert.equal(chatDelay,i<mistakes?3200:2200)
+  assert.equal(nodes['#swFeedback'].className,i<mistakes?'swMiss':'')
+  assert.equal(nodes['#swOriginal'].hidden,i>=mistakes||phrase===answer)
+  assert.equal(nodes['#swStatus'].textContent.startsWith('✕'),i<mistakes)
   const advance=chatTimer;chatTimer=undefined;advance()
  }
  assert.equal(covered.size,6)

@@ -25,7 +25,8 @@ export function swipeIt(next:()=>{label:string,run:()=>void},volume:()=>number){
  const get=(id:string)=>document.querySelector<HTMLElement>('#'+id)!
  const card=get('swCard'),feedback=get('swFeedback'),status=get('swStatus')
  const replay=get('swReplay'),review=get('swReview')
- const audio=boardAudio(volume,status,()=>{if(phase==='feedback')schedule(3200)})
+ let feedbackDelay=2200
+ const audio=boardAudio(volume,status,()=>{if(phase==='feedback')schedule(feedbackDelay+1000)})
  let deck:Card[]=[],misses:Card[]=[],index=0,timer:number|undefined
  let phase:'off'|'question'|'feedback'|'results'='off'
  let drag:{id:number,x:number,y:number}|undefined
@@ -59,7 +60,7 @@ export function swipeIt(next:()=>{label:string,run:()=>void},volume:()=>number){
  }
  function speak(){
   cancel()
-  audio.pronounce(deck[index].clip,undefined,()=>schedule(1400))
+  audio.pronounce(deck[index].clip,undefined,()=>schedule(feedbackDelay))
  }
  function choose(right:boolean){
   if(phase!=='question')return
@@ -71,8 +72,13 @@ export function swipeIt(next:()=>{label:string,run:()=>void},volume:()=>number){
   card.className=right?'flyRight':'flyLeft'
   get('swChoices').hidden=get('swInstruction').hidden=true
   feedback.hidden=false
-  status.textContent=(hit?'✓ Nice! ':'✕ Not quite. ')+(q.right?'The card was correct.':'The card was incorrect.')
-  status.className=hit?'':'swMiss'
+  feedbackDelay=hit?2200:3200
+  feedback.className=hit?'':'swMiss'
+  status.textContent=hit?'✓ You got it!':'✕ Not quite!'
+  get('swVerdict').textContent=hit?(q.right?'The card was correct.':'You spotted the mistake!'):
+   right?'You chose Correct. The card was incorrect.':'You chose Incorrect. The card was correct.'
+  get('swOriginal').hidden=hit||q.right
+  get('swOriginal').textContent=q.text
   get('swAnswer').textContent=q.phrase
   get('swEnglish').textContent=q.meaning
   get('swTip').textContent='With “'+q.subject+'”, use “'+q.verb+'”.'
