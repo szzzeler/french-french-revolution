@@ -17,13 +17,18 @@ function deal(){
  return first.concat(second).map(q=>({...q,options:shuffled([q.verb,...shuffled(forms.filter(v=>v!==q.verb)).slice(0,2)])}))
 }
 // A toy duck with a separate label so the lettering never faces backwards.
-const duckArt=`<svg aria-hidden="true" viewBox="0 0 148 92" stroke="#11140d" stroke-width="3" stroke-linejoin="round">
+const costumes=[
+ '<path fill="#ff506c" d="M71 12Q77-14 101-11Q118-9 120 9L134 12Q128 18 106 14Z"/><path stroke="white" d="M85 2h12"/>',
+ '<path fill="#ffdc38" d="M75 11L69-12L85-4L94-18L104-4L119-13L115 11Z"/><circle cx="95" cy="2" r="4" fill="#ff548f"/>',
+ '<path fill="#1c2238" d="M76 17H125L121 30Q107 37 98 25Q85 37 79 26Z"/><path d="M89 20l-5 5m29-5-6 6" stroke="white"/>'
+]
+const duckArt=(style:number)=>`<svg aria-hidden="true" viewBox="0 -22 148 114" stroke="#11140d" stroke-width="3" stroke-linejoin="round">
 <path fill="currentColor" d="M7 39Q25 52 48 42Q60 38 79 40C67 23 78 5 98 5C122 4 128 26 119 41Q141 71 107 84H43Q9 81 7 39Z"/>
 <path fill="#ff9044" d="M117 26Q131 30 143 25Q142 43 118 39L112 33Z"/>
 <circle cx="103" cy="22" r="6" fill="#10120c"/><circle cx="105" cy="20" r="2" fill="white" stroke="none"/>
 <path d="M31 48Q13 52 28 71Q40 84 84 74" fill="none" opacity=".35"/>
 <path d="M80 17Q87 7 98 10" stroke="white" stroke-linecap="round" fill="none" opacity=".8"/>
-</svg>`
+${costumes[style]}</svg>`
 export function blasterGame(next:()=>{label:string,run:()=>void},volume:()=>number){
  const get=(id:string)=>document.querySelector<HTMLElement>('#'+id)!
  const pond=get('pond'),hint=get('duckHint')
@@ -45,18 +50,20 @@ export function blasterGame(next:()=>{label:string,run:()=>void},volume:()=>numb
   hint.textContent='Shoot the matching verb. Tap a duck or press 1–3.'
   pond.className=''
   pond.replaceChildren()
+  const styles=shuffled([0,1,2])
+  const pace=4.2-answers.length*.09
   buttons=q.options.map((verb,i)=>{
    const lane=document.createElement('div')
-   lane.className='duckLane'
-   lane.style.setProperty('--pace',(5.4-answers.length*.13+i*.18)+'s')
-   lane.style.setProperty('--start',(-Math.random()*5)+'s')
+   lane.className='duckLane duckStyle'+styles[i]
+   lane.style.setProperty('--pace',pace+'s')
+   lane.style.setProperty('--start',(-(i+1)*pace/4)+'s')
    const key=document.createElement('span')
    key.textContent=String(i+1)
    const b=document.createElement('button')
    b.setAttribute('aria-keyshortcuts',String(i+1))
    b.setAttribute('aria-label',verb+', '+(i+1))
    b.lang='fr'
-   b.innerHTML=duckArt
+   b.innerHTML=duckArt(styles[i])
    const label=document.createElement('span')
    label.textContent=verb;b.append(label)
    b.onclick=()=>shoot(i)
@@ -81,7 +88,7 @@ export function blasterGame(next:()=>{label:string,run:()=>void},volume:()=>numb
   hint.textContent=hit?'✓ Nice shot! '+q.phrase+'.':'✕ You picked “'+pick+'”. Use “'+q.phrase+'”.'
   audio.zap(hit)
   audio.pronounce(q.clip,undefined,undefined,.2)
-  timer=window.setTimeout(()=>answers.length===deck.length?finish():ask(),hit?1650:2450)
+  timer=window.setTimeout(()=>answers.length===deck.length?finish():ask(),hit?1000:1550)
  }
  function finish(){
   phase='results';audio.finish()

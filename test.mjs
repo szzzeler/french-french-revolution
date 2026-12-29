@@ -1267,6 +1267,7 @@ for(let i=0;i<18;i++){
  const subject=nodes['#duckSubject'].textContent.trim()
  duckCounts[subject]=(duckCounts[subject]||0)+1
  const verb=duckForms[subject]
+ assert.equal(new Set(nodes['#pond'].children.map(l=>l.className)).size,3)
  const opts=ducks().map(b=>b.children[0].textContent)
  assert.equal(new Set(opts).size,3)
  assert.ok(opts.includes(verb))
@@ -1278,7 +1279,7 @@ for(let i=0;i<18;i++){
  assert.equal(ducks()[index].className,i?'bullseye':'offTarget')
  ducks()[index].click()
  await settle()
- advanceMemory(i?1650:2450)
+ advanceMemory(i?1000:1550)
 }
 assert.equal(Object.keys(duckCounts).length,9)
 assert.ok(Object.values(duckCounts).every(n=>n===2))
